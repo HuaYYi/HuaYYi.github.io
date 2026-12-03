@@ -479,6 +479,16 @@
     if (mask) mask.classList.remove('show');
   }
 
+  function normalizePath(path) {
+    var p = String(path || '/').replace(/\/index\.html$/, '/');
+    if (p.charAt(0) !== '/') p = '/' + p;
+    return p;
+  }
+
+  function samePath(path) {
+    return normalizePath(path) === normalizePath(window.location.pathname);
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a') : null;
     if (!a) return;
@@ -486,7 +496,12 @@
     var path = softPath(a);
     if (!path) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
-    if (path === window.location.pathname) return;
+    /* 已经在当前页面：拦下默认跳转，避免重复整页刷新 */
+    if (samePath(path)) {
+      e.preventDefault();
+      closeDrawer();
+      return;
+    }
     e.preventDefault();
     closeDrawer();
     softNavigate(path, true);
@@ -497,7 +512,7 @@
     if (!a) return;
     if (!a.closest('.site-nav') && !a.closest('.mobile-nav')) return;
     var path = softPath(a);
-    if (path && path !== window.location.pathname) prefetchPage(path);
+    if (path && !samePath(path)) prefetchPage(path);
   });
 
   window.addEventListener('popstate', function () {
