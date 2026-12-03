@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>视频压缩 · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器本地压缩视频，可调整分辨率、帧率、倍速与输出格式，文件不会上传。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/">工具箱</a><span class="sep">/</span><span>视频压缩</span>
+    </nav>
+    <div class="tool-head">
+      <h1>视频压缩</h1>
+      <p class="lead">在浏览器本地压缩视频，可调整分辨率、帧率、倍速与输出格式。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="vt-drop" id="vt-drop">
+        <div class="vt-drop-ic">🎬</div>
+        <p class="vt-drop-title">拖放视频到此处，或点击选择</p>
+        <p class="vt-drop-sub">支持 MP4 / MOV / WebM，最大 500MB；全程在本机浏览器处理，不上传服务器</p>
+        <button type="button" class="btn btn-primary" id="vt-pick">选择视频文件</button>
+        <input type="file" id="vt-file" accept="video/*" hidden>
+      </div>
+
+      <div class="vt-work hidden" id="vt-work">
+        <div class="vt-src">
+          <video id="vt-preview" muted playsinline controls></video>
+          <div class="vt-src-info" id="vt-src-info"></div>
+        </div>
+
+        <div class="vt-grid">
+          <label class="field">
+            <span>压缩质量</span>
+            <select id="vt-quality">
+              <option value="high">高质量（轻微压缩）</option>
+              <option value="standard" selected>标准（推荐）</option>
+              <option value="small">较小体积</option>
+              <option value="tiny">极小体积</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>分辨率</span>
+            <select id="vt-resolution">
+              <option value="0" selected>保持原始</option>
+              <option value="2160">2160p（4K）</option>
+              <option value="1440">1440p（2K）</option>
+              <option value="1080">1080p</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>帧率</span>
+            <select id="vt-fps">
+              <option value="0" selected>保持原始</option>
+              <option value="60">60 fps</option>
+              <option value="30">30 fps</option>
+              <option value="24">24 fps</option>
+              <option value="15">15 fps</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>倍速</span>
+            <select id="vt-speed">
+              <option value="0.5">0.5×（放慢）</option>
+              <option value="1" selected>1×（原速）</option>
+              <option value="1.25">1.25×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×（加速）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>输出格式</span>
+            <select id="vt-format"></select>
+          </label>
+        </div>
+
+        <div class="vt-analysis" id="vt-analysis"></div>
+        <div class="vt-progress hidden" id="vt-progress">
+          <div class="vt-bar"><i id="vt-bar-fill"></i></div>
+          <span id="vt-pct">0%</span>
+        </div>
+        <div class="vt-result hidden" id="vt-result"></div>
+
+        <div class="vt-actions">
+          <button type="button" class="btn btn-primary" id="vt-start">开始压缩</button>
+          <button type="button" class="btn" id="vt-reset">重新选择</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.5/build/mp4-muxer.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/webm-muxer@5.0.2/build/webm-muxer.min.js"></script>
+  <script src="/assets/js/video-compress.js"></script>
+  <script src="/assets/js/video-tool.js"></script>
+</body>
+</html>

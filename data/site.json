@@ -1,0 +1,55 @@
+{
+  "site": {
+    "name": "HuaYYi",
+    "title": "HuaYYi 工具箱",
+    "description": "在线 PDF 与视频处理工具，文件只在浏览器本地处理。"
+  },
+  "nav": [
+    { "name": "工具箱", "url": "/" },
+    { "name": "博客", "url": "/blog" }
+  ],
+  "tools": [
+    {
+      "name": "PDF 转图片",
+      "url": "/tools/pdf-to-image.html",
+      "category": "PDF",
+      "description": "把 PDF 每一页导出为 JPG 或 PNG 图片。"
+    },
+    {
+      "name": "图片转 PDF",
+      "url": "/tools/image-to-pdf.html",
+      "category": "PDF",
+      "description": "多张图片合成一个 PDF，可调整页面与边距。"
+    },
+    {
+      "name": "合并 PDF",
+      "url": "/tools/merge-pdf.html",
+      "category": "PDF",
+      "description": "把多个 PDF 按顺序合并成一个文件。"
+    },
+    {
+      "name": "拆分 PDF",
+      "url": "/tools/split-pdf.html",
+      "category": "PDF",
+      "description": "按页或按范围拆分成多个 PDF。"
+    },
+    {
+      "name": "排列页面",
+      "url": "/tools/organize-pdf.html",
+      "category": "PDF",
+      "description": "拖动排序、删除页面，重新生成 PDF。"
+    },
+    {
+      "name": "旋转 PDF",
+      "url": "/tools/rotate-pdf.html",
+      "category": "PDF",
+      "description": "把全部或指定页面旋转 90 / 180 / 270 度。"
+    },
+    {
+      "name": "视频压缩",
+      "url": "/tools/video-compress.html",
+      "category": "视频",
+      "description": "在浏览器本地压缩视频，可调分辨率、帧率与质量。"
+    }
+  ]
+}

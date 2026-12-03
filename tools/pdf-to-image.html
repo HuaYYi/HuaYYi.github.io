@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 转图片 · HuaYYi 工具箱</title>
+  <meta name="description" content="把 PDF 每一页导出为 JPG 或 PNG 图片，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/">工具箱</a><span class="sep">/</span><span>PDF 转图片</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 转图片</h1>
+      <p class="lead">把 PDF 的每一页渲染成 JPG 或 PNG，多页会自动打包成 ZIP 下载。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="p2i-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，页数较多时转换时间会相应变长</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="p2i-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="hidden" id="p2i-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="p2i-name"></div>
+              <div class="fi-meta" id="p2i-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="p2i-reset" title="重新选择">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>图片格式</span>
+              <select id="p2i-format">
+                <option value="jpeg" selected>JPG</option>
+                <option value="png">PNG</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>清晰度</span>
+              <select id="p2i-dpi">
+                <option value="96">96 DPI（体积小）</option>
+                <option value="150" selected>150 DPI（推荐）</option>
+                <option value="200">200 DPI</option>
+                <option value="300">300 DPI（高清）</option>
+              </select>
+            </label>
+            <label class="field" id="p2i-quality-field">
+              <span>JPG 质量</span>
+              <select id="p2i-quality">
+                <option value="0.8">标准</option>
+                <option value="0.92" selected>较高</option>
+                <option value="0.98">最高</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">清晰度越高，生成的图片越大；页数较多时请耐心等待进度完成。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="p2i-start">开始转换</button>
+        </div>
+
+        <div class="progress hidden" id="p2i-progress">
+          <div class="bar"><i id="p2i-bar"></i></div>
+          <span id="p2i-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="p2i-result"></div>
+        <div class="alert hidden" id="p2i-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/pdf-to-image.js"></script>
+</body>
+</html>

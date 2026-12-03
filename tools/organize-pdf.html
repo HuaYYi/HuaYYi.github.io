@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>排列页面 · HuaYYi 工具箱</title>
+  <meta name="description" content="拖动排序、删除 PDF 页面后重新生成文件，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/">工具箱</a><span class="sep">/</span><span>排列页面</span>
+    </nav>
+    <div class="tool-head">
+      <h1>排列页面</h1>
+      <p class="lead">拖动缩略图调整顺序，或删除不需要的页面，然后生成新的 PDF。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="og-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，页面较多时缩略图生成会稍慢</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="og-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="hidden" id="og-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="og-name"></div>
+              <div class="fi-meta" id="og-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="og-reset" title="重新选择">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="thumb-toolbar">
+          <span>拖动缩略图排序；也可用卡片下方的箭头移动</span>
+          <span class="spacer" style="flex:1"></span>
+          <button type="button" class="btn btn-sm" id="og-restore">恢复全部页面</button>
+        </div>
+
+        <div class="thumb-grid" id="og-grid"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="og-start">生成 PDF</button>
+        </div>
+
+        <div class="progress hidden" id="og-progress">
+          <div class="bar"><i id="og-bar"></i></div>
+          <span id="og-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="og-result"></div>
+        <div class="alert hidden" id="og-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/organize-pdf.js"></script>
+</body>
+</html>

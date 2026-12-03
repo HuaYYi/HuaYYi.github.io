@@ -1,29 +1,20 @@
 /* ============================================================
-   video-compress.js —— 后台浏览器端视频压缩（仅后台加载）
+   video-compress.js —— 浏览器端视频压缩
    ============================================================
-   两处使用，共用同一核心：
-     1) 视频应用「上传视频」：自动压成背景片规格（1080p/≤30fps/
-        静音 MP4），附首帧海报与 tone 明暗判定；
-     2) 侧边栏「视频压缩工具」：可选 质量/分辨率/帧率/倍速/输出格式，
-        压完下载到本地。
    链路：<video> 解码浏览器可播容器（mp4/mov/webm）→ canvas 缩放
    → WebCodecs VideoEncoder（系统硬件编码）→ mp4-muxer / webm-muxer。
-   不引入解封装库：逐帧取画面（背景/工具都不需要音轨），时间戳用
+   不引入解封装库：逐帧取画面（不需要音轨），时间戳用
    requestVideoFrameCallback 的 mediaTime；倍速通过缩放输出时间戳实现。
    正常速率逐帧取（快放会丢呈现帧），耗时≈源片时长。
-   依赖：vendor/mp4-muxer.js、vendor/webm-muxer.js（先于本文件加载）。
+   依赖：Mp4Muxer、WebMMuxer（先于本文件加载）。
    ============================================================ */
 
 (function () {
   'use strict';
 
-  var MAX_INPUT_MB = 500;       /* 原片选择上限（本地读取不占网络） */
-  var MAX_OUTPUT_MB = 200;      /* 成品安全线（过大多为参数不合理） */
+  var MAX_INPUT_MB = 500;
+  var MAX_OUTPUT_MB = 200;
 
-  /* 输出容器定义：编码串候选按级别高→低，取系统首个支持的。
-     hwModes：尝试硬件加速的顺序。VP9 部分机器的硬件编码器可创建却
-     静默不产出数据，强制优先软件（libvpx 可靠）；H.264 硬件编码器
-     普遍可靠且 4K 下速度优势大，优先硬件 */
   var CONTAINERS = {
     mp4: {
       ext: 'mp4', mime: 'video/mp4',
@@ -50,8 +41,6 @@
 
   function even(n) { return Math.max(2, n - (n % 2)); }
 
-  /* 码率模型：标准档每百万像素 ≈1.45Mbps（1080p≈3Mbps），
-     质量档为乘数；封顶/封底避免极端值 */
   var QUALITY_FACTOR = { high: 1.55, standard: 1, small: 0.62, tiny: 0.38 };
   var MIN_BITRATE = { high: 800000, standard: 500000, small: 350000, tiny: 250000 };
   function bitrateFor(w, h, quality) {
@@ -61,9 +50,6 @@
     return Math.max(minB, Math.min(16000000, Math.round(b)));
   }
 
-  /* 在某容器的编码串候选里取首个系统支持的完整编码配置（级别高→低）。
-     每个编码串按容器 hwModes 顺序探测，连同硬件加速标记一起传给
-     isConfigSupported，避免「报支持但编码器创建失败」 */
   function pickCodecString(container, w, h, fps, bitrate) {
     var c = CONTAINERS[container];
     function tryAt(i, hwIdx) {
@@ -80,7 +66,6 @@
     return tryAt(0, 0);
   }
 
-  /* 探测各容器在本机是否可用（工具初始化时过滤输出格式选项） */
   function detectContainers() {
     var ids = Object.keys(CONTAINERS);
     return Promise.all(ids.map(function (id) {
@@ -96,7 +81,6 @@
     });
   }
 
-  /* 帧亮度采样（64×36 加权），背景视频 tone 判定 */
   function frameLuma(srcCanvas) {
     var c = document.createElement('canvas');
     c.width = 64; c.height = 36;
@@ -119,7 +103,6 @@
     });
   }
 
-  /* 读取源片基础信息（不播放、不展示） */
   function probe(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -187,13 +170,12 @@
           reject(new Error('读取不到视频时长，请换一个文件')); return;
         }
 
-        /* 输出尺寸：longEdge=0 保持原始（偶数化），否则按长边缩放不放大 */
         var scale = opts.longEdge
           ? Math.min(1, opts.longEdge / Math.max(video.videoWidth, video.videoHeight))
           : 1;
         var outW = even(Math.round(video.videoWidth * scale));
         var outH = even(Math.round(video.videoHeight * scale));
-        var fps = opts.fps > 0 ? opts.fps : 60;   /* 原始档：编码配置取 60，逐帧全收 */
+        var fps = opts.fps > 0 ? opts.fps : 60;
         var keepAll = !opts.fps;
         var bitrate = opts.bitrate > 0
           ? opts.bitrate : bitrateFor(outW, outH, opts.quality || 'standard');
@@ -225,9 +207,9 @@
           var posterURL = '';
           var lumaSum = 0, lumaN = 0, nextSample = 0.1;
           var finished = false;
-          var lastOutT = -1;      /* 已编码帧的输出时间戳（秒） */
+          var lastOutT = -1;
           var prevSrcT = -1;
-          var baseOutT = -1;      /* 首帧零点：首个 rVFC 的 mediaTime 可能 ≠0 */
+          var baseOutT = -1;
 
           function drainAndResume() {
             (function wait() {
@@ -245,7 +227,6 @@
             finished = true;
             onProgress(1);
             encoder.flush().then(function () {
-              /* 零产出兜底：个别硬件编码器可创建却不输出任何数据 */
               if (!chunkCount) {
                 reject(new Error('编码器没有产出数据，请换一种输出格式重试'));
                 return;
@@ -271,10 +252,9 @@
           function onFrame(now, metadata) {
             if (finished) return;
             var srcT = metadata.mediaTime;
-            var outT = srcT / speed;       /* 倍速：缩放输出时间戳 */
+            var outT = srcT / speed;
             var frameGap = prevSrcT >= 0 ? (srcT - prevSrcT) / speed : 1 / fps;
 
-            /* 帧率限制：输出时间轴推进不足 1/fps 则跳过此帧（原始档全收） */
             var skip = !keepAll && lastOutT >= 0 && (outT - lastOutT) < 1 / opts.fps;
             prevSrcT = srcT;
 
@@ -290,7 +270,6 @@
             if (baseOutT < 0) baseOutT = outT;
 
             if (opts.needPoster && !posterURL) {
-              /* 320px 小海报：缩略图用，体积小可随 JSON 保留 */
               var pc = document.createElement('canvas');
               pc.width = 320;
               pc.height = Math.round(320 * outH / outW);
@@ -314,14 +293,12 @@
             vf.close();
 
             if (video.ended) { finish(); return; }
-            /* 编码积压：暂停等排空（正常速率下很少触发） */
             if (encoder.encodeQueueSize > 8) {
               video.pause();
               setTimeout(drainAndResume, 60);
             } else video.requestVideoFrameCallback(onFrame);
           }
 
-          /* 兜底：末帧回调可能先于 ended 翻转，结束事件直接收尾 */
           video.addEventListener('ended', finish);
           video.requestVideoFrameCallback(onFrame);
           var p0 = video.play();
@@ -337,9 +314,6 @@
     });
   }
 
-  /**
-   * 上传管线专用：背景片固定规格 + 海报 + tone，dataURL 供提交
-   */
   function compress(file, onProgress) {
     return transcode(file, {
       longEdge: 1920, fps: 30, speed: 1, container: 'mp4',

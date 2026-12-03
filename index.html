@@ -3,28 +3,68 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HuaYYi Blog</title>
-  <meta name="description" content="HuaYYi 的个人博客：原生 HTML/CSS/JavaScript 实践、UI 设计与静态站点搭建记录。">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <!-- 统一容器页：屏/盒结构由 apps.js 按 data/pages.json 渲染进 #app-screens；
-       四套样式全引，任意板块（含归档/富文本）混排都能正常显示 -->
-  <link rel="stylesheet" href="assets/css/common.css">
-  <link rel="stylesheet" href="assets/css/home.css">
-  <link rel="stylesheet" href="assets/css/archives.css">
-  <link rel="stylesheet" href="assets/css/post.css">
+  <title>HuaYYi 工具箱 · PDF 与视频工具</title>
+  <meta name="description" content="在线 PDF 与视频处理工具：PDF 转图片、图片转 PDF、合并、拆分、排列页面、旋转、视频压缩。文件只在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
 </head>
 <body>
-  <!-- 公共头部：由 common.js 读取 site-config.json 注入（导航项来自 data/pages.json 的页面列表） -->
-  <header id="site-header"></header>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
 
-  <!-- 页面主体：apps.js 渲染 屏 → 盒子 → 板块；背景层在每个 .page-screen 内 -->
-  <main id="app-screens"></main>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
 
-  <footer id="site-footer"></footer>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>把常用的小工具，<em>放在一个地方</em></h1>
+        <p>PDF 与视频处理都在浏览器本地完成，文件不会上传到服务器。选择工具即可开始。</p>
+        <div class="hero-tools">
+          <div class="search-box">
+            <input id="toolSearch" type="search" placeholder="搜索工具，例如：合并、旋转、视频" autocomplete="off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </div>
+          <span class="tool-count" id="toolCount"></span>
+        </div>
+      </div>
+    </section>
 
-  <script src="assets/js/common.js"></script>
-  <script src="assets/js/apps.js"></script>
-  <script src="assets/js/screen-scroll.js"></script>
-  <script src="assets/js/context-menu.js"></script>
+    <div class="filters" id="filters" aria-label="工具分类"></div>
+
+    <section class="tool-section">
+      <div class="tool-grid" id="toolGrid">
+        <div class="empty">正在加载工具…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span>
+    <span class="dot">·</span>
+    <a href="/blog">博客</a>
+    <span class="dot">·</span>
+    <a href="/admin/">管理后台</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
 </body>
 </html>

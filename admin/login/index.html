@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 · HuaYYi</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/admin.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <h1>HuaYYi</h1>
+    <p class="login-desc">内部系统，请使用账号登录。</p>
+
+    <form id="loginForm" novalidate>
+      <label class="field">
+        <span>账号</span>
+        <input id="tokenInput" type="password" placeholder="请输入账号"
+               autocomplete="off" spellcheck="false" required autofocus>
+      </label>
+
+      <label class="login-remember">
+        <input id="rememberChk" type="checkbox">
+        <span>记住本机（公用设备请勿勾选）</span>
+      </label>
+
+      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+      <button class="btn btn-primary login-submit" id="connectBtn" type="submit">进入系统</button>
+    </form>
+
+    <p class="login-note">账号只保存在此浏览器中；不勾选“记住本机”时，关闭当前标签页后即失效。</p>
+  </main>
+
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/github.js"></script>
+  <script src="/assets/js/login.js"></script>
+</body>
+</html>
