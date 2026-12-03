@@ -48,6 +48,9 @@ html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
   scroll-padding-top: var(--header-h);
+  /* 预留滚动条宽度，避免页面长短变化时头部左右抖动 */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 body {

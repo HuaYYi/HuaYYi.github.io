@@ -448,8 +448,9 @@
     }
     currentMain.parentNode.replaceChild(document.importNode(nextMain, true), currentMain);
     if (doc.title) document.title = doc.title;
-    mountPage(siteData);
+    /* 先更新地址栏，再渲染导航，否则高亮仍按旧路径计算 */
     if (push) history.pushState({ portalSoft: true }, '', path);
+    mountPage(siteData);
     window.scrollTo(0, 0);
   }
 
