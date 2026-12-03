@@ -400,13 +400,21 @@
     });
   }
 
+  var siteData = null;
+  var pageCache = {};
+
+  function mountPage(data) {
+    renderNav(data);
+    initSearch(data);
+    initLinks(data);
+    initTools(data);
+  }
+
   function initHome() {
     setupDrawer();
     loadSite().then(function (data) {
-      renderNav(data);
-      initSearch(data);
-      initLinks(data);
-      initTools(data);
+      siteData = data;
+      mountPage(data);
     }).catch(function () {
       renderNav(null);
       initSearch(null);
@@ -417,6 +425,84 @@
       if (count) count.textContent = '';
     });
   }
+
+  /* ---------- 站内软导航：导航与工具箱之间切换不整页刷新 ---------- */
+  function isSoftPage(path) {
+    return path === '/' || path === '/tools/' || path === '/tools/index.html';
+  }
+
+  function prefetchPage(path) {
+    if (pageCache[path]) return;
+    pageCache[path] = fetch(path, { credentials: 'same-origin' })
+      .then(function (res) { return res.ok ? res.text() : null; })
+      .catch(function () { return null; });
+  }
+
+  function renderFetched(html, path, push) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nextMain = doc.querySelector('main');
+    var currentMain = document.querySelector('main');
+    if (!nextMain || !currentMain) {
+      window.location.href = path;
+      return;
+    }
+    currentMain.parentNode.replaceChild(document.importNode(nextMain, true), currentMain);
+    if (doc.title) document.title = doc.title;
+    mountPage(siteData);
+    if (push) history.pushState({ portalSoft: true }, '', path);
+    window.scrollTo(0, 0);
+  }
+
+  function softNavigate(path, push) {
+    prefetchPage(path);
+    pageCache[path].then(function (html) {
+      if (html) renderFetched(html, path, push);
+      else window.location.href = path;
+    });
+  }
+
+  function softPath(a) {
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) !== '/') return '';
+    var path = href.split('#')[0].split('?')[0];
+    if (!path) path = '/';
+    return isSoftPage(path) ? path : '';
+  }
+
+  function closeDrawer() {
+    var btn = $('.hamburger');
+    var drawer = $('.mobile-drawer');
+    var mask = $('.drawer-mask');
+    if (btn) btn.classList.remove('active');
+    if (drawer) drawer.classList.remove('open');
+    if (mask) mask.classList.remove('show');
+  }
+
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    if (!a.closest('.site-nav') && !a.closest('.mobile-nav') && !a.closest('.site-logo')) return;
+    var path = softPath(a);
+    if (!path) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+    if (path === window.location.pathname) return;
+    e.preventDefault();
+    closeDrawer();
+    softNavigate(path, true);
+  });
+
+  document.addEventListener('mouseover', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if (!a) return;
+    if (!a.closest('.site-nav') && !a.closest('.mobile-nav')) return;
+    var path = softPath(a);
+    if (path && path !== window.location.pathname) prefetchPage(path);
+  });
+
+  window.addEventListener('popstate', function () {
+    var path = window.location.pathname;
+    if (isSoftPage(path)) softNavigate(path, false);
+  });
 
   global.PortalSite = {
     loadSite: loadSite,
