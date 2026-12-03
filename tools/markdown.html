@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown 编辑器 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线 Markdown 编辑器，左侧书写、右侧实时预览，支持下载 Markdown 与 HTML 文件，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tool-main { max-width: 1120px; }
+
+    .md-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .md-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .md-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .md-badge {
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .md-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .md-tool {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .md-tool:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .md-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13.5px;
+      line-height: 1.75;
+      resize: vertical;
+    }
+
+    .md-status {
+      display: flex;
+      gap: 14px;
+      padding: 7px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-soft);
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .md-preview {
+      flex: 1;
+      min-height: 460px;
+      max-height: 680px;
+      overflow: auto;
+      padding: 18px 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .md-preview > :first-child { margin-top: 0; }
+    .md-preview h1, .md-preview h2, .md-preview h3,
+    .md-preview h4, .md-preview h5, .md-preview h6 {
+      line-height: 1.35;
+      font-weight: 650;
+      margin: 1.2em 0 .55em;
+    }
+    .md-preview h1 { font-size: 1.7em; border-bottom: 1px solid var(--border); padding-bottom: .25em; }
+    .md-preview h2 { font-size: 1.4em; border-bottom: 1px solid var(--border); padding-bottom: .2em; }
+    .md-preview h3 { font-size: 1.2em; }
+    .md-preview h4 { font-size: 1.05em; }
+    .md-preview p { margin: .75em 0; }
+    .md-preview ul, .md-preview ol { margin: .75em 0; padding-left: 1.5em; }
+    .md-preview ul { list-style: disc; }
+    .md-preview ol { list-style: decimal; }
+    .md-preview li { margin: .22em 0; }
+    .md-preview li > ul, .md-preview li > ol { margin: .2em 0; }
+    .md-preview blockquote {
+      margin: .9em 0;
+      padding: .35em .9em;
+      border-left: 3px solid var(--primary);
+      background: var(--primary-light);
+      color: var(--text-2);
+      border-radius: 0 6px 6px 0;
+    }
+    .md-preview code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, Menlo, monospace;
+      font-size: .9em;
+      background: var(--bg-soft);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .md-preview pre {
+      background: var(--bg-soft);
+      padding: 12px 14px;
+      border-radius: 9px;
+      overflow: auto;
+      margin: .9em 0;
+    }
+    .md-preview pre code { background: none; padding: 0; font-size: .88em; }
+    .md-preview a { color: var(--primary); text-decoration: underline; }
+    .md-preview img { max-width: 100%; border-radius: 6px; }
+    .md-preview table { border-collapse: collapse; margin: .9em 0; width: 100%; font-size: .95em; }
+    .md-preview th, .md-preview td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; }
+    .md-preview th { background: var(--bg-soft); font-weight: 600; }
+    .md-preview hr { border: none; border-top: 1px solid var(--border); margin: 1.2em 0; }
+    .md-preview input[type="checkbox"] { margin-right: 4px; }
+    .md-preview .md-empty { color: var(--text-3); font-size: 13.5px; }
+
+    .md-actions { margin-top: 18px; }
+
+    /* 全屏：编辑区与预览铺满屏幕，保留左右分栏 */
+    .md-grid:fullscreen,
+    .md-grid.tool-fs-fallback {
+      height: 100%;
+      padding: 16px;
+      background: var(--bg, #fff);
+      overflow: auto;
+    }
+    .md-grid:fullscreen .md-pane,
+    .md-grid.tool-fs-fallback .md-pane { min-height: 0; }
+    .md-grid:fullscreen .md-editor,
+    .md-grid.tool-fs-fallback .md-editor,
+    .md-grid:fullscreen .md-preview,
+    .md-grid.tool-fs-fallback .md-preview {
+      min-height: 0;
+      max-height: none;
+    }
+
+    @media (max-width: 860px) {
+      .md-grid { grid-template-columns: 1fr; }
+      .md-editor, .md-preview { min-height: 320px; }
+      .md-preview { max-height: 480px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>Markdown 编辑器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>Markdown 编辑器</h1>
+      <p class="lead">左侧书写 Markdown，右侧实时预览，可下载 .md 或导出为独立 HTML 文件。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="md-grid" id="md-grid">
+        <div class="md-pane">
+          <div class="md-toolbar" role="toolbar" aria-label="Markdown 工具栏">
+            <button type="button" class="md-tool" data-action="bold" title="加粗选中文字">粗体</button>
+            <button type="button" class="md-tool" data-action="heading" title="为选中行添加二级标题">标题</button>
+            <button type="button" class="md-tool" data-action="link" title="把选中文字转为链接">链接</button>
+            <button type="button" class="md-tool" data-action="code" title="把选中文字转为行内代码">代码</button>
+            <button type="button" class="md-tool" data-action="list" title="把选中行转为无序列表">列表</button>
+            <button type="button" class="md-tool" data-action="quote" title="把选中行转为引用">引用</button>
+            <button type="button" class="md-tool tool-fs-btn" id="md-fullscreen" aria-pressed="false">进入全屏</button>
+          </div>
+          <textarea id="md-editor" class="md-editor" placeholder="在这里输入 Markdown…" spellcheck="false" aria-label="Markdown 编辑区"></textarea>
+          <div class="md-status">
+            <span id="md-count">0 字符</span>
+            <span id="md-lines">0 行</span>
+          </div>
+        </div>
+
+        <div class="md-pane">
+          <div class="md-pane-head">
+            <span>实时预览</span>
+            <span class="md-badge">已安全过滤</span>
+          </div>
+          <div class="md-preview" id="md-preview" aria-live="polite">
+            <p class="md-empty">在左侧输入 Markdown，这里会实时显示预览。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions md-actions">
+        <button type="button" class="btn btn-primary" id="md-download-md">下载 .md</button>
+        <button type="button" class="btn" id="md-download-html">下载 .html</button>
+        <button type="button" class="btn" id="md-copy-html">复制 HTML</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="md-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="md-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.11/dist/purify.min.js"></script>
+  <script src="/assets/js/markdown.js"></script>
+</body>
+</html>

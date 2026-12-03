@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>进制转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="在二进制、八进制、十进制、十六进制及 2–36 任意进制之间转换，支持超大整数与负数，并附带中文大写金额转换。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-head + .field { margin-top: 14px; }
+    .section-head span {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .sub-block {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .base-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .base-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-soft);
+    }
+    .base-row .base-label {
+      flex-shrink: 0;
+      width: 66px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .base-row code {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.55;
+    }
+    .base-row .btn { flex-shrink: 0; }
+    .base-empty {
+      margin-top: 18px;
+      padding: 22px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .amount-box {
+      margin-top: 14px;
+      min-height: 58px;
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.7;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .amount-box.empty {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+    .amount-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .hint-line {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+    @media (max-width: 560px) {
+      .base-row { flex-wrap: wrap; }
+      .base-row code { flex: 1 1 100%; order: 2; }
+      .base-row .base-label { order: 1; width: auto; }
+      .base-row .btn { order: 1; margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>进制转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>进制转换</h1>
+      <p class="lead">在常用进制与 2–36 任意进制之间转换，支持超大整数和负数；另附人民币金额中文大写。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="section-head">
+        <h2>整数进制转换</h2>
+        <span>基于 BigInt，位数不受限制</span>
+      </div>
+
+      <label class="field">
+        <span>数值</span>
+        <input id="bc-value" type="text" placeholder="例如：255、-1010、ff" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="form-row">
+        <label class="field">
+          <span>输入进制</span>
+          <select id="bc-base">
+            <option value="2">二进制（2）</option>
+            <option value="8">八进制（8）</option>
+            <option value="10" selected>十进制（10）</option>
+            <option value="16">十六进制（16）</option>
+            <option value="custom">自定义</option>
+          </select>
+        </label>
+        <label class="field hidden" id="bc-custom-field">
+          <span>自定义进制（2–36）</span>
+          <input id="bc-custom" type="number" min="2" max="36" step="1" value="36" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="alert hidden" id="bc-error"></div>
+      <div class="base-list" id="bc-list"></div>
+      <div class="base-empty" id="bc-empty">输入数值后，这里会实时显示各进制结果。</div>
+
+      <div class="sub-block">
+        <div class="section-head">
+          <h2>中文大写金额</h2>
+          <span>整数与最多两位小数</span>
+        </div>
+
+        <label class="field">
+          <span>金额（元）</span>
+          <input id="bc-amount" type="text" placeholder="例如：1234.56" autocomplete="off" spellcheck="false">
+        </label>
+
+        <div class="alert hidden" id="bc-amount-error"></div>
+        <div class="amount-box empty" id="bc-amount-out">输入金额后显示中文大写，例如：壹仟贰佰叁拾肆元伍角陆分</div>
+
+        <div class="amount-actions">
+          <button type="button" class="btn btn-sm" id="bc-amount-copy">复制大写</button>
+        </div>
+        <p class="hint-line">按财务规范转换：零、壹、贰、叁、肆、伍、陆、柒、捌、玖，支持万、亿分组与“整”“角”“分”。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/base-convert.js"></script>
+</body>
+</html>

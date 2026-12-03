@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>证件照裁剪 · HuaYYi 工具箱</title>
+  <meta name="description" content="按 1寸、2寸、小2寸、美国签证等规格裁剪证件照，可缩放拖动构图，输出 300 DPI PNG，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ip-stage {
+      margin-top: 22px;
+      padding: 16px;
+      min-height: 240px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ip-stage canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 2px;
+      background: #fff;
+      box-shadow: var(--shadow-md);
+      cursor: grab;
+      touch-action: none;
+    }
+    .ip-stage canvas.dragging { cursor: grabbing; }
+
+    .ip-hint {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .ip-info {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+    .ip-info .warn { color: #b45309; }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.ip-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>证件照裁剪</span>
+    </nav>
+    <div class="tool-head">
+      <h1>证件照裁剪</h1>
+      <p class="lead">选择规格后拖动、缩放图片进行构图，按 300 DPI 输出 PNG 证件照。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ip-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 19c.8-2.4 2.4-3.5 4.5-3.5s3.7 1.1 4.5 3.5"/>
+          </svg>
+        </div>
+        <h2>拖放照片到此处，或点击选择</h2>
+        <p>单张图片，建议使用清晰的正面照片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="ip-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="ip-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">IMG</span>
+            <div class="fi-body">
+              <div class="fi-name" id="ip-name"></div>
+              <div class="fi-meta" id="ip-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn danger" id="ip-reset" title="重新选择" aria-label="重新选择">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>证件照规格</span>
+              <select id="ip-preset">
+                <option value="in1" selected>1 寸 · 25 × 35 mm</option>
+                <option value="in2">2 寸 · 35 × 49 mm</option>
+                <option value="small2">小 2 寸 · 33 × 48 mm</option>
+                <option value="us">美国签证 · 51 × 51 mm</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>缩放 <em id="ip-zoom-label">100%</em></span>
+              <input type="range" class="ip-range" id="ip-zoom" min="100" max="300" step="1" value="100">
+            </label>
+            <div class="field">
+              <span>位置</span>
+              <button type="button" class="btn" id="ip-center">重置位置</button>
+            </div>
+          </div>
+          <p class="hint">按住图片拖动可调整构图，缩放范围 100%–300%；导出尺寸按 300 DPI 计算。</p>
+        </div>
+
+        <div class="ip-stage" id="ip-stage">
+          <canvas id="ip-canvas" aria-label="证件照裁剪预览"></canvas>
+        </div>
+        <p class="ip-hint">拖动图片调整显示区域</p>
+        <p class="ip-info" id="ip-info"></p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="ip-download">下载证件照 PNG</button>
+        </div>
+
+        <div class="alert hidden" id="ip-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/id-photo-crop.js"></script>
+</body>
+</html>

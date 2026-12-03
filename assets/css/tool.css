@@ -525,3 +525,103 @@
   .thumb-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 9px; }
   .thumb-card img, .thumb-card canvas { height: 104px; }
 }
+
+/* ---------- 工具组件加载提示 ---------- */
+.boot-status {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 16px;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .14);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2, #4b5563);
+  opacity: 1;
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+.boot-status.done {
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
+}
+
+.boot-status.error {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.boot-spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: boot-spin .7s linear infinite;
+}
+
+.boot-check {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  position: relative;
+}
+
+.boot-check::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 5px;
+  height: 9px;
+  border: solid #16a34a;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.boot-retry {
+  flex: none;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.boot-retry:hover {
+  background: rgba(185, 28, 28, .08);
+}
+
+@keyframes boot-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 全屏切换 ---------- */
+.tool-fs-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg, #fff);
+  overflow: auto;
+  padding: 16px;
+}
+
+.tool-fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.tool-fs-btn svg { width: 15px; height: 15px; }

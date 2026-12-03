@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>格子纸 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线生成方格纸、横线纸和点阵纸，可设置纸张、方向、间距、颜色与页边距，并下载为 PDF 或 PNG。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .gp-preview-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+    .gp-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 10px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .gp-preview svg {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 520px;
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, .16);
+    }
+    /* 全屏：整页预览按可用空间等比缩放 */
+    .gp-preview:fullscreen,
+    .gp-preview.tool-fs-fallback {
+      margin-top: 0;
+      height: 100%;
+      padding: 24px;
+      border: none;
+      border-radius: 0;
+      background: var(--bg, #fff);
+      overflow: auto;
+    }
+    .gp-preview:fullscreen svg,
+    .gp-preview.tool-fs-fallback svg {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .gp-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .actions .btn { min-width: 100px; }
+    #gp-color { padding: 4px; cursor: pointer; }
+    @media (max-width: 560px) {
+      .gp-preview { padding: 10px; }
+      .gp-preview svg { max-height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>格子纸</span>
+    </nav>
+    <div class="tool-head">
+      <h1>格子纸</h1>
+      <p class="lead">生成方格纸、横线纸或点阵纸，适合打印练字、绘图草稿和手账内页。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="settings-grid">
+        <label class="field">
+          <span>纸张</span>
+          <select id="gp-paper">
+            <option value="a4" selected>A4（210 × 297 mm）</option>
+            <option value="letter">Letter（216 × 279 mm）</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>方向</span>
+          <select id="gp-orientation">
+            <option value="portrait" selected>纵向</option>
+            <option value="landscape">横向</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>类型</span>
+          <select id="gp-type">
+            <option value="square" selected>方格纸</option>
+            <option value="ruled">横线纸</option>
+            <option value="dot">点阵纸</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>间距（毫米）</span>
+          <input id="gp-spacing" type="number" min="3" max="40" step="1" value="5" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>页边距（毫米）</span>
+          <input id="gp-margin" type="number" min="0" max="40" step="1" value="10" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>线条颜色</span>
+          <input id="gp-color" type="color" value="#9db6d8">
+        </label>
+      </div>
+
+      <div class="gp-preview-bar">
+        <button type="button" class="btn btn-ghost tool-fs-btn" id="gp-fullscreen" aria-pressed="false">进入全屏</button>
+      </div>
+      <div class="gp-preview" id="gp-preview"></div>
+      <div class="gp-info">
+        <span id="gp-info">A4 · 纵向 · 595.3 × 841.9 pt</span>
+        <span>预览按比例缩放，下载尺寸为实际打印尺寸</span>
+      </div>
+
+      <div class="alert hidden" id="gp-error"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="gp-pdf">下载 PDF</button>
+        <button type="button" class="btn" id="gp-png">下载 PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/grid-paper.js"></script>
+</body>
+</html>

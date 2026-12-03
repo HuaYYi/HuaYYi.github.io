@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时间戳转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="Unix 时间戳与日期互转，支持秒与毫秒自动识别，并同时显示本地、UTC 与常用时区时间。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ts-now {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .ts-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      padding: 14px 16px;
+    }
+    .ts-card .ts-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+    .ts-card .ts-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+    .ts-card .ts-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .ts-copy {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .ts-copy:hover { border-color: var(--primary); color: var(--primary); }
+
+    .ts-section {
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .ts-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .ts-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ts-row .ts-grow { flex: 1 1 260px; min-width: 0; }
+    .ts-row .btn { flex-shrink: 0; }
+
+    .ts-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .ts-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .ts-output {
+      margin-top: 14px;
+    }
+    .ts-line {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+      flex-wrap: wrap;
+    }
+    .ts-line:last-child { border-bottom: none; }
+    .ts-line .ts-key {
+      width: 88px;
+      flex-shrink: 0;
+      color: var(--text-3);
+      font-size: 12.5px;
+    }
+    .ts-line .ts-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .ts-line .ts-copy { margin-left: auto; }
+
+    .ts-tz-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .ts-tz-table th,
+    .ts-tz-table td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ts-tz-table th { font-weight: 500; color: var(--text-3); font-size: 12.5px; }
+    .ts-tz-table td.ts-tz-name { color: var(--text-2); white-space: nowrap; }
+    .ts-tz-table td.ts-tz-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    @media (max-width: 560px) {
+      .ts-line .ts-key { width: 72px; }
+      .ts-card .ts-value { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>时间戳转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>时间戳转换</h1>
+      <p class="lead">Unix 时间戳与日期互转，自动识别 10 位（秒）与 13 位（毫秒）。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="ts-now">
+        <div class="ts-card">
+          <div class="ts-label">当前时间戳（秒）</div>
+          <div class="ts-value" id="ts-now-s">—</div>
+          <div class="ts-actions">
+            <button type="button" class="ts-copy" id="ts-copy-s">复制</button>
+          </div>
+        </div>
+        <div class="ts-card">
+          <div class="ts-label">当前时间戳（毫秒）</div>
+          <div class="ts-value" id="ts-now-ms">—</div>
+          <div class="ts-actions">
+            <button type="button" class="ts-copy" id="ts-copy-ms">复制</button>
+          </div>
+        </div>
+        <div class="ts-card">
+          <div class="ts-label">当前本地时间</div>
+          <div class="ts-value" id="ts-now-local" style="font-size:15px;">—</div>
+        </div>
+      </div>
+
+      <div class="ts-section">
+        <h2>时间戳 → 日期</h2>
+        <div class="ts-row">
+          <div class="ts-grow">
+            <label class="field">
+              <span>输入时间戳（秒或毫秒）</span>
+              <input class="ts-input" id="ts-input-value" type="text" inputmode="numeric" placeholder="例如 1700000000 或 1700000000000" autocomplete="off">
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" id="ts-convert-date">转换</button>
+        </div>
+        <div class="alert hidden" id="ts-date-error"></div>
+        <div class="ts-output hidden" id="ts-date-output"></div>
+      </div>
+
+      <div class="ts-section">
+        <h2>日期 → 时间戳</h2>
+        <div class="ts-row">
+          <div class="ts-grow">
+            <label class="field">
+              <span>选择本地日期时间</span>
+              <input class="ts-input" id="ts-date-input" type="datetime-local" step="1">
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" id="ts-convert-ts">转换</button>
+        </div>
+        <div class="alert hidden" id="ts-ts-error"></div>
+        <div class="ts-output hidden" id="ts-ts-output"></div>
+      </div>
+
+      <div class="ts-section">
+        <h2>常用时区</h2>
+        <table class="ts-tz-table">
+          <thead>
+            <tr><th>时区</th><th>时间</th></tr>
+          </thead>
+          <tbody id="ts-tz-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/timestamp.js"></script>
+</body>
+</html>

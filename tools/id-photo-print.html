@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>证件照排版打印 · HuaYYi 工具箱</title>
+  <meta name="description" content="把一张证件照按 1寸或 2寸自动排版到 6寸相纸或 A4 纸上，生成可直接打印的 PDF，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ipp-stage {
+      margin-top: 22px;
+      padding: 14px;
+      min-height: 240px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+
+    .ipp-stage canvas {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 460px;
+      background: #fff;
+      box-shadow: var(--shadow-md);
+    }
+
+    .ipp-info {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>证件照排版打印</span>
+    </nav>
+    <div class="tool-head">
+      <h1>证件照排版打印</h1>
+      <p class="lead">把一张证件照自动重复排版到相纸上，生成 300 DPI 的 PDF，可直接打印裁切。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ipp-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7z"/><path d="M14 8h3"/><path d="M14 11h3"/><path d="M7 16h10"/>
+          </svg>
+        </div>
+        <h2>拖放证件照到此处，或点击选择</h2>
+        <p>单张图片，将按所选规格自动裁切构图</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="ipp-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="ipp-work">
+        <div class="file-list">
+          <div class="file-item">
+            <img class="fi-thumb" id="ipp-thumb" alt="证件照缩略图">
+            <div class="fi-body">
+              <div class="fi-name" id="ipp-name"></div>
+              <div class="fi-meta" id="ipp-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn danger" id="ipp-reset" title="重新选择" aria-label="重新选择">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>相纸尺寸</span>
+              <select id="ipp-paper">
+                <option value="p6" selected>6 寸 · 152 × 102 mm（横向）</option>
+                <option value="a4">A4 · 210 × 297 mm</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>照片规格</span>
+              <select id="ipp-preset">
+                <option value="in1" selected>1 寸 · 25 × 35 mm</option>
+                <option value="in2">2 寸 · 35 × 49 mm</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>照片间距（mm）</span>
+              <input type="number" id="ipp-gap" min="0" max="30" step="1" value="3">
+            </label>
+            <label class="field">
+              <span>冲印数量</span>
+              <input type="number" id="ipp-count" min="1" max="200" step="1" value="8">
+            </label>
+          </div>
+          <p class="hint">页面四周留白 5 mm，照片按网格自动居中排列；数量超过单页容量时会自动分页。</p>
+        </div>
+
+        <div class="ipp-stage">
+          <canvas id="ipp-canvas" aria-label="排版预览"></canvas>
+        </div>
+        <p class="ipp-info" id="ipp-info"></p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="ipp-generate">生成 PDF</button>
+        </div>
+
+        <div class="alert hidden" id="ipp-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/id-photo-print.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片加水印 · HuaYYi 工具箱</title>
+  <meta name="description" content="给图片添加文字水印，支持字号、颜色、透明度、角度与九宫格位置，可批量处理，全程在浏览器本地完成。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .wm-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wm-count { font-size: 13px; color: var(--text-2); }
+    .wm-toolbar .spacer { flex: 1; }
+
+    .wm-preview {
+      margin-top: 22px;
+      padding: 14px;
+      min-height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wm-preview canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .wm-placeholder {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    .wm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      gap: 6px;
+    }
+
+    .wm-pos {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-3);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .wm-pos::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .wm-pos:hover { border-color: var(--primary); color: var(--primary); }
+    .wm-pos.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .wm-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .wm-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.wm-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .wm-color {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .file-item .fi-meta .wm-ok { color: #047857; font-weight: 600; }
+    .file-item .fi-meta .wm-bad { color: #b91c1c; }
+
+    @media (max-width: 560px) {
+      .wm-grid { grid-template-columns: repeat(3, 34px); }
+      .wm-pos { width: 34px; height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>图片加水印</span>
+    </nav>
+    <div class="tool-head">
+      <h1>图片加水印</h1>
+      <p class="lead">给图片叠加文字水印，可调整字号、颜色、透明度、角度与位置，支持批量处理。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="wm-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20 20 4"/><path d="M4 15V4h11"/><circle cx="17.5" cy="17.5" r="2.5"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP，单张或批量均可</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="wm-file" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="hidden" id="wm-work">
+        <div class="wm-toolbar">
+          <span class="wm-count" id="wm-count"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-sm" id="wm-add">添加图片</button>
+          <button type="button" class="btn btn-sm btn-danger" id="wm-clear">清空</button>
+        </div>
+        <div class="file-list" id="wm-list"></div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field field-full">
+              <span>水印文字</span>
+              <input type="text" id="wm-text" value="仅限内部使用" maxlength="40" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>字号（px，原图分辨率）</span>
+              <input type="number" id="wm-size" min="4" max="400" step="1" value="48">
+            </label>
+            <label class="field">
+              <span>颜色</span>
+              <input type="color" class="wm-color" id="wm-color" value="#ffffff">
+            </label>
+            <label class="field">
+              <span>透明度 <em id="wm-opacity-label">60%</em></span>
+              <input type="range" class="wm-range" id="wm-opacity" min="0.05" max="1" step="0.05" value="0.6">
+            </label>
+            <label class="field">
+              <span>旋转角度 <em id="wm-rotate-label">-30°</em></span>
+              <input type="range" class="wm-range" id="wm-rotate" min="-90" max="90" step="1" value="-30">
+            </label>
+            <div class="field">
+              <span>位置</span>
+              <div class="wm-grid" role="group" aria-label="水印位置">
+                <button type="button" class="wm-pos" data-pos="tl" aria-label="左上" title="左上"></button>
+                <button type="button" class="wm-pos" data-pos="tc" aria-label="上" title="上"></button>
+                <button type="button" class="wm-pos" data-pos="tr" aria-label="右上" title="右上"></button>
+                <button type="button" class="wm-pos" data-pos="ml" aria-label="左" title="左"></button>
+                <button type="button" class="wm-pos" data-pos="mc" aria-label="居中" title="居中"></button>
+                <button type="button" class="wm-pos" data-pos="mr" aria-label="右" title="右"></button>
+                <button type="button" class="wm-pos" data-pos="bl" aria-label="左下" title="左下"></button>
+                <button type="button" class="wm-pos" data-pos="bc" aria-label="下" title="下"></button>
+                <button type="button" class="wm-pos active" data-pos="br" aria-label="右下" title="右下"></button>
+              </div>
+            </div>
+            <label class="wm-check">
+              <input type="checkbox" id="wm-tiled">
+              平铺模式（铺满整张图片）
+            </label>
+          </div>
+          <p class="hint">字号按原图分辨率计算，导出保持原始尺寸。平铺模式下位置设置不生效。</p>
+        </div>
+
+        <div class="wm-preview" id="wm-preview">
+          <span class="wm-placeholder">选择图片后可在此预览水印效果</span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="wm-start">生成水印</button>
+        </div>
+
+        <div class="progress hidden" id="wm-progress">
+          <div class="bar"><i id="wm-bar"></i></div>
+          <span id="wm-pct">0%</span>
+        </div>
+
+        <div class="alert hidden" id="wm-error"></div>
+
+        <div class="batch-bar hidden" id="wm-batch">
+          <span class="batch-count" id="wm-batch-count"></span>
+          <span class="batch-size" id="wm-batch-size"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="wm-zip">下载全部 ZIP</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/watermark-image.js"></script>
+</body>
+</html>

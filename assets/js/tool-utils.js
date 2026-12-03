@@ -115,9 +115,11 @@
     }
 
     input.addEventListener('change', function (e) {
-      var files = e.target.files;
+      /* 先拷贝成数组再清空 input：直接清空会让 FileList 失效，
+         导致部分浏览器里后续拿不到文件、上传无反应 */
+      var list = Array.prototype.slice.call(e.target.files || []);
       e.target.value = '';
-      submit(files);
+      submit(list);
     });
 
     ['dragenter', 'dragover'].forEach(function (type) {
@@ -136,6 +138,70 @@
       zone.classList.remove('dragging');
       submit(e.dataTransfer && e.dataTransfer.files);
     });
+  }
+
+  /* 全屏切换：优先用原生 Fullscreen API，不支持或调用失败时
+     退化为给 target 加上 .tool-fs-fallback（fixed 覆盖层）。
+     按钮文案与 aria-pressed 随状态同步，Esc 可退出退化模式。 */
+  function bindFullscreen(button, target) {
+    if (!button || !target) return;
+
+    var doc = document;
+    var canNative = typeof target.requestFullscreen === 'function';
+
+    function setLabel(text) {
+      var label = button.querySelector('[data-fs-label]');
+      if (label) label.textContent = text;
+      else button.textContent = text;
+    }
+
+    function isFullscreen() {
+      return doc.fullscreenElement === target ||
+        target.classList.contains('tool-fs-fallback');
+    }
+
+    function sync() {
+      var full = isFullscreen();
+      setLabel(full ? '退出全屏' : '进入全屏');
+      button.setAttribute('aria-pressed', full ? 'true' : 'false');
+    }
+
+    function toggleFallback() {
+      target.classList.toggle('tool-fs-fallback');
+      sync();
+    }
+
+    if (canNative) {
+      doc.addEventListener('fullscreenchange', sync);
+      button.addEventListener('click', function () {
+        if (doc.fullscreenElement === target) {
+          try {
+            var exit = doc.exitFullscreen();
+            if (exit && typeof exit.catch === 'function') exit.catch(function () {});
+          } catch (err) {}
+          return;
+        }
+        try {
+          var request = target.requestFullscreen();
+          if (request && typeof request.catch === 'function') {
+            request.catch(toggleFallback);
+          }
+        } catch (err) {
+          toggleFallback();
+        }
+      });
+    } else {
+      button.addEventListener('click', toggleFallback);
+    }
+
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && target.classList.contains('tool-fs-fallback')) {
+        target.classList.remove('tool-fs-fallback');
+        sync();
+      }
+    });
+
+    sync();
   }
 
   function zipAndDownload(entries, zipName) {
@@ -161,7 +227,69 @@
     } catch (_) {}
   }
 
+  /* 外部组件（pdf-lib、JSZip 等）加载较慢时给出可见反馈：
+     延迟 180ms 出现加载提示，window.load 后显示「组件已就绪」并淡出；
+     任一外链脚本加载失败时显示失败提示和重试按钮。 */
+  function initBootStatus() {
+    var banner = null;
+    var timer = null;
+    var errorMode = false;
+
+    function ensure() {
+      if (banner) return banner;
+      banner = document.createElement('div');
+      banner.className = 'boot-status';
+      banner.setAttribute('role', 'status');
+      banner.setAttribute('aria-live', 'polite');
+      banner.innerHTML = '<span class="boot-spinner"></span><span class="boot-text">正在加载工具组件…</span>';
+      document.body.appendChild(banner);
+      return banner;
+    }
+
+    function markReady() {
+      clearTimeout(timer);
+      if (!banner || errorMode) return;
+      banner.classList.add('ready');
+      var text = banner.querySelector('.boot-text');
+      if (text) text.textContent = '组件已就绪';
+      var spinner = banner.querySelector('.boot-spinner');
+      if (spinner) spinner.className = 'boot-check';
+      setTimeout(function () { banner.classList.add('done'); }, 700);
+      setTimeout(function () {
+        if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+        banner = null;
+      }, 1100);
+    }
+
+    function markError() {
+      errorMode = true;
+      clearTimeout(timer);
+      ensure();
+      banner.className = 'boot-status error';
+      banner.innerHTML = '<span class="boot-text">组件加载失败，请检查网络后重试</span>' +
+        '<button type="button" class="boot-retry">重试</button>';
+      var retry = banner.querySelector('.boot-retry');
+      if (retry) {
+        retry.addEventListener('click', function () { location.reload(); });
+      }
+    }
+
+    timer = setTimeout(ensure, 180);
+    window.addEventListener('load', function () {
+      if (errorMode) return;
+      markReady();
+    });
+    window.addEventListener('error', function (e) {
+      var target = e.target;
+      if (target && target.tagName === 'SCRIPT' && target.src &&
+          target.src.indexOf(location.origin) !== 0) {
+        markError();
+      }
+    }, true);
+  }
+
   initTheme();
+  initBootStatus();
 
   global.ToolUI = {
     $: $,
@@ -175,6 +303,7 @@
     loadImage: loadImage,
     setBusy: setBusy,
     bindDropzone: bindDropzone,
+    bindFullscreen: bindFullscreen,
     zipAndDownload: zipAndDownload
   };
 })(window);

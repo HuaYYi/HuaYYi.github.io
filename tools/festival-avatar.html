@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>节日头像 · HuaYYi 工具箱</title>
+  <meta name="description" content="给头像加上节日主题圆环与角标，支持新年红、圣诞绿、生日金、国庆红，导出 512×512 圆形 PNG。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .fa-layout {
+      display: grid;
+      gap: 22px;
+      margin-top: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .fa-layout { grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+    }
+
+    .fa-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background:
+        linear-gradient(45deg, var(--bg-soft) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--bg-soft) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--bg-soft) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--bg-soft) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    }
+
+    .fa-preview canvas {
+      display: block;
+      width: 100%;
+      max-width: 220px;
+      height: auto;
+    }
+
+    .fa-settings { display: flex; flex-direction: column; gap: 14px; }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.fa-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .fa-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .fa-hint { font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+
+    @media (max-width: 480px) {
+      .fa-actions .btn { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>节日头像</span>
+    </nav>
+    <div class="tool-head">
+      <h1>节日头像</h1>
+      <p class="lead">上传头像，套上节日主题圆环与角标，生成 512×512 的圆形 PNG。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="fa-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/><circle cx="12" cy="12" r="9.5"/>
+          </svg>
+        </div>
+        <h2>拖放头像到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP，建议使用清晰的正方形图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择头像</button>
+        <input type="file" id="fa-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="fa-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">IMG</span>
+            <div class="fi-body">
+              <div class="fi-name" id="fa-name"></div>
+              <div class="fi-meta" id="fa-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="fa-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fa-layout">
+          <div class="fa-preview">
+            <canvas id="fa-canvas" width="512" height="512" aria-label="头像预览"></canvas>
+          </div>
+
+          <div class="fa-settings">
+            <label class="field">
+              <span>头像形状</span>
+              <select id="fa-shape">
+                <option value="circle" selected>圆形</option>
+                <option value="square">方形</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>主题</span>
+              <select id="fa-theme">
+                <option value="newyear" selected>新年红</option>
+                <option value="christmas">圣诞绿</option>
+                <option value="birthday">生日金</option>
+                <option value="national">国庆红</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>圆环粗细 <em id="fa-ring-label">24px</em></span>
+              <input type="range" class="fa-range" id="fa-ring" min="6" max="48" step="1" value="24">
+            </label>
+            <label class="field">
+              <span>角标文字</span>
+              <input type="text" id="fa-badge" maxlength="6" value="2027" autocomplete="off" placeholder="例如 2027">
+            </label>
+            <div class="fa-actions">
+              <button type="button" class="btn btn-primary" id="fa-download">下载 PNG（512×512）</button>
+            </div>
+            <p class="fa-hint">输出为圆形或方形裁切的透明背景 PNG，可直接用作社交平台头像。</p>
+          </div>
+        </div>
+
+        <div class="alert hidden" id="fa-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/festival-avatar.js"></script>
+</body>
+</html>

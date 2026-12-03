@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>手持弹幕 · HuaYYi 工具箱</title>
+  <meta name="description" content="把文字变成全屏滚动弹幕，可自定义颜色、字号、方向与速度，适合接机、应援和举牌。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .dm-color {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.dm-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .dm-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .dm-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .tool-panel .hint {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    /* ---------- 全屏弹幕舞台 ---------- */
+    .dm-stage {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 2000;
+      overflow: hidden;
+      background: #000;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .dm-text {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      display: block;
+      white-space: nowrap;
+      font-weight: 700;
+      line-height: 1;
+      will-change: transform;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, .35);
+    }
+
+    .dm-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, .72);
+      border: 1px solid rgba(255, 255, 255, .16);
+      backdrop-filter: blur(8px);
+    }
+
+    .dm-btn {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      font-size: 13.5px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .dm-btn:hover { background: rgba(255, 255, 255, .2); }
+
+    .dm-tip {
+      position: absolute;
+      left: 50%;
+      bottom: 70px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(255, 255, 255, .5);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .dm-stage.dm-paused .dm-tip { opacity: 1; }
+
+    @media (max-width: 560px) {
+      .dm-bar { bottom: 12px; }
+      .dm-btn { height: 32px; padding: 0 12px; font-size: 12.5px; }
+      .dm-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>手持弹幕</span>
+    </nav>
+    <div class="tool-head">
+      <h1>手持弹幕</h1>
+      <p class="lead">把一句文字变成全屏滚动弹幕，横屏举起手机就能当灯牌使用。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="settings-grid">
+        <label class="field field-full">
+          <span>弹幕文字</span>
+          <input type="text" id="dm-text-input" maxlength="40" value="生日快乐" autocomplete="off" placeholder="输入要显示的文字">
+        </label>
+        <label class="field">
+          <span>文字颜色</span>
+          <input type="color" class="dm-color" id="dm-color" value="#ffffff">
+        </label>
+        <label class="field">
+          <span>背景颜色</span>
+          <input type="color" class="dm-color" id="dm-bg" value="#000000">
+        </label>
+        <label class="field">
+          <span>字号 <em id="dm-size-label">64px</em></span>
+          <input type="range" class="dm-range" id="dm-size" min="24" max="140" step="2" value="64">
+        </label>
+        <label class="field">
+          <span>滚动方向</span>
+          <select id="dm-dir">
+            <option value="rtl" selected>从右向左</option>
+            <option value="ltr">从左向右</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>滚动速度 <em id="dm-speed-label">160</em></span>
+          <input type="range" class="dm-range" id="dm-speed" min="40" max="400" step="10" value="160">
+        </label>
+        <label class="dm-check">
+          <input type="checkbox" id="dm-loop" checked>
+          循环滚动
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="dm-start">全屏播放</button>
+      </div>
+
+      <p class="hint">建议把手机横过来；全屏后点击画面或按空格可暂停 / 继续，按 Esc 退出。</p>
+      <div class="alert hidden" id="dm-error"></div>
+    </section>
+  </main>
+
+  <div class="dm-stage hidden" id="dm-stage" role="dialog" aria-label="全屏弹幕">
+    <span class="dm-text" id="dm-text">生日快乐</span>
+    <div class="dm-bar" id="dm-bar">
+      <button type="button" class="dm-btn" id="dm-pause">暂停</button>
+      <button type="button" class="dm-btn" id="dm-exit">退出</button>
+    </div>
+    <div class="dm-tip">点击画面或按空格暂停 · Esc 退出</div>
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/danmu.js"></script>
+</body>
+</html>

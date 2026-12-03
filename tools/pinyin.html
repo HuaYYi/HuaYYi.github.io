@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉字转拼音 · HuaYYi 工具箱</title>
+  <meta name="description" content="把中文转换为拼音，支持声调符号、声调数字、无声调、首字母与空格分隔，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .py-options {
+      margin-bottom: 18px;
+    }
+
+    .py-checks {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 40px;
+      flex-wrap: wrap;
+    }
+
+    .py-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .py-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .py-panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .py-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .py-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .py-head .py-count { font-size: 12px; color: var(--text-3); }
+
+    .py-textarea {
+      width: 100%;
+      min-height: 300px;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.9;
+      resize: vertical;
+    }
+    .py-textarea[readonly] { background: var(--bg-soft); }
+
+    .py-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 760px) {
+      .py-panes { grid-template-columns: 1fr; }
+      .py-textarea { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>汉字转拼音</span>
+    </nav>
+    <div class="tool-head">
+      <h1>汉字转拼音</h1>
+      <p class="lead">把中文文本转换为拼音，可选择声调格式、首字母和分隔方式。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="settings-grid py-options">
+        <label class="field">
+          <span>声调格式</span>
+          <select id="py-tone">
+            <option value="symbol" selected>声调符号（mā ma）</option>
+            <option value="num">声调数字（ma1 ma）</option>
+            <option value="none">无声调（ma ma）</option>
+          </select>
+        </label>
+        <div class="field">
+          <span>输出选项</span>
+          <div class="py-checks">
+            <label class="py-check"><input type="checkbox" id="py-first"> 仅首字母</label>
+            <label class="py-check"><input type="checkbox" id="py-space" checked> 用空格分隔</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="py-panes">
+        <div class="py-pane">
+          <div class="py-head"><span>中文原文</span><span class="py-count" id="py-in-count">0 字</span></div>
+          <textarea id="py-input" class="py-textarea" placeholder="在这里输入中文，例如：中国人民热爱和平。" spellcheck="false" aria-label="中文原文"></textarea>
+        </div>
+        <div class="py-pane">
+          <div class="py-head"><span>拼音结果</span><span class="py-count" id="py-out-count">0 字符</span></div>
+          <textarea id="py-output" class="py-textarea" readonly placeholder="拼音结果会显示在这里"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="py-convert">转换为拼音</button>
+        <button type="button" class="btn" id="py-copy">复制结果</button>
+        <button type="button" class="btn" id="py-example">载入示例</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="py-clear">清空</button>
+      </div>
+
+      <p class="py-note">多音字按常见读音处理，人名、地名等专有名词可能需要人工调整。</p>
+      <div class="alert hidden" id="py-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.26.0/dist/index.js"></script>
+  <script src="/assets/js/pinyin.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字幕格式转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="在 SRT、VTT 与 ASS 字幕格式之间相互转换，保留时间轴，支持粘贴或本地文件，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .sc-drop {
+      padding: 30px 20px;
+    }
+    .sc-drop .dz-icon {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 10px;
+    }
+    .sc-drop h2 { font-size: 15px; }
+    .sc-drop p { margin-bottom: 14px; }
+
+    .sc-paste {
+      margin-top: 20px;
+    }
+
+    .sc-paste-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .sc-format {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .sc-format select {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .sc-format select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .sc-area {
+      width: 100%;
+      min-height: 190px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .sc-area:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .sc-area[readonly] {
+      background: var(--bg-soft);
+      color: var(--text);
+      min-height: 220px;
+    }
+
+    .sc-file {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+      word-break: break-all;
+    }
+
+    .sc-count {
+      font-size: 12.5px;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+
+    .sc-out {
+      margin-top: 20px;
+    }
+
+    .sc-out-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .sc-out-head .sc-tag {
+      font-size: 11px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    @media (max-width: 720px) {
+      .sc-drop { padding: 24px 16px; }
+      .sc-area { min-height: 150px; }
+      .sc-area[readonly] { min-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>字幕格式转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>字幕格式转换</h1>
+      <p class="lead">在 SRT、VTT 与 ASS 之间转换字幕，保留原始时间轴，支持粘贴文本或选择本地文件。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone sc-drop" id="sc-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 15h4"/><path d="M14 15h4"/><path d="M6 11h12"/>
+          </svg>
+        </div>
+        <h2>拖放字幕文件到此处，或点击选择</h2>
+        <p>支持 .srt / .vtt / .ass / .ssa</p>
+        <button type="button" class="btn btn-primary" data-pick id="sc-pick">选择字幕文件</button>
+        <input type="file" id="sc-file" accept=".srt,.vtt,.ass,.ssa,text/plain" hidden>
+      </div>
+
+      <div class="sc-paste">
+        <div class="sc-paste-head">
+          <span>或直接粘贴字幕内容</span>
+          <label class="sc-format">
+            <span>输出格式</span>
+            <select id="sc-format-select">
+              <option value="srt" selected>SRT</option>
+              <option value="vtt">VTT</option>
+              <option value="ass">ASS</option>
+            </select>
+          </label>
+        </div>
+        <textarea id="sc-input" class="sc-area" placeholder="粘贴 SRT / VTT / ASS 字幕内容…" spellcheck="false" aria-label="字幕输入"></textarea>
+        <p class="sc-file" id="sc-file-name"></p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="sc-convert">转换</button>
+        <span class="sc-count" id="sc-count">共 0 条字幕</span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="sc-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="sc-error"></div>
+
+      <div class="sc-out">
+        <div class="sc-out-head">
+          <span>转换结果</span>
+          <span class="sc-tag" id="sc-format-label">SRT</span>
+        </div>
+        <textarea id="sc-output" class="sc-area" readonly placeholder="转换结果会显示在这里，可直接下载或复制。"></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="sc-download" disabled>下载字幕</button>
+        <button type="button" class="btn" id="sc-copy">复制结果</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/subtitle-convert.js"></script>
+</body>
+</html>

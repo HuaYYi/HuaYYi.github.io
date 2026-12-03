@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favicon 制作 · HuaYYi 工具箱</title>
+  <meta name="description" content="上传一张图片，生成 16 / 32 / 48 / 180 / 192 / 512 像素 PNG 与真正的 favicon.ico，并复制 HTML 引用代码，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .fav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .fav-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 10px 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .fav-card img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .fav-card .fav-label {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .code-box {
+      width: 100%;
+      min-height: 132px;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+    }
+    .code-box:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .fav-hint code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-soft);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>Favicon 制作</span>
+    </nav>
+    <div class="tool-head">
+      <h1>Favicon 制作</h1>
+      <p class="lead">上传一张图片，生成常用尺寸的 PNG 与真正的 favicon.ico，并复制 HTML 引用代码。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="fv-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><circle cx="16.5" cy="16.5" r="3.5"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 PNG、JPG、SVG，建议使用正方形图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="fv-file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" hidden>
+      </div>
+
+      <div class="hidden" id="fv-work">
+        <div class="file-list">
+          <div class="file-item">
+            <img class="fi-thumb" id="fv-thumb" alt="">
+            <div class="fi-body">
+              <div class="fi-name" id="fv-name"></div>
+              <div class="fi-meta" id="fv-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="fv-reset" title="重新选择">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <p class="hint">会生成 16×16、32×32、48×48、180×180、192×192、512×512 六种 PNG，并把前三者封装进 favicon.ico。非正方形图片会居中留白。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="fv-start">生成图标</button>
+        </div>
+
+        <div class="progress hidden" id="fv-progress">
+          <div class="bar"><i id="fv-bar"></i></div>
+          <span id="fv-pct">0%</span>
+        </div>
+
+        <div class="alert hidden" id="fv-error"></div>
+
+        <div class="hidden" id="fv-result">
+          <div class="result-head">图标预览</div>
+          <div class="fav-grid" id="fv-preview"></div>
+
+          <div class="result-head">HTML 引用代码</div>
+          <p class="hint fav-hint">把生成的图标文件放到网站根目录，再把下面的代码粘贴到 <code>&lt;head&gt;</code> 中。</p>
+          <textarea class="code-box" id="fv-snippet" readonly spellcheck="false"></textarea>
+
+          <div class="actions">
+            <button type="button" class="btn" id="fv-copy">复制代码</button>
+            <button type="button" class="btn btn-primary" id="fv-download">下载 ZIP 包</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/favicon.js"></script>
+</body>
+</html>

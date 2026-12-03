@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YAML 转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="YAML 与 JSON 互相转换，支持语法校验与错误定位，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .yaml-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .yaml-toolbar .yaml-spacer { flex: 1; }
+    .yaml-toolbar .field { flex-direction: row; align-items: center; gap: 8px; }
+    .yaml-toolbar .field select { width: auto; height: 34px; }
+
+    .yaml-textarea {
+      width: 100%;
+      min-height: 280px;
+      padding: 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+    }
+    .yaml-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .yaml-textarea[readonly] { background: var(--bg-soft); }
+
+    .yaml-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .yaml-meta { font-size: 12px; color: var(--text-3); }
+
+    .yaml-output-wrap { margin-top: 18px; }
+
+    .yaml-error-code {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(220, 38, 38, .08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    @media (max-width: 560px) {
+      .yaml-textarea { min-height: 220px; font-size: 12.5px; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>YAML 转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>YAML 转换</h1>
+      <p class="lead">YAML 与 JSON 双向转换，支持语法校验并显示错误位置。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="yaml-toolbar">
+        <label class="field">
+          <span>JSON 缩进</span>
+          <select id="yaml-indent">
+            <option value="2" selected>2 空格</option>
+            <option value="4">4 空格</option>
+          </select>
+        </label>
+        <span class="yaml-spacer"></span>
+        <span class="yaml-meta" id="yaml-size">—</span>
+      </div>
+
+      <label class="yaml-label" for="yaml-input">
+        <span>输入内容</span>
+        <span id="yaml-input-meta">0 字符</span>
+      </label>
+      <textarea class="yaml-textarea" id="yaml-input" spellcheck="false" placeholder="粘贴 YAML 或 JSON，例如：&#10;name: HuaYYi&#10;tools:&#10;  - json&#10;  - yaml"></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="yaml-to-json">YAML → JSON</button>
+        <button type="button" class="btn btn-primary" id="json-to-yaml">JSON → YAML</button>
+        <button type="button" class="btn btn-ghost" id="yaml-sample">示例</button>
+        <button type="button" class="btn btn-ghost" id="yaml-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="yaml-error"></div>
+      <div class="result hidden" id="yaml-ok"></div>
+
+      <div class="yaml-output-wrap">
+        <label class="yaml-label" for="yaml-output">
+          <span>输出结果</span>
+          <span id="yaml-output-meta">—</span>
+        </label>
+        <textarea class="yaml-textarea" id="yaml-output" readonly spellcheck="false" placeholder="结果会显示在这里"></textarea>
+        <div class="actions">
+          <button type="button" class="btn" id="yaml-copy">复制结果</button>
+          <button type="button" class="btn" id="yaml-download">下载文件</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <script src="/assets/js/yaml.js"></script>
+</body>
+</html>

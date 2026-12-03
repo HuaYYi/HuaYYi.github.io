@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App 图标制作 · HuaYYi 工具箱</title>
+  <meta name="description" content="上传一张图片，批量生成 iOS、Android mipmap 与商店 512 像素图标，按标准目录打包下载，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .ai-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .ai-card img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .ai-card .ai-label {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .ai-card .ai-path {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-3);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .ai-summary {
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.8;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>App 图标制作</span>
+    </nav>
+    <div class="tool-head">
+      <h1>App 图标制作</h1>
+      <p class="lead">上传一张图片，一次生成 iOS、Android 与商店所需的全部图标尺寸，按标准目录打包。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ai-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4"/><circle cx="12" cy="18.5" r=".5"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 PNG、JPG、SVG，建议使用 1024×1024 以上的正方形图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="ai-file" accept="image/png,image/jpeg,image/svg+xml,.png,.jpg,.jpeg,.svg" hidden>
+      </div>
+
+      <div class="hidden" id="ai-work">
+        <div class="file-list">
+          <div class="file-item">
+            <img class="fi-thumb" id="ai-thumb" alt="">
+            <div class="fi-body">
+              <div class="fi-name" id="ai-name"></div>
+              <div class="fi-meta" id="ai-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="ai-reset" title="重新选择">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <p class="hint">iOS 生成 13 个尺寸；Android 生成 mdpi 至 xxxhdpi 五档；另附商店用 512×512 图标。iOS 图标建议使用不透明背景，避免提交商店时被拒。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="ai-start">生成图标</button>
+        </div>
+
+        <div class="progress hidden" id="ai-progress">
+          <div class="bar"><i id="ai-bar"></i></div>
+          <span id="ai-pct">0%</span>
+        </div>
+
+        <div class="alert hidden" id="ai-error"></div>
+
+        <div class="hidden" id="ai-result">
+          <div class="result-head">预览</div>
+          <div class="ai-grid" id="ai-preview"></div>
+          <p class="ai-summary" id="ai-summary"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="ai-download">下载 ZIP 包</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/app-icon.js"></script>
+</body>
+</html>

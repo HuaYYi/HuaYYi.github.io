@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提词器 · HuaYYi 工具箱</title>
+  <meta name="description" content="把台词放大到全屏并自动滚动，支持字号、行高、速度、镜像与空格暂停，适合录视频和直播提词。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tp-script {
+      width: 100%;
+      min-height: 170px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.8;
+      outline: none;
+      resize: vertical;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .tp-script:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.tp-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .tp-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .tp-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .field-full { grid-column: 1 / -1; }
+
+    .tool-panel .hint {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    /* ---------- 全屏提词舞台 ---------- */
+    .tp-stage {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 2000;
+      overflow: hidden;
+      background: #000;
+      color: #f4f4f5;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .tp-viewport {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+
+    .tp-mover {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      will-change: transform;
+    }
+
+    .tp-text {
+      padding: 0 8vw;
+      font-size: 44px;
+      line-height: 1.8;
+      font-weight: 600;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: center;
+      transform-origin: center center;
+      transition: transform .2s;
+    }
+    .tp-text.mirrored { transform: scaleX(-1); }
+
+    .tp-controls {
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, .78);
+      border: 1px solid rgba(255, 255, 255, .16);
+      backdrop-filter: blur(8px);
+      transition: opacity .25s;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 24px);
+    }
+
+    .tp-btn {
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .tp-btn:hover { background: rgba(255, 255, 255, .2); }
+
+    .tp-ind {
+      min-width: 52px;
+      text-align: center;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, .65);
+    }
+
+    .tp-tip {
+      position: absolute;
+      left: 50%;
+      bottom: 82px;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(255, 255, 255, .5);
+      white-space: nowrap;
+      transition: opacity .25s;
+    }
+
+    .tp-stage.tp-idle .tp-controls,
+    .tp-stage.tp-idle .tp-tip {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .tp-controls { gap: 6px; padding: 6px 8px; bottom: 16px; }
+      .tp-btn { height: 34px; padding: 0 12px; font-size: 13px; }
+      .tp-tip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>提词器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>提词器</h1>
+      <p class="lead">输入台词后全屏放大并自动滚动，可调整字号、行高与速度，适合录视频、直播和演讲。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="settings-grid">
+        <label class="field field-full">
+          <span>台词文本</span>
+          <textarea class="tp-script" id="tp-script" rows="8" placeholder="在这里粘贴或输入需要提词的内容，换行会保留…"></textarea>
+        </label>
+      </div>
+
+      <div class="settings-grid" style="margin-top:16px">
+        <label class="field">
+          <span>字号 <em id="tp-size-label">44px</em></span>
+          <input type="range" class="tp-range" id="tp-size" min="18" max="96" step="1" value="44">
+        </label>
+        <label class="field">
+          <span>行高 <em id="tp-lh-label">1.8</em></span>
+          <input type="range" class="tp-range" id="tp-lh" min="1.2" max="2.6" step="0.1" value="1.8">
+        </label>
+        <label class="field">
+          <span>滚动速度 <em id="tp-speed-label">70</em></span>
+          <input type="range" class="tp-range" id="tp-speed" min="20" max="240" step="5" value="70">
+        </label>
+        <label class="tp-check">
+          <input type="checkbox" id="tp-mirror-check">
+          镜像显示（用于提词镜）
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="tp-start">开始提词</button>
+      </div>
+
+      <p class="hint">提示：全屏后按空格暂停或继续，按 Esc 退出；鼠标不动时控制栏会自动隐藏。</p>
+      <div class="alert hidden" id="tp-error"></div>
+    </section>
+  </main>
+
+  <div class="tp-stage hidden" id="tp-stage" role="dialog" aria-label="全屏提词">
+    <div class="tp-viewport" id="tp-viewport">
+      <div class="tp-mover" id="tp-mover">
+        <div class="tp-text" id="tp-text"></div>
+      </div>
+    </div>
+    <div class="tp-controls" id="tp-controls">
+      <button type="button" class="tp-btn" id="tp-play">暂停</button>
+      <button type="button" class="tp-btn" id="tp-top">回到开头</button>
+      <button type="button" class="tp-btn" id="tp-mirror">镜像：关</button>
+      <span class="tp-ind" id="tp-ind">0%</span>
+      <button type="button" class="tp-btn" id="tp-exit">退出</button>
+    </div>
+    <div class="tp-tip">空格 暂停 / 继续 · Esc 退出</div>
+  </div>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/teleprompter.js"></script>
+</body>
+</html>

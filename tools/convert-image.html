@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片格式转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="批量把图片转换为 PNG、JPEG 或 WebP，可调整质量与最大边长，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .cv-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cv-count { font-size: 13px; color: var(--text-2); }
+    .cv-toolbar .spacer { flex: 1; }
+
+    .cv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .cv-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+
+    .cv-thumb {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      object-fit: contain;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .cv-body { flex: 1; min-width: 0; }
+    .cv-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cv-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .cv-out { color: #047857; font-weight: 600; }
+    .cv-err { color: #b91c1c; }
+
+    .cv-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cv-color {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.cv-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    @media (max-width: 560px) {
+      .cv-item { align-items: flex-start; }
+      .cv-thumb { width: 44px; height: 44px; }
+      .cv-actions .btn { height: 28px; padding: 0 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>图片格式转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>图片格式转换</h1>
+      <p class="lead">批量转换为 PNG、JPEG 或 WebP，可控制质量、最大边长与 JPEG 背景色。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="cv-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8h11"/><path d="m12 5 3 3-3 3"/><path d="M20 16H9"/><path d="m12 13-3 3 3 3"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP / GIF（仅首帧），可批量转换</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="cv-file" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="hidden" id="cv-work">
+        <div class="cv-toolbar">
+          <span class="cv-count" id="cv-count"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-sm" id="cv-add">添加图片</button>
+          <button type="button" class="btn btn-sm btn-danger" id="cv-clear">清空</button>
+        </div>
+        <div class="cv-list" id="cv-list"></div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>目标格式</span>
+              <select id="cv-format">
+                <option value="png">PNG</option>
+                <option value="jpeg" selected>JPEG</option>
+                <option value="webp">WebP</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>质量 <em id="cv-q-label">90%</em></span>
+              <input type="range" class="cv-range" id="cv-quality" min="0.4" max="1" step="0.05" value="0.9">
+            </label>
+            <label class="field">
+              <span>最大边长（px，留空不限制）</span>
+              <input type="number" id="cv-maxedge" min="1" step="1" placeholder="例如 2000" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>JPEG 背景色</span>
+              <input type="color" class="cv-color" id="cv-bg" value="#ffffff">
+            </label>
+          </div>
+          <p class="hint">PNG 为无损格式，质量参数不生效；JPEG 不支持透明，透明区域会填充所选背景色。转换不会拉伸图片。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="cv-start">开始转换</button>
+        </div>
+
+        <div class="progress hidden" id="cv-progress">
+          <div class="bar"><i id="cv-bar"></i></div>
+          <span id="cv-pct">0%</span>
+        </div>
+
+        <div class="alert hidden" id="cv-error"></div>
+
+        <div class="batch-bar hidden" id="cv-batch">
+          <span class="batch-count" id="cv-batch-count"></span>
+          <span class="batch-size" id="cv-batch-size"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="cv-zip">下载全部 ZIP</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/convert-image.js"></script>
+</body>
+</html>

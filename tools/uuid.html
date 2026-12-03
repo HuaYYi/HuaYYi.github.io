@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UUID 生成 · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器本地批量生成随机 UUID v4，可转为大写、去掉连字符，支持逐条复制、全部复制与下载 TXT。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .check-group {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      min-height: 40px;
+    }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .uuid-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 20px;
+    }
+    .uuid-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-soft);
+    }
+    .uuid-row .uuid-index {
+      flex-shrink: 0;
+      width: 24px;
+      font-size: 12px;
+      color: var(--text-3);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .uuid-row code {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .uuid-row .btn { flex-shrink: 0; }
+    .empty-tip {
+      margin-top: 20px;
+      padding: 26px 18px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    @media (max-width: 560px) {
+      .uuid-row { align-items: flex-start; flex-wrap: wrap; }
+      .uuid-row code { flex: 1 1 100%; order: 2; }
+      .uuid-row .uuid-index { order: 1; text-align: left; width: auto; }
+      .uuid-row .btn { order: 1; margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>UUID 生成</span>
+    </nav>
+    <div class="tool-head">
+      <h1>UUID 生成</h1>
+      <p class="lead">批量生成符合 RFC 4122 的随机 UUID v4，可用于数据库主键、请求追踪等场景。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="settings-grid">
+        <label class="field">
+          <span>生成数量（1–100）</span>
+          <input id="uu-count" type="number" min="1" max="100" step="1" value="5" inputmode="numeric">
+        </label>
+        <div class="field">
+          <span>输出选项</span>
+          <div class="check-group">
+            <label class="check"><input type="checkbox" id="uu-upper">转为大写</label>
+            <label class="check"><input type="checkbox" id="uu-nohyphen">去掉连字符</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="uu-gen">生成 UUID</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="uu-copy-all">复制全部</button>
+        <button type="button" class="btn" id="uu-download">下载 TXT</button>
+      </div>
+
+      <div class="alert hidden" id="uu-error"></div>
+      <div class="uuid-list" id="uu-list"></div>
+      <div class="empty-tip hidden" id="uu-empty">还没有生成 UUID，点击上方按钮开始。</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/uuid.js"></script>
+</body>
+</html>

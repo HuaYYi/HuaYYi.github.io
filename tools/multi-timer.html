@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多通道计时器 · HuaYYi 工具箱</title>
+  <meta name="description" content="同时运行多个倒计时，支持独立开始、暂停、重置和声音提醒，数据保存在本地浏览器。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .mt-create {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .7fr) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .mt-create .btn { height: 40px; }
+    .mt-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    .mt-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .mt-count {
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .mt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mt-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      transition: border-color .2s, background .2s;
+    }
+    .mt-item.done {
+      border-color: rgba(220, 38, 38, .38);
+      background: rgba(220, 38, 38, .06);
+    }
+
+    .mt-ring {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex: none;
+    }
+    .mt-ring svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .mt-ring circle {
+      fill: none;
+      stroke-width: 5;
+    }
+    .mt-ring .track { stroke: var(--border-strong); }
+    .mt-ring .fill {
+      stroke: var(--primary);
+      stroke-linecap: round;
+      stroke-dasharray: 175.93;
+      stroke-dashoffset: 175.93;
+      transition: stroke-dashoffset .2s linear, stroke .2s;
+    }
+    .mt-item.done .mt-ring .fill { stroke: #dc2626; }
+
+    .mt-body { flex: 1; min-width: 0; }
+    .mt-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mt-time {
+      margin-top: 2px;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: .5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .mt-item.done .mt-time { color: #dc2626; }
+    .mt-meta {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .mt-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .mt-actions .btn {
+      height: 34px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+
+    .mt-empty {
+      margin-top: 16px;
+      padding: 36px 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-3);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+    .mt-empty.hidden { display: none; }
+
+    @media (max-width: 720px) {
+      .mt-create { grid-template-columns: 1fr 1fr; }
+      .mt-create .mt-name-field { grid-column: 1 / -1; }
+      .mt-create .mt-add-btn { grid-column: 1 / -1; }
+      .mt-ring { width: 54px; height: 54px; }
+      .mt-time { font-size: 22px; }
+    }
+    @media (max-width: 520px) {
+      .mt-item { flex-wrap: wrap; gap: 12px; }
+      .mt-actions { width: 100%; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>多通道计时器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>多通道计时器</h1>
+      <p class="lead">同时创建多个独立倒计时，适合煮饭、泡茶、番茄钟等场景，到点有声音与页面标题提醒。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="mt-create">
+        <label class="field mt-name-field">
+          <span>计时器名称</span>
+          <input id="mt-name" type="text" maxlength="30" placeholder="例如：煮面（可留空）" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>分钟</span>
+          <input id="mt-min" type="number" min="0" max="9999" step="1" value="5" inputmode="numeric" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>秒</span>
+          <input id="mt-sec" type="number" min="0" max="59" step="1" value="0" inputmode="numeric" autocomplete="off">
+        </label>
+        <button type="button" class="btn btn-primary mt-add-btn" id="mt-add">添加计时器</button>
+      </div>
+      <p class="mt-hint">每个计时器独立运行；刷新页面后计时器会保留，并处于暂停状态。</p>
+
+      <div class="alert hidden" id="mt-error"></div>
+
+      <div class="mt-toolbar">
+        <button type="button" class="btn" id="mt-pause-all">全部暂停</button>
+        <button type="button" class="btn" id="mt-reset-all">全部重置</button>
+        <span class="mt-count" id="mt-count">0 个计时器</span>
+      </div>
+
+      <div class="mt-list" id="mt-list"></div>
+      <div class="mt-empty" id="mt-empty">还没有计时器，先在上方添加一个吧</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/multi-timer.js"></script>
+</body>
+</html>

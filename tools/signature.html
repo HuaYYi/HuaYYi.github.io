@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电子签名 · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器里手写电子签名，支持撤销、清空与导出透明背景 PNG，全程在本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .sg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sg-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sg-label {
+      font-size: 12.5px;
+      color: var(--text-2);
+      white-space: nowrap;
+    }
+    .sg-swatches { display: flex; gap: 8px; }
+    .sg-swatch {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      background: var(--sw, #111827);
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .sg-swatch:hover { transform: scale(1.08); }
+    .sg-swatch.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .sg-range { width: 130px; accent-color: var(--primary); }
+    .sg-width-value {
+      min-width: 26px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      text-align: center;
+    }
+    .sg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .sg-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .sg-btn:disabled { opacity: .45; cursor: default; }
+    .sg-btn:disabled:hover { border-color: var(--border-strong); color: var(--text-2); }
+    .sg-btn svg { width: 15px; height: 15px; }
+
+    .sg-stage {
+      position: relative;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #fff;
+      background-image:
+        linear-gradient(45deg, #f1f3f5 25%, transparent 25%, transparent 75%, #f1f3f5 75%),
+        linear-gradient(45deg, #f1f3f5 25%, transparent 25%, transparent 75%, #f1f3f5 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 10px 10px;
+      touch-action: none;
+    }
+    .sg-stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .sg-hint {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 22px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .86);
+      color: #6b7280;
+      font-size: 13.5px;
+      pointer-events: none;
+      text-align: center;
+    }
+    .sg-hint svg { width: 32px; height: 32px; opacity: .7; }
+    .sg-hint.hidden { display: none; }
+
+    .sg-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .sg-options {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .sg-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .sg-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .sg-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .sg-actions .spacer { flex: 1; }
+
+    @media (max-width: 720px) {
+      .sg-toolbar { gap: 8px 12px; }
+      .sg-range { width: 100px; }
+      .sg-btn { height: 32px; padding: 0 10px; }
+      .sg-options { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>电子签名</span>
+    </nav>
+    <div class="tool-head">
+      <h1>电子签名</h1>
+      <p class="lead">用鼠标、触控笔或手指手写签名，可撤销与清空，并导出透明背景 PNG。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="sg-toolbar">
+        <div class="sg-group">
+          <span class="sg-label">墨色</span>
+          <div class="sg-swatches" id="sg-swatches">
+            <button type="button" class="sg-swatch active" data-color="#111827" style="--sw:#111827" title="黑色" aria-label="黑色"></button>
+            <button type="button" class="sg-swatch" data-color="#1d4ed8" style="--sw:#1d4ed8" title="蓝色" aria-label="蓝色"></button>
+          </div>
+        </div>
+
+        <div class="sg-group">
+          <span class="sg-label">粗细</span>
+          <input type="range" class="sg-range" id="sg-width" min="2" max="12" value="6" step="1" aria-label="笔迹粗细">
+          <span class="sg-width-value" id="sg-width-value">6</span>
+        </div>
+
+        <div class="sg-group">
+          <button type="button" class="sg-btn" id="sg-undo" title="撤销上一笔" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+            撤销
+          </button>
+          <button type="button" class="sg-btn" id="sg-clear" title="清空签名">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14h12l1-14"/></svg>
+            清空
+          </button>
+        </div>
+      </div>
+
+      <div class="sg-stage" id="sg-stage">
+        <canvas id="sg-canvas" aria-label="手写签名画布"></canvas>
+        <div class="sg-hint" id="sg-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/></svg>
+          <span>在下方区域手写签名</span>
+        </div>
+      </div>
+      <div class="sg-foot">
+        <span>默认导出 1000 × 400 透明 PNG</span>
+        <span id="sg-status">0 笔</span>
+      </div>
+
+      <div class="sg-options">
+        <label class="sg-check">
+          <input type="checkbox" id="sg-bg">
+          白色背景
+        </label>
+        <label class="sg-check">
+          <input type="checkbox" id="sg-trim">
+          自动裁剪空白边距
+        </label>
+      </div>
+
+      <div class="sg-actions">
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-primary" id="sg-export">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          下载签名 PNG
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/signature.js"></script>
+</body>
+</html>

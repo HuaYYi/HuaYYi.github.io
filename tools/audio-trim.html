@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音频剪辑 · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器本地裁剪音频，拖动选区预览并导出 16-bit PCM WAV，文件不会上传。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .wave-wrap {
+      position: relative;
+      height: 180px;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      overflow: hidden;
+      cursor: crosshair;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .wave-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .wf-region {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(91, 155, 255, .16);
+      border-left: 1px solid rgba(91, 155, 255, .7);
+      border-right: 1px solid rgba(91, 155, 255, .7);
+      pointer-events: none;
+    }
+
+    .wf-handle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      margin-left: -8px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .wf-handle::before {
+      content: "";
+      width: 4px;
+      height: 100%;
+      border-radius: 2px;
+      background: var(--primary);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .55);
+    }
+
+    .wf-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      z-index: 3;
+      background: #16a34a;
+      pointer-events: none;
+    }
+
+    .selection {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .selection strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .selection .sep-dot { color: var(--border-strong); }
+
+    .export-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 720px) {
+      .wave-wrap { height: 140px; }
+      .actions .spacer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>音频剪辑</span>
+    </nav>
+    <div class="tool-head">
+      <h1>音频剪辑</h1>
+      <p class="lead">选择音频的一段区间，试听后导出为 WAV 文件，适合截取铃声、片段或纯人声。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="at-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 10v4"/><path d="M8 7v10"/><path d="M12 4v16"/><path d="M16 8v8"/><path d="M20 11v2"/>
+          </svg>
+        </div>
+        <h2>拖放音频到此处，或点击选择</h2>
+        <p>支持 MP3 / WAV / M4A / OGG，单个文件</p>
+        <button type="button" class="btn btn-primary" data-pick>选择音频文件</button>
+        <input type="file" id="at-file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,.mp3,.wav,.m4a,.ogg" hidden>
+      </div>
+
+      <div class="hidden" id="at-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">音</span>
+            <div class="fi-body">
+              <div class="fi-name" id="at-name"></div>
+              <div class="fi-meta" id="at-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="at-reset" title="重新选择">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wave-wrap" id="at-wave-wrap" role="img" aria-label="音频波形，拖动两侧把手可选择裁剪范围">
+          <canvas id="at-wave"></canvas>
+          <div class="wf-region" id="at-region"></div>
+          <div class="wf-playhead hidden" id="at-playhead"></div>
+          <div class="wf-handle" id="at-handle-start" data-handle="start"></div>
+          <div class="wf-handle" id="at-handle-end" data-handle="end"></div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>开始时间（秒）</span>
+              <input id="at-start" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>结束时间（秒）</span>
+              <input id="at-end" type="number" min="0" step="0.01" inputmode="decimal" autocomplete="off">
+            </label>
+          </div>
+          <p class="hint">拖动波形上的两个把手，或直接输入秒数来设置选区。</p>
+        </div>
+
+        <div class="selection">
+          <span>选区时长 <strong id="at-sel">0:00.00</strong></span>
+          <span class="sep-dot">·</span>
+          <span>文件总时长 <strong id="at-total">0:00.00</strong></span>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="at-play">播放选区</button>
+          <button type="button" class="btn" id="at-stop" disabled>停止</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-primary" id="at-export">导出 WAV</button>
+        </div>
+
+        <p class="export-note">浏览器无法直接编码 MP3，导出格式为 16-bit PCM WAV，采样率与声道跟随源文件。</p>
+      </div>
+
+      <div class="progress hidden" id="at-progress">
+        <div class="bar"><i id="at-bar"></i></div>
+        <span id="at-pct">0%</span>
+      </div>
+
+      <div class="result hidden" id="at-result"></div>
+      <div class="alert hidden" id="at-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/audio-trim.js"></script>
+</body>
+</html>

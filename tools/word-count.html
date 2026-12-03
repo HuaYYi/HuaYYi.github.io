@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字数统计 · HuaYYi 工具箱</title>
+  <meta name="description" content="实时统计文本的总字符数、中文字符、英文单词、数字、行数与阅读时间，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .wc-input {
+      width: 100%;
+      min-height: 240px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .wc-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .wc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .wc-card {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+
+    .wc-val {
+      display: block;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -.3px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .wc-val small {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-3);
+      margin-left: 3px;
+      letter-spacing: 0;
+    }
+
+    .wc-label {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .wc-hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 720px) {
+      .wc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wc-input { min-height: 180px; }
+      .wc-val { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>字数统计</span>
+    </nav>
+    <div class="tool-head">
+      <h1>字数统计</h1>
+      <p class="lead">边输入边统计字符、词语、行数与预计阅读时间，适合检查文章篇幅。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <textarea id="wc-input" class="wc-input" placeholder="在这里粘贴或输入文本，统计结果会实时更新…" spellcheck="false" aria-label="待统计文本"></textarea>
+
+      <div class="wc-grid">
+        <div class="wc-card">
+          <span class="wc-val" id="wc-total">0</span>
+          <span class="wc-label">总字符数</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-nospace">0</span>
+          <span class="wc-label">不含空格字符</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-chinese">0</span>
+          <span class="wc-label">中文字符</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-words">0</span>
+          <span class="wc-label">英文单词</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-digits">0</span>
+          <span class="wc-label">数字个数</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-lines">0</span>
+          <span class="wc-label">行数</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val" id="wc-paragraphs">0</span>
+          <span class="wc-label">段落数</span>
+        </div>
+        <div class="wc-card">
+          <span class="wc-val"><span id="wc-time">0</span><small>分钟</small></span>
+          <span class="wc-label">预计阅读时间</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="wc-copy">复制统计摘要</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="wc-clear">清空</button>
+      </div>
+
+      <p class="wc-hint">阅读时间按中文 300 字/分钟估算，英文单词按同等单位计入。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/word-count.js"></script>
+</body>
+</html>

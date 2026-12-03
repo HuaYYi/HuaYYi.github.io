@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科学计算器 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线科学计算器：支持三角函数、对数、幂运算、括号与角度弧度切换，带历史记录，全程在浏览器本地计算。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .calc-display {
+      padding: 16px 18px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+    }
+    .calc-display-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .calc-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .calc-mode:hover { border-color: var(--primary); color: var(--primary); }
+    .calc-mode[data-mode="RAD"] { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
+    .calc-history-line {
+      font-size: 12.5px;
+      color: var(--text-3);
+      min-height: 19px;
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-expression {
+      margin-top: 2px;
+      min-height: 38px;
+      font-size: 24px;
+      line-height: 1.5;
+      text-align: right;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+      word-break: keep-all;
+      scrollbar-width: none;
+    }
+    .calc-expression::-webkit-scrollbar { display: none; }
+    .calc-expression.placeholder { color: var(--text-3); font-size: 18px; }
+    .calc-result {
+      margin-top: 6px;
+      min-height: 28px;
+      font-size: 16px;
+      line-height: 1.4;
+      text-align: right;
+      color: var(--primary);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .calc-result::-webkit-scrollbar { display: none; }
+    .calc-result.error { color: #dc2626; font-size: 14px; }
+    .calc-result.empty { color: var(--text-3); }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .calc-key {
+      height: 52px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color .12s, background .12s, color .12s, transform .08s;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .calc-key:hover { border-color: var(--primary); color: var(--primary); }
+    .calc-key:active { transform: scale(.97); background: var(--primary-light); }
+    .calc-key.fn { font-size: 14px; color: var(--text-2); background: var(--bg-soft); }
+    .calc-key.op {
+      font-size: 18px;
+      color: var(--primary);
+      background: var(--primary-light);
+      border-color: transparent;
+    }
+    .calc-key.op:hover { border-color: var(--primary); }
+    .calc-key.ctrl { color: #b91c1c; font-size: 15px; }
+    .calc-key.ctrl:hover { border-color: #dc2626; color: #dc2626; }
+    .calc-key.digit { font-size: 18px; font-weight: 500; }
+    .calc-key.equal {
+      grid-column: span 2;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .calc-key.equal:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+    .calc-key.zero { grid-column: span 2; }
+
+    .calc-history {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .calc-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .calc-history-head h2 { font-size: 14px; font-weight: 600; }
+    .calc-history-clear {
+      border: none;
+      background: transparent;
+      color: var(--text-3);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .calc-history-clear:hover { color: #dc2626; }
+    .calc-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .calc-history-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .calc-history-item:hover { border-color: var(--primary); color: var(--primary); }
+    .calc-history-item .hi-expr {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .calc-history-item .hi-result {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .calc-history-item:hover .hi-result { color: var(--primary); }
+    .calc-history-empty {
+      padding: 18px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 560px) {
+      .calc-display { padding: 12px 14px; }
+      .calc-expression { font-size: 20px; }
+      .calc-keys { gap: 7px; margin-top: 14px; }
+      .calc-key { height: 46px; font-size: 14px; border-radius: 8px; }
+      .calc-key.digit, .calc-key.op { font-size: 16px; }
+      .calc-key.fn { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>科学计算器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>科学计算器</h1>
+      <p class="lead">支持四则运算、括号、幂、三角函数与对数，可切换角度制与弧度制并保留计算历史。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="calc-display">
+        <div class="calc-display-bar">
+          <button type="button" class="calc-mode" id="calc-mode" data-mode="DEG" title="切换角度制 / 弧度制">DEG</button>
+          <div class="calc-history-line" id="calc-history-line"></div>
+        </div>
+        <div class="calc-expression" id="calc-expression"></div>
+        <div class="calc-result empty" id="calc-result">输入表达式开始计算</div>
+      </div>
+
+      <div class="calc-keys" id="calc-keys">
+        <button type="button" class="calc-key ctrl" data-action="clear">C</button>
+        <button type="button" class="calc-key fn" data-action="back" title="退格">⌫</button>
+        <button type="button" class="calc-key fn" data-ins="(">(</button>
+        <button type="button" class="calc-key fn" data-ins=")">)</button>
+        <button type="button" class="calc-key fn" data-ins="%">%</button>
+
+        <button type="button" class="calc-key fn" data-ins="sin(">sin</button>
+        <button type="button" class="calc-key fn" data-ins="cos(">cos</button>
+        <button type="button" class="calc-key fn" data-ins="tan(">tan</button>
+        <button type="button" class="calc-key fn" data-ins="ln(">ln</button>
+        <button type="button" class="calc-key fn" data-ins="log(">log</button>
+
+        <button type="button" class="calc-key fn" data-action="square" title="平方">x²</button>
+        <button type="button" class="calc-key fn" data-action="sqrt" title="平方根">√</button>
+        <button type="button" class="calc-key fn" data-ins="^" title="幂">xʸ</button>
+        <button type="button" class="calc-key fn" data-action="recip" title="倒数">1/x</button>
+        <button type="button" class="calc-key fn" data-ins="π" title="圆周率">π</button>
+
+        <button type="button" class="calc-key digit" data-ins="7">7</button>
+        <button type="button" class="calc-key digit" data-ins="8">8</button>
+        <button type="button" class="calc-key digit" data-ins="9">9</button>
+        <button type="button" class="calc-key op" data-ins="÷" title="除">÷</button>
+        <button type="button" class="calc-key op" data-ins="×" title="乘">×</button>
+
+        <button type="button" class="calc-key digit" data-ins="4">4</button>
+        <button type="button" class="calc-key digit" data-ins="5">5</button>
+        <button type="button" class="calc-key digit" data-ins="6">6</button>
+        <button type="button" class="calc-key op" data-ins="−" title="减">−</button>
+        <button type="button" class="calc-key op" data-ins="+" title="加">+</button>
+
+        <button type="button" class="calc-key digit" data-ins="1">1</button>
+        <button type="button" class="calc-key digit" data-ins="2">2</button>
+        <button type="button" class="calc-key digit" data-ins="3">3</button>
+        <button type="button" class="calc-key fn" data-ins="e" title="自然常数">e</button>
+        <button type="button" class="calc-key fn" data-action="negate" title="正负号">±</button>
+
+        <button type="button" class="calc-key digit zero" data-ins="0">0</button>
+        <button type="button" class="calc-key digit" data-ins=".">.</button>
+        <button type="button" class="calc-key equal" data-action="equals">=</button>
+      </div>
+
+      <div class="calc-history">
+        <div class="calc-history-head">
+          <h2>历史记录</h2>
+          <button type="button" class="calc-history-clear" id="calc-history-clear">清空历史</button>
+        </div>
+        <div class="calc-history-list" id="calc-history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/calculator.js"></script>
+</body>
+</html>

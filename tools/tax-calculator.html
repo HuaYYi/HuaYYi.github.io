@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个税计算器 · HuaYYi 工具箱</title>
+  <meta name="description" content="按中国累计预扣预缴法估算全年 12 个月的个人所得税与实发工资，并展示月度明细。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .tc-note { margin-top: 16px; }
+    .tc-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .tc-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .tc-card .tc-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-bottom: 5px;
+    }
+    .tc-card .tc-value {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .tc-card .tc-value small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+    .tc-card.accent { background: var(--primary-light); border-color: transparent; }
+    .tc-card.accent .tc-value { color: var(--primary); }
+
+    .tc-table-wrap {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .tc-table-wrap h2 { font-size: 15px; font-weight: 600; }
+    .tc-scroll {
+      margin-top: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tc-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .tc-table th,
+    .tc-table td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    .tc-table th:first-child,
+    .tc-table td:first-child { text-align: left; }
+    .tc-table th {
+      background: var(--bg-soft);
+      color: var(--text-3);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .tc-table tbody tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 560px) {
+      .tc-card .tc-value { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>个税计算器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>个税计算器</h1>
+      <p class="lead">按累计预扣预缴法估算每月个税与实发工资，并汇总全年 12 个月的结果。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="tc-grid">
+        <label class="field">
+          <span>月收入（元）</span>
+          <input id="tc-income" type="number" min="0" step="0.01" value="15000" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>个人五险一金（元/月）</span>
+          <input id="tc-social" type="number" min="0" step="0.01" value="2000" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>专项附加扣除（元/月）</span>
+          <input id="tc-extra" type="number" min="0" step="0.01" value="0" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>起征点（元/月）</span>
+          <input id="tc-threshold" type="number" min="0" step="1" value="5000" inputmode="numeric" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="alert warn tc-note">结果按现行税率表估算，仅供参考。</div>
+      <div class="alert hidden" id="tc-error"></div>
+
+      <div class="tc-summary" id="tc-summary"></div>
+
+      <div class="tc-table-wrap hidden" id="tc-table-wrap">
+        <h2>月度预扣预缴明细</h2>
+        <div class="tc-scroll">
+          <table class="tc-table">
+            <thead>
+              <tr>
+                <th>月份</th>
+                <th>累计应税所得（元）</th>
+                <th>税率</th>
+                <th>速算扣除数（元）</th>
+                <th>当月个税（元）</th>
+                <th>当月实发（元）</th>
+              </tr>
+            </thead>
+            <tbody id="tc-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="hint">累计预扣预缴法：累计应纳税所得额 = 累计收入 − 累计减除费用 − 累计专项扣除 − 累计专项附加扣除；当月个税 = 累计应纳税额 − 已预缴税额。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/tax-calculator.js"></script>
+</body>
+</html>

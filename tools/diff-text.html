@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文本对比 · HuaYYi 工具箱</title>
+  <meta name="description" content="逐行对比两段文本的差异，新增与删除内容用颜色标出，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tool-main { max-width: 1120px; }
+
+    .df-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .df-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .df-pane > span {
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .df-pane textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .df-pane textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .df-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      font-size: 12.5px;
+    }
+
+    .df-chip {
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-2);
+    }
+    .df-chip.add {
+      color: #047857;
+      background: rgba(16, 185, 129, .1);
+      border-color: rgba(16, 185, 129, .35);
+    }
+    .df-chip.del {
+      color: #b91c1c;
+      background: rgba(220, 38, 38, .08);
+      border-color: rgba(220, 38, 38, .3);
+    }
+
+    .df-scroll {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 560px;
+      background: var(--surface);
+    }
+
+    .df-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+
+    .df-col-no { width: 46px; }
+
+    .df-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 12px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .df-table td {
+      padding: 1px 9px;
+      vertical-align: top;
+    }
+
+    .df-table .df-no {
+      color: var(--text-3);
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .df-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .df-rm {
+      background: rgba(220, 38, 38, .09);
+      box-shadow: inset 3px 0 0 rgba(220, 38, 38, .55);
+    }
+    .df-add-cell {
+      background: rgba(16, 185, 129, .12);
+      box-shadow: inset 3px 0 0 rgba(16, 185, 129, .6);
+    }
+    .df-empty { background: var(--bg-soft); }
+
+    .df-hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 760px) {
+      .df-inputs { grid-template-columns: 1fr; }
+      .df-pane textarea { min-height: 140px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>文本对比</span>
+    </nav>
+    <div class="tool-head">
+      <h1>文本对比</h1>
+      <p class="lead">逐行比较两段文本，绿色表示新增、红色表示删除，适合校对修改前后的内容。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="df-inputs">
+        <label class="df-pane">
+          <span>原文</span>
+          <textarea id="df-old" placeholder="粘贴原始文本…" spellcheck="false"></textarea>
+        </label>
+        <label class="df-pane">
+          <span>修改后</span>
+          <textarea id="df-new" placeholder="粘贴修改后的文本…" spellcheck="false"></textarea>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="df-run">开始对比</button>
+        <button type="button" class="btn" id="df-swap">交换两侧</button>
+        <button type="button" class="btn" id="df-example">载入示例</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="df-clear">清空</button>
+      </div>
+
+      <div class="df-stats hidden" id="df-stats"></div>
+      <div class="df-scroll hidden" id="df-view"></div>
+      <p class="df-hint">对比结果按行对齐显示；文本变化时会自动更新，也可点击「开始对比」。</p>
+      <div class="alert hidden" id="df-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js"></script>
+  <script src="/assets/js/diff-text.js"></script>
+</body>
+</html>

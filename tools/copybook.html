@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字帖生成器 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线生成田字格、米字格、回宫格字帖，自定义格子大小与字体，A4 尺寸打印或下载 PNG，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .field textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      line-height: 1.7;
+      outline: none;
+      resize: vertical;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .cb-presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .cb-preset-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-right: 2px;
+    }
+
+    .cb-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      margin-top: 16px;
+    }
+    .cb-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .cb-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .cb-preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .cb-info {
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+    .cb-pager {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+
+    .cb-stage {
+      display: flex;
+      justify-content: center;
+      margin-top: 12px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .cb-stage canvas {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 560px;
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, .16);
+    }
+
+    .actions .cb-meta {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    #cb-print-sheet { display: none; }
+
+    @media (max-width: 720px) {
+      .cb-stage { padding: 10px; }
+      .cb-stage canvas { max-height: 420px; }
+    }
+    @media (max-width: 560px) {
+      .actions .cb-meta { margin-left: 0; width: 100%; }
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      html, body { background: #ffffff; overflow: visible; }
+      body { display: block; min-height: 0; }
+      body > *:not(#cb-print-sheet) { display: none !important; }
+      #cb-print-sheet { display: block !important; }
+      #cb-print-sheet img {
+        display: block;
+        width: 210mm;
+        height: 296.9mm;
+        margin: 0;
+        page-break-after: always;
+        break-after: page;
+      }
+      #cb-print-sheet img:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>字帖生成器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>字帖生成器</h1>
+      <p class="lead">输入想练习的汉字、数字或字母，生成 A4 田字格、米字格、回宫格或空白格字帖，可直接打印或下载图片。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <label class="field">
+        <span>练习内容（汉字 / 数字 / 字母）</span>
+        <textarea id="cb-text" rows="3" placeholder="例如：永和九年，岁在癸丑" autocomplete="off" spellcheck="false">永和九年，岁在癸丑</textarea>
+      </label>
+
+      <div class="cb-presets">
+        <span class="cb-preset-label">快速填充</span>
+        <button type="button" class="btn btn-sm" data-preset="common">常用汉字</button>
+        <button type="button" class="btn btn-sm" data-preset="digits">数字 0-9</button>
+        <button type="button" class="btn btn-sm" data-preset="letters">字母 A-Z</button>
+      </div>
+
+      <div class="settings">
+        <div class="settings-grid">
+          <label class="field">
+            <span>格子类型</span>
+            <select id="cb-grid">
+              <option value="tian" selected>田字格</option>
+              <option value="mi">米字格</option>
+              <option value="hui">回宫格</option>
+              <option value="blank">空白格</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>格子边长（毫米）</span>
+            <input id="cb-size" type="number" min="8" max="40" step="1" value="20" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>页边距（毫米）</span>
+            <input id="cb-margin" type="number" min="0" max="40" step="1" value="10" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>字体</span>
+            <select id="cb-font">
+              <option value="kai" selected>楷体（优先）</option>
+              <option value="song">宋体</option>
+              <option value="hei">黑体</option>
+            </select>
+          </label>
+        </div>
+        <div class="cb-toggles">
+          <label class="cb-check">
+            <input type="checkbox" id="cb-guides" checked>
+            显示辅助线（虚线）
+          </label>
+          <label class="cb-check">
+            <input type="checkbox" id="cb-repeat" checked>
+            文字不足时循环填满整页
+          </label>
+        </div>
+      </div>
+
+      <div class="cb-preview-head">
+        <span class="cb-info" id="cb-info">A4 纵向 · 150 DPI</span>
+        <div class="cb-pager hidden" id="cb-pager">
+          <button type="button" class="btn btn-sm" id="cb-prev">上一页</button>
+          <span id="cb-page-label">第 1 / 1 页</span>
+          <button type="button" class="btn btn-sm" id="cb-next">下一页</button>
+        </div>
+      </div>
+
+      <div class="cb-stage">
+        <canvas id="cb-canvas" width="1240" height="1754" aria-label="字帖 A4 预览"></canvas>
+      </div>
+
+      <div class="alert hidden" id="cb-error" role="alert"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="cb-print">打印</button>
+        <button type="button" class="btn" id="cb-png">下载 PNG</button>
+        <button type="button" class="btn" id="cb-reset">重置</button>
+        <span class="cb-meta">A4 纵向 · 150 DPI · 下载尺寸为实际打印尺寸</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div id="cb-print-sheet" aria-hidden="true"></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/copybook.js"></script>
+</body>
+</html>

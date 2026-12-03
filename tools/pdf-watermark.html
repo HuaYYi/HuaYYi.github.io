@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 加水印 · HuaYYi 工具箱</title>
+  <meta name="description" content="给 PDF 添加文字水印，支持颜色、透明度、旋转角度、居中或平铺，可按页码范围应用，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pw-color {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.pw-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .field-full { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 加水印</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 加水印</h1>
+      <p class="lead">给 PDF 叠加文字水印，可调整颜色、透明度、角度，并选择居中或平铺。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pw-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/><path d="M8 15c2-3 6 3 8 0"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pw-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="hidden" id="pw-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pw-name"></div>
+              <div class="fi-meta" id="pw-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pw-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field field-full">
+              <span>水印文字</span>
+              <input type="text" id="pw-text" maxlength="60" value="内部资料 请勿外传" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>字号（pt）</span>
+              <input type="number" id="pw-size" min="8" max="96" step="1" value="42">
+            </label>
+            <label class="field">
+              <span>颜色</span>
+              <input type="color" class="pw-color" id="pw-color" value="#ff3b30">
+            </label>
+            <label class="field">
+              <span>透明度 <em id="pw-opacity-label">30%</em></span>
+              <input type="range" class="pw-range" id="pw-opacity" min="0.05" max="1" step="0.05" value="0.3">
+            </label>
+            <label class="field">
+              <span>旋转角度 <em id="pw-rotate-label">-30°</em></span>
+              <input type="range" class="pw-range" id="pw-rotate" min="-90" max="90" step="1" value="-30">
+            </label>
+            <label class="field">
+              <span>水印模式</span>
+              <select id="pw-mode">
+                <option value="center" selected>居中单个</option>
+                <option value="tiled">平铺整页</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>应用范围</span>
+              <select id="pw-scope">
+                <option value="all" selected>全部页面</option>
+                <option value="range">指定页码</option>
+              </select>
+            </label>
+            <label class="field hidden" id="pw-pages-field">
+              <span>页码</span>
+              <input id="pw-pages" type="text" placeholder="例如：1-3, 5, 8-10" autocomplete="off">
+            </label>
+          </div>
+          <p class="hint">平铺模式会按字号自动计算间距，铺满整页；页码从第 1 页开始。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pw-start-btn">添加水印并下载</button>
+        </div>
+
+        <div class="progress hidden" id="pw-progress">
+          <div class="bar"><i id="pw-bar"></i></div>
+          <span id="pw-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="pw-result"></div>
+        <div class="alert hidden" id="pw-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/pdf-watermark.js"></script>
+</body>
+</html>

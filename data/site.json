@@ -68,6 +68,270 @@
       "url": "/tools/video-compress.html",
       "category": "视频",
       "description": "在浏览器本地压缩视频，可调分辨率、帧率与质量。"
+    },
+    {
+      "name": "图片压缩",
+      "url": "/tools/compress-image.html",
+      "category": "图片",
+      "description": "批量压缩 JPG、PNG、WebP，可调质量与尺寸。"
+    },
+    {
+      "name": "图片格式转换",
+      "url": "/tools/convert-image.html",
+      "category": "图片",
+      "description": "PNG、JPG、WebP 互转，支持批量与质量调节。"
+    },
+    {
+      "name": "图片加水印",
+      "url": "/tools/watermark-image.html",
+      "category": "图片",
+      "description": "给图片添加文字水印，可调位置、透明度与角度。"
+    },
+    {
+      "name": "证件照裁剪",
+      "url": "/tools/id-photo-crop.html",
+      "category": "图片",
+      "description": "按一寸、二寸等规格裁剪证件照，导出 300 DPI。"
+    },
+    {
+      "name": "证件照排版打印",
+      "url": "/tools/id-photo-print.html",
+      "category": "图片",
+      "description": "把证件照排到 6 寸相纸或 A4，生成可打印 PDF。"
+    },
+    {
+      "name": "Favicon 制作",
+      "url": "/tools/favicon.html",
+      "category": "图片",
+      "description": "生成多尺寸 favicon 与 .ico 文件。"
+    },
+    {
+      "name": "App 图标制作",
+      "url": "/tools/app-icon.html",
+      "category": "图片",
+      "description": "批量生成 iOS、Android 各尺寸应用图标。"
+    },
+    {
+      "name": "二维码生成",
+      "url": "/tools/qrcode.html",
+      "category": "图片",
+      "description": "生成可自定义颜色、尺寸和 Logo 的二维码。"
+    },
+    {
+      "name": "图片转 Base64",
+      "url": "/tools/image-base64.html",
+      "category": "图片",
+      "description": "把图片转成 Data URL、CSS 或 HTML 片段。"
+    },
+    {
+      "name": "模板拼图",
+      "url": "/tools/collage.html",
+      "category": "图片",
+      "description": "34 套模板，支持格内拖动缩放、缩略图换位，导出 PNG 或 JPG。"
+    },
+    {
+      "name": "Markdown 编辑器",
+      "url": "/tools/markdown.html",
+      "category": "文本",
+      "description": "实时预览 Markdown，可导出 Markdown 与 HTML。"
+    },
+    {
+      "name": "文本对比",
+      "url": "/tools/diff-text.html",
+      "category": "文本",
+      "description": "逐行比较两段文本，高亮新增与删除内容。"
+    },
+    {
+      "name": "字数统计",
+      "url": "/tools/word-count.html",
+      "category": "文本",
+      "description": "统计字符、中文字数、单词、行数与阅读时长。"
+    },
+    {
+      "name": "字幕格式转换",
+      "url": "/tools/subtitle-convert.html",
+      "category": "文本",
+      "description": "SRT、VTT、ASS 字幕格式互相转换。"
+    },
+    {
+      "name": "简繁转换",
+      "url": "/tools/zh-convert.html",
+      "category": "文本",
+      "description": "简体与繁体（含台湾、香港用字）互转。"
+    },
+    {
+      "name": "汉字转拼音",
+      "url": "/tools/pinyin.html",
+      "category": "文本",
+      "description": "汉字转拼音，支持声调、首字母与分词。"
+    },
+    {
+      "name": "时间戳转换",
+      "url": "/tools/timestamp.html",
+      "category": "开发",
+      "description": "时间戳与日期互转，支持秒、毫秒和多个时区。"
+    },
+    {
+      "name": "JSON 格式化",
+      "url": "/tools/json-format.html",
+      "category": "开发",
+      "description": "格式化、压缩、校验 JSON，可按键名排序。"
+    },
+    {
+      "name": "YAML 转换",
+      "url": "/tools/yaml.html",
+      "category": "开发",
+      "description": "YAML 与 JSON 双向转换，带语法校验。"
+    },
+    {
+      "name": "XML 格式化",
+      "url": "/tools/xml-format.html",
+      "category": "开发",
+      "description": "格式化、压缩并校验 XML。"
+    },
+    {
+      "name": "正则测试",
+      "url": "/tools/regex-test.html",
+      "category": "开发",
+      "description": "实时测试正则表达式，高亮匹配与捕获组。"
+    },
+    {
+      "name": "文件 Hash",
+      "url": "/tools/file-hash.html",
+      "category": "开发",
+      "description": "计算文件的 MD5、SHA-1、SHA-256、SHA-512。"
+    },
+    {
+      "name": "UUID 生成",
+      "url": "/tools/uuid.html",
+      "category": "开发",
+      "description": "批量生成 UUID v4，可去连字符或转大写。"
+    },
+    {
+      "name": "进制转换",
+      "url": "/tools/base-convert.html",
+      "category": "开发",
+      "description": "二、八、十、十六及自定义进制互转，附金额大写。"
+    },
+    {
+      "name": "颜色工具",
+      "url": "/tools/color.html",
+      "category": "开发",
+      "description": "HEX、RGB、HSL 互转，生成明暗色板。"
+    },
+    {
+      "name": "文字加密解密",
+      "url": "/tools/text-crypt.html",
+      "category": "开发",
+      "description": "用口令在本地加密、解密文字，AES-GCM。"
+    },
+    {
+      "name": "摩斯电码",
+      "url": "/tools/morse.html",
+      "category": "趣味",
+      "description": "文本与摩斯电码互转，可播放音频。"
+    },
+    {
+      "name": "格子纸",
+      "url": "/tools/grid-paper.html",
+      "category": "趣味",
+      "description": "生成可打印的方格、横线或点阵纸。"
+    },
+    {
+      "name": "提词器",
+      "url": "/tools/teleprompter.html",
+      "category": "趣味",
+      "description": "全屏滚动提词，可调速度、字号与镜像。"
+    },
+    {
+      "name": "手持弹幕",
+      "url": "/tools/danmu.html",
+      "category": "趣味",
+      "description": "全屏大字滚动，手机横屏当灯牌用。"
+    },
+    {
+      "name": "节日头像",
+      "url": "/tools/festival-avatar.html",
+      "category": "趣味",
+      "description": "给头像加节日主题圆环与角标，导出 PNG。"
+    },
+    {
+      "name": "PDF 加页码",
+      "url": "/tools/pdf-page-number.html",
+      "category": "PDF",
+      "description": "给 PDF 添加页码，可设位置、起始页和格式。"
+    },
+    {
+      "name": "PDF 加水印",
+      "url": "/tools/pdf-watermark.html",
+      "category": "PDF",
+      "description": "给 PDF 添加文字水印，支持平铺与透明度。"
+    },
+    {
+      "name": "在线白板",
+      "url": "/tools/whiteboard.html",
+      "category": "图片",
+      "description": "自由书写、涂鸦，支持撤销重做和导出 PNG。"
+    },
+    {
+      "name": "科学计算器",
+      "url": "/tools/calculator.html",
+      "category": "实用",
+      "description": "支持括号、幂、三角函数、历史记录与键盘输入。"
+    },
+    {
+      "name": "单位换算",
+      "url": "/tools/unit-convert.html",
+      "category": "实用",
+      "description": "长度、重量、面积、体积、温度等八类单位换算。"
+    },
+    {
+      "name": "贷款计算器",
+      "url": "/tools/loan-calculator.html",
+      "category": "实用",
+      "description": "计算等额本息与等额本金的月供和利息明细。"
+    },
+    {
+      "name": "个税计算器",
+      "url": "/tools/tax-calculator.html",
+      "category": "实用",
+      "description": "按月收入估算全年个税与每月实发工资。"
+    },
+    {
+      "name": "健康计算器",
+      "url": "/tools/health-calculator.html",
+      "category": "实用",
+      "description": "计算 BMI、基础代谢与每日热量需求。"
+    },
+    {
+      "name": "日期计算器",
+      "url": "/tools/date-calculator.html",
+      "category": "实用",
+      "description": "日期间隔、日期推算与年龄计算。"
+    },
+    {
+      "name": "电子签名",
+      "url": "/tools/signature.html",
+      "category": "图片",
+      "description": "手写签名，可裁剪空白并导出透明 PNG。"
+    },
+    {
+      "name": "音频剪辑",
+      "url": "/tools/audio-trim.html",
+      "category": "实用",
+      "description": "可视化裁剪音频片段并导出 WAV，本地处理。"
+    },
+    {
+      "name": "字帖生成器",
+      "url": "/tools/copybook.html",
+      "category": "实用",
+      "description": "生成田字格、米字格字帖，可打印或导出 PNG。"
+    },
+    {
+      "name": "多通道计时器",
+      "url": "/tools/multi-timer.html",
+      "category": "实用",
+      "description": "同时运行多个倒计时，带声音提醒与本地保存。"
     }
   ],
   "navLinks": [

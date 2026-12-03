@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>二维码生成 · HuaYYi 工具箱</title>
+  <meta name="description" content="输入网址或文本，实时生成二维码，可设置尺寸、边距、纠错级别、前景与背景色，并叠加中心 Logo，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .qr-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 28px;
+      align-items: start;
+    }
+    .qr-text-field textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .qr-text-field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .qr-form .settings-grid {
+      margin-top: 18px;
+    }
+    .field input[type="color"] {
+      padding: 3px 5px;
+      cursor: pointer;
+    }
+    .qr-logo-field {
+      margin-top: 18px;
+    }
+    .qr-logo-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .qr-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .qr-canvas-wrap {
+      width: 100%;
+      min-height: 180px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qr-canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .qr-note {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .qr-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    @media (max-width: 720px) {
+      .qr-layout { grid-template-columns: 1fr; }
+      .qr-actions .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>二维码生成</span>
+    </nav>
+    <div class="tool-head">
+      <h1>二维码生成</h1>
+      <p class="lead">输入网址或任意文本，实时生成二维码，可调整尺寸、颜色与纠错级别，也能叠加中心 Logo。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="qr-layout">
+        <div class="qr-form">
+          <label class="field qr-text-field">
+            <span>内容</span>
+            <textarea id="qr-text" rows="3" placeholder="输入网址或任意文本，例如 https://example.com" spellcheck="false"></textarea>
+          </label>
+
+          <div class="settings-grid">
+            <label class="field">
+              <span>尺寸（像素）</span>
+              <input id="qr-size" type="number" min="96" max="2048" step="8" value="320">
+            </label>
+            <label class="field">
+              <span>边距</span>
+              <input id="qr-margin" type="number" min="0" max="10" step="1" value="2">
+            </label>
+            <label class="field">
+              <span>纠错级别</span>
+              <select id="qr-ec">
+                <option value="L">L（约 7%）</option>
+                <option value="M" selected>M（约 15%）</option>
+                <option value="Q">Q（约 25%）</option>
+                <option value="H">H（约 30%）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>前景色</span>
+              <input id="qr-fg" type="color" value="#111827">
+            </label>
+            <label class="field">
+              <span>背景色</span>
+              <input id="qr-bg" type="color" value="#ffffff">
+            </label>
+          </div>
+
+          <div class="field qr-logo-field">
+            <span>中心 Logo（可选）</span>
+            <div class="qr-logo-row">
+              <button type="button" class="btn" id="qr-logo-pick">选择图片</button>
+              <button type="button" class="btn btn-ghost hidden" id="qr-logo-clear">移除 Logo</button>
+            </div>
+            <input type="file" id="qr-logo-file" accept="image/*" hidden>
+          </div>
+
+          <p class="hint">纠错级别越高，二维码越密但越耐遮挡；叠加 Logo 时建议使用 H 级。前景色与背景色对比不足可能导致无法扫描。</p>
+        </div>
+
+        <div class="qr-preview">
+          <div class="qr-canvas-wrap">
+            <canvas id="qr-canvas" width="320" height="320" aria-label="二维码预览"></canvas>
+          </div>
+          <div class="qr-note" id="qr-note">输入内容后实时生成</div>
+          <div class="qr-actions">
+            <button type="button" class="btn btn-primary" id="qr-download" disabled>下载 PNG</button>
+            <button type="button" class="btn" id="qr-copy" disabled>复制内容</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="qr-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="/assets/js/qrcode.js"></script>
+</body>
+</html>

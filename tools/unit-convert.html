@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单位换算 · HuaYYi 工具箱</title>
+  <meta name="description" content="长度、重量、面积、体积、温度、数据、速度、时间八大类单位实时换算，支持结果复制与单位交换。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .uc-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .uc-tab {
+      height: 34px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .uc-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .uc-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .uc-grid {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr;
+      gap: 12px;
+      align-items: end;
+    }
+    .uc-grid .uc-full { grid-column: 1 / -1; }
+    .uc-swap { width: 40px; height: 40px; padding: 0; font-size: 15px; }
+
+    .uc-result {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .uc-result-label { font-size: 12.5px; color: var(--text-3); }
+    .uc-result-value {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .uc-result-value .uc-unit {
+      margin-left: 6px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-2);
+    }
+    .uc-result-value.empty {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+    .uc-actions { margin-top: 12px; }
+
+    .uc-all {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .uc-all h2 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .uc-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .uc-row:last-child { border-bottom: none; }
+    .uc-row .uc-name {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .uc-row .uc-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      text-align: right;
+      word-break: break-all;
+    }
+    .uc-row.is-from .uc-name,
+    .uc-row.is-to .uc-name { color: var(--primary); font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .uc-grid { grid-template-columns: 1fr; }
+      .uc-grid .uc-full { grid-column: auto; }
+      .uc-swap { width: 100%; }
+      .uc-result-value { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>单位换算</span>
+    </nav>
+    <div class="tool-head">
+      <h1>单位换算</h1>
+      <p class="lead">长度、重量、面积、体积、温度、数据、速度、时间八大类常用单位，输入即换算。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="uc-tabs" id="uc-tabs" role="tablist" aria-label="换算分类">
+        <button type="button" class="uc-tab active" data-cat="length" role="tab" aria-selected="true">长度</button>
+        <button type="button" class="uc-tab" data-cat="weight" role="tab" aria-selected="false">重量</button>
+        <button type="button" class="uc-tab" data-cat="area" role="tab" aria-selected="false">面积</button>
+        <button type="button" class="uc-tab" data-cat="volume" role="tab" aria-selected="false">体积</button>
+        <button type="button" class="uc-tab" data-cat="temperature" role="tab" aria-selected="false">温度</button>
+        <button type="button" class="uc-tab" data-cat="data" role="tab" aria-selected="false">数据</button>
+        <button type="button" class="uc-tab" data-cat="speed" role="tab" aria-selected="false">速度</button>
+        <button type="button" class="uc-tab" data-cat="time" role="tab" aria-selected="false">时间</button>
+      </div>
+
+      <div class="uc-grid">
+        <label class="field uc-full">
+          <span>数值</span>
+          <input id="uc-value" type="number" step="any" value="1" inputmode="decimal" autocomplete="off" placeholder="请输入数值">
+        </label>
+        <label class="field">
+          <span>从</span>
+          <select id="uc-from"></select>
+        </label>
+        <button type="button" class="btn uc-swap" id="uc-swap" title="交换单位" aria-label="交换单位">⇄</button>
+        <label class="field">
+          <span>到</span>
+          <select id="uc-to"></select>
+        </label>
+      </div>
+
+      <div class="alert hidden" id="uc-error"></div>
+
+      <div class="uc-result">
+        <div class="uc-result-label">换算结果</div>
+        <div class="uc-result-value empty" id="uc-result-value">输入数值后显示结果</div>
+        <div class="uc-actions">
+          <button type="button" class="btn btn-sm" id="uc-copy">复制结果</button>
+        </div>
+      </div>
+
+      <div class="uc-all">
+        <h2>该分类下的全部单位</h2>
+        <div id="uc-list"></div>
+      </div>
+
+      <p class="hint">数据按 1024 进制换算；时间中的月按 30 天、年按 365 天估算。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/unit-convert.js"></script>
+</body>
+</html>

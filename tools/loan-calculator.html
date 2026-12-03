@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贷款计算器 · HuaYYi 工具箱</title>
+  <meta name="description" content="按等额本息或等额本金计算房贷、车贷的月供、总利息与总还款，并展示前 12 期还款明细。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .lc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .lc-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .lc-card {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .lc-card .lc-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-bottom: 5px;
+    }
+    .lc-card .lc-value {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .lc-card .lc-value small {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-3);
+    }
+    .lc-card.accent { background: var(--primary-light); border-color: transparent; }
+    .lc-card.accent .lc-value { color: var(--primary); }
+
+    .lc-table-wrap {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .lc-table-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lc-table-head h2 { font-size: 15px; font-weight: 600; }
+    .lc-table-head span { font-size: 12.5px; color: var(--text-3); }
+    .lc-scroll {
+      margin-top: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lc-table {
+      width: 100%;
+      min-width: 560px;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .lc-table th,
+    .lc-table td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    .lc-table th:first-child,
+    .lc-table td:first-child { text-align: left; }
+    .lc-table th {
+      background: var(--bg-soft);
+      color: var(--text-3);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .lc-table tbody tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 560px) {
+      .lc-card .lc-value { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>贷款计算器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>贷款计算器</h1>
+      <p class="lead">支持等额本息与等额本金两种还款方式，计算月供、总利息与总还款，并列出前 12 期明细。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="lc-grid">
+        <label class="field">
+          <span>贷款金额（万元）</span>
+          <input id="lc-amount" type="number" min="0" step="0.01" value="100" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>年利率（%）</span>
+          <input id="lc-rate" type="number" min="0" step="0.01" value="4.2" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>贷款年限（年）</span>
+          <input id="lc-years" type="number" min="1" max="50" step="1" value="30" inputmode="numeric" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>还款方式</span>
+          <select id="lc-type">
+            <option value="equal-payment" selected>等额本息</option>
+            <option value="equal-principal">等额本金</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="alert hidden" id="lc-error"></div>
+
+      <div class="lc-summary" id="lc-summary"></div>
+
+      <div class="lc-table-wrap hidden" id="lc-table-wrap">
+        <div class="lc-table-head">
+          <h2>还款明细（前 12 期）</h2>
+          <span id="lc-table-note"></span>
+        </div>
+        <div class="lc-scroll">
+          <table class="lc-table">
+            <thead>
+              <tr>
+                <th>期数</th>
+                <th>月供（元）</th>
+                <th>本金（元）</th>
+                <th>利息（元）</th>
+                <th>剩余本金（元）</th>
+              </tr>
+            </thead>
+            <tbody id="lc-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="hint">等额本息每月还款额相同；等额本金每月归还相同本金、利息逐月递减。结果按利率不变估算，实际以贷款合同为准。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/loan-calculator.js"></script>
+</body>
+</html>

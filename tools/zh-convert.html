@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简繁转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="简体中文与繁体中文互转，支持标准繁体、台湾与香港用字，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .zc-dir {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .zc-dir .field { min-width: 220px; }
+
+    .zc-hint {
+      padding-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    .zc-panes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .zc-pane {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .zc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .zc-head .zc-count { font-size: 12px; color: var(--text-3); }
+
+    .zc-textarea {
+      width: 100%;
+      min-height: 300px;
+      padding: 14px 16px;
+      border: none;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.9;
+      resize: vertical;
+    }
+    .zc-textarea[readonly] { background: var(--bg-soft); }
+
+    .zc-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 760px) {
+      .zc-panes { grid-template-columns: 1fr; }
+      .zc-textarea { min-height: 180px; }
+      .zc-dir { flex-direction: column; align-items: stretch; }
+      .zc-hint { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>简繁转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>简繁转换</h1>
+      <p class="lead">简体与繁体中文互转，可选择标准繁体、台湾或香港用字习惯。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="zc-dir">
+        <label class="field">
+          <span>转换方向</span>
+          <select id="zc-dir">
+            <option value="s2t" selected>简体 → 繁体（标准）</option>
+            <option value="s2tw">简体 → 繁体（台湾）</option>
+            <option value="s2hk">简体 → 繁体（香港）</option>
+            <option value="t2s">繁体 → 简体</option>
+          </select>
+        </label>
+        <p class="zc-hint">输入内容后自动转换，也可以点击「立即转换」。</p>
+      </div>
+
+      <div class="zc-panes">
+        <div class="zc-pane">
+          <div class="zc-head"><span>原文</span><span class="zc-count" id="zc-in-count">0 字</span></div>
+          <textarea id="zc-input" class="zc-textarea" placeholder="在这里输入要转换的中文…" spellcheck="false" aria-label="转换原文"></textarea>
+        </div>
+        <div class="zc-pane">
+          <div class="zc-head"><span>转换结果</span><span class="zc-count" id="zc-out-count">0 字</span></div>
+          <textarea id="zc-output" class="zc-textarea" readonly placeholder="转换结果会显示在这里"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="zc-convert">立即转换</button>
+        <button type="button" class="btn" id="zc-copy">复制结果</button>
+        <button type="button" class="btn" id="zc-example">载入示例</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="zc-clear">清空</button>
+      </div>
+
+      <p class="zc-note">转换依据 OpenCC 词库，专有名词与上下文歧义仍可能需要人工校对。</p>
+      <div class="alert hidden" id="zc-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+  <script src="/assets/js/zh-convert.js"></script>
+</body>
+</html>

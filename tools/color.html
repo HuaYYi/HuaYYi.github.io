@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>颜色工具 · HuaYYi 工具箱</title>
+  <meta name="description" content="HEX、RGB、HSL 颜色互转，生成浅色与深色梯度色板，随机取色并提示黑字白字的可读性，完全在浏览器本地计算。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .color-preview {
+      padding: 30px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: background .15s, color .15s;
+    }
+    .color-preview .cp-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: .6px;
+    }
+    .color-preview .cp-sample {
+      margin-top: 6px;
+      font-size: 13px;
+      opacity: .88;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-title {
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .inline input[type="text"],
+    .inline input[type="number"] {
+      width: 100%;
+      height: 40px;
+      min-width: 0;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      font-family: inherit;
+    }
+    .inline input[type="text"]:focus,
+    .inline input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .triple {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .triple input { width: 100%; }
+    .triple input[type="number"] {
+      height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .triple input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    input[type="color"].native-picker {
+      width: 46px;
+      height: 40px;
+      flex-shrink: 0;
+      padding: 3px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      align-items: center;
+    }
+    .read-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+    .read-note .dot-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, .12);
+    }
+    .palette-block {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .palette-block .pb-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .palette-block h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .palette-block .pb-tip {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .swatch {
+      height: 48px;
+      border: 1px solid rgba(0, 0, 0, .08);
+      border-radius: 7px;
+      padding: 0 0 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: -.2px;
+      transition: transform .12s, box-shadow .12s;
+      overflow: hidden;
+    }
+    .swatch:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .swatch span {
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .55);
+      color: #111827;
+    }
+    @media (max-width: 560px) {
+      .swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .swatch { font-size: 9.5px; }
+      .color-preview .cp-hex { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>颜色工具</span>
+    </nav>
+    <div class="tool-head">
+      <h1>颜色工具</h1>
+      <p class="lead">在 HEX、RGB、HSL 之间双向转换，生成 10 级浅色与深色梯度，并提示文字配色是否易读。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="color-preview" id="cl-preview">
+        <div class="cp-hex" id="cl-preview-hex">#1D6FF2</div>
+        <div class="cp-sample">可读性预览：黑白文字对比效果</div>
+      </div>
+
+      <div class="form-grid">
+        <div class="group">
+          <span class="group-title">HEX</span>
+          <div class="inline">
+            <input type="color" class="native-picker" id="cl-picker" value="#1d6ff2" aria-label="选择颜色">
+            <input type="text" id="cl-hex" value="#1D6FF2" autocomplete="off" spellcheck="false" aria-label="HEX 颜色值">
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="group-title">RGB</span>
+          <div class="triple">
+            <input type="number" id="cl-r" min="0" max="255" step="1" value="29" aria-label="红色通道">
+            <input type="number" id="cl-g" min="0" max="255" step="1" value="111" aria-label="绿色通道">
+            <input type="number" id="cl-b" min="0" max="255" step="1" value="242" aria-label="蓝色通道">
+          </div>
+        </div>
+
+        <div class="group">
+          <span class="group-title">HSL</span>
+          <div class="triple">
+            <input type="number" id="cl-h" min="0" max="360" step="1" value="217" aria-label="色相">
+            <input type="number" id="cl-s" min="0" max="100" step="1" value="89" aria-label="饱和度">
+            <input type="number" id="cl-l" min="0" max="100" step="1" value="53" aria-label="亮度">
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn btn-primary" id="cl-copy">复制 HEX</button>
+        <button type="button" class="btn" id="cl-random">随机颜色</button>
+      </div>
+
+      <div class="read-note" id="cl-note">
+        <span class="dot-color" id="cl-note-dot"></span>
+        <span id="cl-note-text">正在计算可读性…</span>
+      </div>
+
+      <div class="palette-block">
+        <div class="pb-head">
+          <h2>浅色梯度（10 级）</h2>
+          <span class="pb-tip">点击色块复制 HEX</span>
+        </div>
+        <div class="swatches" id="cl-tints"></div>
+      </div>
+
+      <div class="palette-block">
+        <div class="pb-head">
+          <h2>深色梯度（10 级）</h2>
+          <span class="pb-tip">点击色块复制 HEX</span>
+        </div>
+        <div class="swatches" id="cl-shades"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/color.js"></script>
+</body>
+</html>

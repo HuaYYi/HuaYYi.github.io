@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片转 Base64 · HuaYYi 工具箱</title>
+  <meta name="description" content="批量把图片转换为 Base64 Data URL，并生成 CSS 背景与 HTML 图片代码，支持一键复制，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .b64-summary {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--text-2);
+      line-height: 1.8;
+    }
+    .b64-card {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .b64-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .b64-thumb {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .b64-head .b64-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .b64-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+    .b64-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.6;
+    }
+    .b64-block {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .b64-block:first-of-type {
+      border-top: none;
+    }
+    .b64-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .b64-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+    }
+    .b64-row .btn {
+      margin-left: auto;
+    }
+    .b64-out {
+      width: 100%;
+      height: 86px;
+      max-height: 180px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      word-break: break-all;
+      white-space: pre-wrap;
+      overflow: auto;
+      resize: vertical;
+      outline: none;
+    }
+    .b64-out:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .b64-actions {
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>图片转 Base64</span>
+    </nav>
+    <div class="tool-head">
+      <h1>图片转 Base64</h1>
+      <p class="lead">批量把图片转换为 Data URL，同时生成 CSS 背景与 HTML 图片代码，方便直接嵌入网页。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ib-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>可一次选择多张，支持 PNG、JPG、GIF、WebP、SVG</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="ib-file" accept="image/*" multiple hidden>
+      </div>
+
+      <div class="hidden" id="ib-work">
+        <div class="b64-summary" id="ib-summary"></div>
+        <div id="ib-list"></div>
+
+        <div class="progress hidden" id="ib-progress">
+          <div class="bar"><i id="ib-bar"></i></div>
+          <span id="ib-pct">0%</span>
+        </div>
+
+        <div class="actions b64-actions">
+          <button type="button" class="btn" id="ib-add">添加图片</button>
+          <button type="button" class="btn btn-danger" id="ib-clear">清空全部</button>
+        </div>
+
+        <div class="alert hidden" id="ib-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/image-base64.js"></script>
+</body>
+</html>

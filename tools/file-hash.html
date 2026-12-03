@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文件 Hash · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器本地计算文件的 MD5、SHA-1、SHA-256 与 SHA-512 校验值，文件不会上传。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .fh-file {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .fh-file .fi-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .fh-file .fi-icon svg { width: 21px; height: 21px; }
+    .fh-file .fi-body { flex: 1; min-width: 0; }
+    .fh-file .fi-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .fh-file .fi-meta {
+      font-size: 12px;
+      color: var(--text-3);
+      margin-top: 2px;
+    }
+
+    .fh-rows {
+      margin-top: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .fh-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .fh-row:last-child { border-bottom: none; }
+    .fh-row .fh-label {
+      width: 72px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      padding-top: 2px;
+    }
+    .fh-row .fh-value {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .fh-row .fh-value.fh-pending { color: var(--text-3); font-family: inherit; font-style: italic; }
+    .fh-row .fh-copy {
+      flex-shrink: 0;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .fh-row .fh-copy:hover { border-color: var(--primary); color: var(--primary); }
+    .fh-row .fh-copy:disabled { opacity: .4; cursor: default; }
+    .fh-row .fh-copy:disabled:hover { border-color: var(--border-strong); color: var(--text-2); }
+
+    .fh-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 560px) {
+      .fh-row { flex-wrap: wrap; }
+      .fh-row .fh-label { width: 100%; padding-top: 0; }
+      .fh-row .fh-value { flex: 1 1 100%; }
+      .fh-row .fh-copy { margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>文件 Hash</span>
+    </nav>
+    <div class="tool-head">
+      <h1>文件 Hash</h1>
+      <p class="lead">选择任意文件，计算 MD5、SHA-1、SHA-256 与 SHA-512 校验值。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="fh-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/><path d="M9 15h6"/><path d="M12 12v6"/>
+          </svg>
+        </div>
+        <h2>拖放文件到此处，或点击选择</h2>
+        <p>任意类型文件，大小不限；大文件计算需要一些时间</p>
+        <button type="button" class="btn btn-primary" data-pick>选择文件</button>
+        <input type="file" id="fh-file" hidden>
+      </div>
+
+      <div class="hidden" id="fh-work">
+        <div class="fh-file">
+          <span class="fi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
+            </svg>
+          </span>
+          <div class="fi-body">
+            <div class="fi-name" id="fh-name"></div>
+            <div class="fi-meta" id="fh-meta"></div>
+          </div>
+          <button type="button" class="icon-btn" id="fh-reset" title="重新选择" aria-label="重新选择">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="progress hidden" id="fh-progress">
+          <div class="bar"><i id="fh-bar"></i></div>
+          <span id="fh-pct">0%</span>
+        </div>
+
+        <div class="fh-rows" id="fh-rows">
+          <div class="fh-row">
+            <span class="fh-label">MD5</span>
+            <span class="fh-value fh-pending" id="fh-md5">等待计算</span>
+            <button type="button" class="fh-copy" id="fh-copy-md5" disabled>复制</button>
+          </div>
+          <div class="fh-row">
+            <span class="fh-label">SHA-1</span>
+            <span class="fh-value fh-pending" id="fh-sha1">等待计算</span>
+            <button type="button" class="fh-copy" id="fh-copy-sha1" disabled>复制</button>
+          </div>
+          <div class="fh-row">
+            <span class="fh-label">SHA-256</span>
+            <span class="fh-value fh-pending" id="fh-sha256">等待计算</span>
+            <button type="button" class="fh-copy" id="fh-copy-sha256" disabled>复制</button>
+          </div>
+          <div class="fh-row">
+            <span class="fh-label">SHA-512</span>
+            <span class="fh-value fh-pending" id="fh-sha512">等待计算</span>
+            <button type="button" class="fh-copy" id="fh-copy-sha512" disabled>复制</button>
+          </div>
+        </div>
+
+        <p class="fh-note">MD5 与 SHA-1 已不适合用于安全场景，仅建议用于校验文件完整性。</p>
+
+        <div class="alert hidden" id="fh-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/spark-md5@3.0.2/spark-md5.min.js"></script>
+  <script src="/assets/js/file-hash.js"></script>
+</body>
+</html>
