@@ -7,19 +7,23 @@
   "nav": [
     {
       "name": "导航",
-      "url": "/"
+      "url": "/",
+      "newTab": false
     },
     {
       "name": "工具箱",
-      "url": "/tools/"
+      "url": "/tools/",
+      "newTab": false
     },
     {
       "name": "博客",
-      "url": "https://huayyi.github.io/blog"
+      "url": "https://huayyi.github.io/blog",
+      "newTab": true
     },
     {
       "name": "Craft",
-      "url": "https://huayyi.github.io/Craft"
+      "url": "https://huayyi.github.io/Craft",
+      "newTab": true
     }
   ],
   "tools": [
