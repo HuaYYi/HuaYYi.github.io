@@ -1,379 +1,383 @@
 {
-    "site":  {
-                 "name":  "HuaYYi",
-                 "title":  "HuaYYi 工具箱",
-                 "description":  "在线 PDF 与视频处理工具，文件只在浏览器本地处理。"
-             },
-    "nav":  [
-                {
-                    "name":  "导航",
-                    "url":  "/"
-                },
-                {
-                    "name":  "工具箱",
-                    "url":  "/tools/"
-                },
-                {
-                    "name":  "博客",
-                    "url":  "/blog"
-                }
-            ],
-    "tools":  [
-                  {
-                      "name":  "PDF 转图片",
-                      "url":  "/tools/pdf-to-image.html",
-                      "category":  "PDF",
-                      "description":  "把 PDF 每一页导出为 JPG 或 PNG 图片。"
-                  },
-                  {
-                      "name":  "图片转 PDF",
-                      "url":  "/tools/image-to-pdf.html",
-                      "category":  "PDF",
-                      "description":  "多张图片合成一个 PDF，可调整页面与边距。"
-                  },
-                  {
-                      "name":  "合并 PDF",
-                      "url":  "/tools/merge-pdf.html",
-                      "category":  "PDF",
-                      "description":  "把多个 PDF 按顺序合并成一个文件。"
-                  },
-                  {
-                      "name":  "拆分 PDF",
-                      "url":  "/tools/split-pdf.html",
-                      "category":  "PDF",
-                      "description":  "按页或按范围拆分成多个 PDF。"
-                  },
-                  {
-                      "name":  "排列页面",
-                      "url":  "/tools/organize-pdf.html",
-                      "category":  "PDF",
-                      "description":  "拖动排序、删除页面，重新生成 PDF。"
-                  },
-                  {
-                      "name":  "旋转 PDF",
-                      "url":  "/tools/rotate-pdf.html",
-                      "category":  "PDF",
-                      "description":  "把全部或指定页面旋转 90 / 180 / 270 度。"
-                  },
-                  {
-                      "name":  "视频压缩",
-                      "url":  "/tools/video-compress.html",
-                      "category":  "视频",
-                      "description":  "在浏览器本地压缩视频，可调分辨率、帧率与质量。"
-                  }
-              ],
-    "navLinks":  [
-                     {
-                         "name":  "Dribbble",
-                         "url":  "https://dribbble.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "Behance",
-                         "url":  "https://www.behance.net/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "Awwwards",
-                         "url":  "https://www.awwwards.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "站酷",
-                         "url":  "https://www.zcool.com.cn/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "花瓣",
-                         "url":  "https://huaban.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "UI中国",
-                         "url":  "https://www.ui.cn/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "Mobbin",
-                         "url":  "https://mobbin.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "知乎",
-                         "url":  "https://www.zhihu.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "微博",
-                         "url":  "https://weibo.com/",
-                         "category":  "设计灵感"
-                     },
-                     {
-                         "name":  "Unsplash",
-                         "url":  "https://unsplash.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "Pexels",
-                         "url":  "https://www.pexels.com/zh-cn/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "Pixabay",
-                         "url":  "https://pixabay.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "DaFont",
-                         "url":  "https://www.dafont.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "IconFont",
-                         "url":  "https://www.iconfont.cn/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "IconPark",
-                         "url":  "https://iconpark.oceanengine.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "Noun Project",
-                         "url":  "https://thenounproject.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "Hippopx",
-                         "url":  "https://www.hippopx.com/zh",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "爱给",
-                         "url":  "https://www.aigei.com/",
-                         "category":  "设计素材"
-                     },
-                     {
-                         "name":  "Figma",
-                         "url":  "https://www.figma.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "即时设计",
-                         "url":  "https://js.design/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "Adobe Color",
-                         "url":  "https://color.adobe.com/zh/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "uiGradients",
-                         "url":  "https://uigradients.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "Coolors",
-                         "url":  "https://coolors.co/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "PDF24",
-                         "url":  "https://tools.pdf24.org/zh/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "PearOCR",
-                         "url":  "https://pearocr.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "ProcessOn",
-                         "url":  "https://www.processon.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "凡科快图",
-                         "url":  "https://kt.fkw.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "FocoClipping",
-                         "url":  "https://www.fococlipping.com/",
-                         "category":  "设计工具"
-                     },
-                     {
-                         "name":  "MDN",
-                         "url":  "https://developer.mozilla.org/zh-CN/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "Can I Use",
-                         "url":  "https://caniuse.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "GitHub",
-                         "url":  "https://github.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "CodePen",
-                         "url":  "https://codepen.io/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "掘金",
-                         "url":  "https://juejin.cn/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "Stack Overflow",
-                         "url":  "https://stackoverflow.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "菜鸟教程",
-                         "url":  "https://www.runoob.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "Vant",
-                         "url":  "https://youzan.github.io/vant/v3/#/zh-CN",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "jsDelivr",
-                         "url":  "https://www.jsdelivr.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "正则表达式测试",
-                         "url":  "https://regex101.com/",
-                         "category":  "前端开发"
-                     },
-                     {
-                         "name":  "Notion",
-                         "url":  "https://www.notion.so/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "flomo",
-                         "url":  "https://flomoapp.com/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "Xmind",
-                         "url":  "https://xmind.cn/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "TinyPNG",
-                         "url":  "https://tinypng.com/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "RegExr",
-                         "url":  "https://regexr.com/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "翻译",
-                         "url":  "https://translate.google.com/",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "PicX",
-                         "url":  "https://picx.xpoet.cn/#/upload",
-                         "category":  "效率工具"
-                     },
-                     {
-                         "name":  "B站",
-                         "url":  "https://www.bilibili.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "YouTube",
-                         "url":  "https://www.youtube.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "腾讯视频",
-                         "url":  "https://v.qq.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "爱奇艺",
-                         "url":  "https://www.iqiyi.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "芒果TV",
-                         "url":  "https://www.mgtv.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "豆瓣",
-                         "url":  "https://www.douban.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "Learning Music",
-                         "url":  "https://learningmusic.ableton.com/",
-                         "category":  "影音娱乐"
-                     },
-                     {
-                         "name":  "阿里云",
-                         "url":  "https://www.aliyun.com/",
-                         "category":  "云服务"
-                     },
-                     {
-                         "name":  "腾讯云",
-                         "url":  "https://cloud.tencent.com/",
-                         "category":  "云服务"
-                     },
-                     {
-                         "name":  "GitHub Pages",
-                         "url":  "https://pages.github.com/",
-                         "category":  "云服务"
-                     },
-                     {
-                         "name":  "Cloudflare",
-                         "url":  "https://www.cloudflare.com/",
-                         "category":  "云服务"
-                     },
-                     {
-                         "name":  "Vercel",
-                         "url":  "https://vercel.com/",
-                         "category":  "云服务"
-                     },
-                     {
-                         "name":  "百度网盘",
-                         "url":  "https://pan.baidu.com/",
-                         "category":  "云服务"
-                     }
-                 ],
-    "searchEngines":  [
-                          {
-                              "name":  "百度",
-                              "url":  "https://www.baidu.com/s?wd="
-                          },
-                          {
-                              "name":  "搜狗",
-                              "url":  "https://www.sogou.com/web?query="
-                          },
-                          {
-                              "name":  "360",
-                              "url":  "https://www.so.com/s?q="
-                          },
-                          {
-                              "name":  "谷歌",
-                              "url":  "https://www.google.com/search?q="
-                          },
-                          {
-                              "name":  "Bing",
-                              "url":  "https://www.bing.com/search?q="
-                          }
-                      ]
+  "site": {
+    "name": "HuaYYi",
+    "title": "HuaYYi 工具箱",
+    "description": "在线 PDF 与视频处理工具，文件只在浏览器本地处理。"
+  },
+  "nav": [
+    {
+      "name": "导航",
+      "url": "/"
+    },
+    {
+      "name": "工具箱",
+      "url": "/tools/"
+    },
+    {
+      "name": "博客",
+      "url": "https://huayyi.github.io/blog"
+    },
+    {
+      "name": "Craft",
+      "url": "https://huayyi.github.io/Craft"
+    }
+  ],
+  "tools": [
+    {
+      "name": "PDF 转图片",
+      "url": "/tools/pdf-to-image.html",
+      "category": "PDF",
+      "description": "把 PDF 每一页导出为 JPG 或 PNG 图片。"
+    },
+    {
+      "name": "图片转 PDF",
+      "url": "/tools/image-to-pdf.html",
+      "category": "PDF",
+      "description": "多张图片合成一个 PDF，可调整页面与边距。"
+    },
+    {
+      "name": "合并 PDF",
+      "url": "/tools/merge-pdf.html",
+      "category": "PDF",
+      "description": "把多个 PDF 按顺序合并成一个文件。"
+    },
+    {
+      "name": "拆分 PDF",
+      "url": "/tools/split-pdf.html",
+      "category": "PDF",
+      "description": "按页或按范围拆分成多个 PDF。"
+    },
+    {
+      "name": "排列页面",
+      "url": "/tools/organize-pdf.html",
+      "category": "PDF",
+      "description": "拖动排序、删除页面，重新生成 PDF。"
+    },
+    {
+      "name": "旋转 PDF",
+      "url": "/tools/rotate-pdf.html",
+      "category": "PDF",
+      "description": "把全部或指定页面旋转 90 / 180 / 270 度。"
+    },
+    {
+      "name": "视频压缩",
+      "url": "/tools/video-compress.html",
+      "category": "视频",
+      "description": "在浏览器本地压缩视频，可调分辨率、帧率与质量。"
+    }
+  ],
+  "navLinks": [
+    {
+      "name": "Dribbble",
+      "url": "https://dribbble.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "Behance",
+      "url": "https://www.behance.net/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "Awwwards",
+      "url": "https://www.awwwards.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "站酷",
+      "url": "https://www.zcool.com.cn/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "花瓣",
+      "url": "https://huaban.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "UI中国",
+      "url": "https://www.ui.cn/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "Mobbin",
+      "url": "https://mobbin.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "知乎",
+      "url": "https://www.zhihu.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "微博",
+      "url": "https://weibo.com/",
+      "category": "设计灵感"
+    },
+    {
+      "name": "Unsplash",
+      "url": "https://unsplash.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "Pexels",
+      "url": "https://www.pexels.com/zh-cn/",
+      "category": "设计素材"
+    },
+    {
+      "name": "Pixabay",
+      "url": "https://pixabay.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "DaFont",
+      "url": "https://www.dafont.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "IconFont",
+      "url": "https://www.iconfont.cn/",
+      "category": "设计素材"
+    },
+    {
+      "name": "IconPark",
+      "url": "https://iconpark.oceanengine.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "Noun Project",
+      "url": "https://thenounproject.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "Hippopx",
+      "url": "https://www.hippopx.com/zh",
+      "category": "设计素材"
+    },
+    {
+      "name": "爱给",
+      "url": "https://www.aigei.com/",
+      "category": "设计素材"
+    },
+    {
+      "name": "Figma",
+      "url": "https://www.figma.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "即时设计",
+      "url": "https://js.design/",
+      "category": "设计工具"
+    },
+    {
+      "name": "Adobe Color",
+      "url": "https://color.adobe.com/zh/",
+      "category": "设计工具"
+    },
+    {
+      "name": "uiGradients",
+      "url": "https://uigradients.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "Coolors",
+      "url": "https://coolors.co/",
+      "category": "设计工具"
+    },
+    {
+      "name": "PDF24",
+      "url": "https://tools.pdf24.org/zh/",
+      "category": "设计工具"
+    },
+    {
+      "name": "PearOCR",
+      "url": "https://pearocr.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "ProcessOn",
+      "url": "https://www.processon.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "凡科快图",
+      "url": "https://kt.fkw.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "FocoClipping",
+      "url": "https://www.fococlipping.com/",
+      "category": "设计工具"
+    },
+    {
+      "name": "MDN",
+      "url": "https://developer.mozilla.org/zh-CN/",
+      "category": "前端开发"
+    },
+    {
+      "name": "Can I Use",
+      "url": "https://caniuse.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "CodePen",
+      "url": "https://codepen.io/",
+      "category": "前端开发"
+    },
+    {
+      "name": "掘金",
+      "url": "https://juejin.cn/",
+      "category": "前端开发"
+    },
+    {
+      "name": "Stack Overflow",
+      "url": "https://stackoverflow.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "菜鸟教程",
+      "url": "https://www.runoob.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "Vant",
+      "url": "https://youzan.github.io/vant/v3/#/zh-CN",
+      "category": "前端开发"
+    },
+    {
+      "name": "jsDelivr",
+      "url": "https://www.jsdelivr.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "正则表达式测试",
+      "url": "https://regex101.com/",
+      "category": "前端开发"
+    },
+    {
+      "name": "Notion",
+      "url": "https://www.notion.so/",
+      "category": "效率工具"
+    },
+    {
+      "name": "flomo",
+      "url": "https://flomoapp.com/",
+      "category": "效率工具"
+    },
+    {
+      "name": "Xmind",
+      "url": "https://xmind.cn/",
+      "category": "效率工具"
+    },
+    {
+      "name": "TinyPNG",
+      "url": "https://tinypng.com/",
+      "category": "效率工具"
+    },
+    {
+      "name": "RegExr",
+      "url": "https://regexr.com/",
+      "category": "效率工具"
+    },
+    {
+      "name": "翻译",
+      "url": "https://translate.google.com/",
+      "category": "效率工具"
+    },
+    {
+      "name": "PicX",
+      "url": "https://picx.xpoet.cn/#/upload",
+      "category": "效率工具"
+    },
+    {
+      "name": "B站",
+      "url": "https://www.bilibili.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://www.youtube.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "腾讯视频",
+      "url": "https://v.qq.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "爱奇艺",
+      "url": "https://www.iqiyi.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "芒果TV",
+      "url": "https://www.mgtv.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "豆瓣",
+      "url": "https://www.douban.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "Learning Music",
+      "url": "https://learningmusic.ableton.com/",
+      "category": "影音娱乐"
+    },
+    {
+      "name": "阿里云",
+      "url": "https://www.aliyun.com/",
+      "category": "云服务"
+    },
+    {
+      "name": "腾讯云",
+      "url": "https://cloud.tencent.com/",
+      "category": "云服务"
+    },
+    {
+      "name": "GitHub Pages",
+      "url": "https://pages.github.com/",
+      "category": "云服务"
+    },
+    {
+      "name": "Cloudflare",
+      "url": "https://www.cloudflare.com/",
+      "category": "云服务"
+    },
+    {
+      "name": "Vercel",
+      "url": "https://vercel.com/",
+      "category": "云服务"
+    },
+    {
+      "name": "百度网盘",
+      "url": "https://pan.baidu.com/",
+      "category": "云服务"
+    }
+  ],
+  "searchEngines": [
+    {
+      "name": "百度",
+      "url": "https://www.baidu.com/s?wd="
+    },
+    {
+      "name": "搜狗",
+      "url": "https://www.sogou.com/web?query="
+    },
+    {
+      "name": "360",
+      "url": "https://www.so.com/s?q="
+    },
+    {
+      "name": "谷歌",
+      "url": "https://www.google.com/search?q="
+    },
+    {
+      "name": "Bing",
+      "url": "https://www.bing.com/search?q="
+    }
+  ]
 }
