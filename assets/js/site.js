@@ -8,9 +8,9 @@
 
   var DATA_URL = '/data/site.json';
   var FALLBACK_NAV = [
-    { name: '导航', url: '/' },
-    { name: '工具箱', url: '/tools/' },
-    { name: '博客', url: '/blog' }
+    { name: '导航', url: '/', newTab: false },
+    { name: '工具箱', url: '/tools/', newTab: false },
+    { name: '博客', url: '/blog', newTab: true }
   ];
   var FALLBACK_ENGINES = [
     { name: '百度', url: 'https://www.baidu.com/s?wd=' },
@@ -101,6 +101,7 @@
   function navHtml(items) {
     return items.map(function (item) {
       return '<a href="' + attr(item.url) + '"' +
+        (item.newTab ? ' target="_blank" rel="noopener"' : '') +
         (isActive(item.url) ? ' class="active"' : '') + '>' +
         esc(item.name) + '</a>';
     }).join('');
@@ -511,6 +512,7 @@
     var a = e.target && e.target.closest ? e.target.closest('a') : null;
     if (!a) return;
     if (!a.closest('.site-nav') && !a.closest('.mobile-nav')) return;
+    if (a.target === '_blank') return;
     var path = softPath(a);
     if (path && !samePath(path)) prefetchPage(path);
   });

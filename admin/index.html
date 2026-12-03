@@ -71,11 +71,12 @@
                 <tr>
                   <th class="col-name">名称</th>
                   <th>网址</th>
+                  <th class="col-newtab">新标签页</th>
                   <th class="col-ops">操作</th>
                 </tr>
               </thead>
               <tbody id="navTbody">
-                <tr><td colspan="3" class="table-loading">加载中…</td></tr>
+                <tr><td colspan="4" class="table-loading">加载中…</td></tr>
               </tbody>
             </table>
           </div>
@@ -87,6 +88,7 @@
             <button type="button" class="btn btn-primary" id="addTool">＋ 添加工具</button>
             <button type="button" class="btn" id="uploadTool">⬆ 上传 HTML 新建</button>
             <input type="file" id="toolFile" accept=".html,.htm,text/html" hidden>
+            <input type="file" id="iconFile" accept="image/*" hidden>
           </div>
           <p class="view-hint">
             首页按分类展示，分类相同会自动归到一组。可以直接上传 HTML 文件新建工具，文件会自动保存到仓库的 <code>tools/</code> 目录；也可以点每行的 📄 按钮替换已有工具的页面内容。
@@ -129,6 +131,7 @@
                 <table class="admin-table">
                   <thead>
                     <tr>
+                      <th class="col-icon">图标</th>
                       <th class="col-name">名称</th>
                       <th>网址</th>
                       <th class="col-cat">分类</th>
@@ -136,7 +139,7 @@
                     </tr>
                   </thead>
                   <tbody id="linkTbody">
-                    <tr><td colspan="4" class="table-loading">加载中…</td></tr>
+                    <tr><td colspan="5" class="table-loading">加载中…</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -156,13 +159,14 @@
             <table class="admin-table">
               <thead>
                 <tr>
+                  <th class="col-icon">图标</th>
                   <th class="col-name">名称</th>
                   <th>搜索地址前缀</th>
                   <th class="col-ops">操作</th>
                 </tr>
               </thead>
               <tbody id="engineTbody">
-                <tr><td colspan="3" class="table-loading">加载中…</td></tr>
+                <tr><td colspan="4" class="table-loading">加载中…</td></tr>
               </tbody>
             </table>
           </div>

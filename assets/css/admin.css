@@ -254,6 +254,39 @@ html[data-theme="dark"] .admin-table tbody tr:hover { background: rgba(255, 255,
   padding: 46px 0 !important;
 }
 
+/* ---------- 行内图标 ---------- */
+.col-icon { width: 46px; }
+
+.col-newtab { width: 90px; text-align: center; }
+.col-newtab input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.site-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color .15s, color .15s;
+}
+.site-icon-btn:hover { border-color: var(--primary); color: var(--primary); }
+.site-icon-btn .site-icon-letter { font-size: 13px; font-weight: 600; line-height: 1; }
+.site-icon-preview { width: 24px; height: 24px; object-fit: contain; opacity: 0; }
+.site-icon-btn.has-icon { border-style: solid; }
+.site-icon-btn.has-icon .site-icon-preview { opacity: 1; }
+.site-icon-btn.has-icon .site-icon-letter { display: none; }
+
 /* ---------- 分类树 + 列表 ---------- */
 .list-layout {
   display: grid;

@@ -26,6 +26,7 @@
     data: { site: {}, nav: [], tools: [], navLinks: [], searchEngines: [] },
     base: { site: {}, nav: [], tools: [], navLinks: [], searchEngines: [] },
     pendingFiles: {},
+    pendingIcons: {},
     busy: false
   };
 
@@ -76,6 +77,8 @@
     return '<tr data-index="' + index + '">' +
       '<td class="col-name">' + cell('name', item.name, '例如：博客') + '</td>' +
       '<td>' + cell('url', item.url, '例如：/blog 或 https://example.com') + '</td>' +
+      '<td class="col-newtab"><input type="checkbox" data-field="newTab"' +
+        (item.newTab ? ' checked' : '') + '></td>' +
       '<td class="col-ops">' + actionsHtml(index, total) + '</td>' +
     '</tr>';
   }
@@ -90,8 +93,23 @@
     '</tr>';
   }
 
+  function iconCell(item) {
+    var host = iconHost(item.url);
+    var src = '';
+    if (host) {
+      src = state.pendingIcons[host] || ('/assets/icons/sites/' + host + '.webp');
+    }
+    return '<td class="col-icon">' +
+      '<button type="button" class="site-icon-btn" data-action="icon" title="上传图标（自动压成 32×32 WebP）">' +
+        (src ? '<img class="site-icon-preview" data-icon-src="' + esc(src) + '" alt="">' : '') +
+        '<span class="site-icon-letter">' + esc(String(item.name || '?').slice(0, 1)) + '</span>' +
+      '</button>' +
+    '</td>';
+  }
+
   function linkRow(item, index, total) {
     return '<tr data-index="' + index + '">' +
+      iconCell(item) +
       '<td class="col-name">' + cell('name', item.name, '例如：Dribbble') + '</td>' +
       '<td>' + cell('url', item.url, 'https://example.com/') + '</td>' +
       '<td class="col-cat">' + cell('category', item.category || '其他', '分类，如：设计工具') + '</td>' +
@@ -101,10 +119,28 @@
 
   function engineRow(item, index, total) {
     return '<tr data-index="' + index + '">' +
+      iconCell(item) +
       '<td class="col-name">' + cell('name', item.name, '例如：百度') + '</td>' +
       '<td>' + cell('url', item.url, 'https://www.baidu.com/s?wd=') + '</td>' +
       '<td class="col-ops">' + actionsHtml(index, total) + '</td>' +
     '</tr>';
+  }
+
+  function decorateIcons() {
+    var imgs = document.querySelectorAll('img[data-icon-src]');
+    for (var i = 0; i < imgs.length; i += 1) {
+      (function (img) {
+        var btn = img.closest('.site-icon-btn');
+        img.addEventListener('load', function () {
+          if (btn) btn.classList.add('has-icon');
+        });
+        img.addEventListener('error', function () {
+          if (btn) btn.classList.remove('has-icon');
+          if (img.parentNode) img.parentNode.removeChild(img);
+        });
+        img.src = img.getAttribute('data-icon-src');
+      })(imgs[i]);
+    }
   }
 
   function render() {
@@ -123,11 +159,13 @@
 
     linkTbody.innerHTML = links.length
       ? links.map(function (item, i) { return linkRow(item, i, links.length); }).join('')
-      : '<tr><td colspan="4" class="table-empty">还没有常用网址，点击左上角「添加网址」。</td></tr>';
+      : '<tr><td colspan="5" class="table-empty">还没有常用网址，点击左上角「添加网址」。</td></tr>';
 
     engineTbody.innerHTML = engines.length
       ? engines.map(function (item, i) { return engineRow(item, i, engines.length); }).join('')
-      : '<tr><td colspan="3" class="table-empty">还没有搜索引擎，点击左上角「添加搜索引擎」。</td></tr>';
+      : '<tr><td colspan="4" class="table-empty">还没有搜索引擎，点击左上角「添加搜索引擎」。</td></tr>';
+
+    decorateIcons();
 
     renderTree('tools');
     applyFilter('tools');
@@ -233,7 +271,10 @@
       if (!inputs.length) continue;
       var item = {};
       for (var j = 0; j < inputs.length; j += 1) {
-        item[inputs[j].getAttribute('data-field')] = inputs[j].value.trim();
+        var field = inputs[j].getAttribute('data-field');
+        item[field] = inputs[j].type === 'checkbox'
+          ? inputs[j].checked
+          : inputs[j].value.trim();
       }
       result.push(item);
     }
@@ -270,6 +311,7 @@
       if (action === 'up') { move(list, index, -1); markDirty(); }
       else if (action === 'down') { move(list, index, 1); markDirty(); }
       else if (action === 'upload') triggerUpload(index);
+      else if (action === 'icon') triggerIconUpload(key, index);
       else if (action === 'remove') {
         list.splice(index, 1);
         render();
@@ -341,7 +383,8 @@
       if (old.name !== item.name ||
           old.url !== item.url ||
           (old.category || '') !== (item.category || '') ||
-          (old.description || '') !== (item.description || '')) {
+          (old.description || '') !== (item.description || '') ||
+          (old.newTab ? 1 : 0) !== (item.newTab ? 1 : 0)) {
         modified.push(item);
       }
     });
@@ -364,6 +407,7 @@
       var diff = sectionDiff(sec.key);
       total += diff.added.length + diff.modified.length + diff.removed.length;
     });
+    total += Object.keys(state.pendingIcons || {}).length;
     cmBadge.textContent = total ? String(total) : '';
     cmBadge.classList.toggle('show', total > 0);
   }
@@ -419,6 +463,20 @@
         : '<ul class="commit-list"><li class="none">没有待上传文件</li></ul>') +
     '</section>';
 
+    var iconPaths = Object.keys(state.pendingIcons || {}).map(function (host) {
+      return 'assets/icons/sites/' + host + '.webp';
+    });
+    if (iconPaths.length) {
+      changedAny = true;
+      html += '<section class="card commit-group">' +
+        '<div class="commit-head"><strong>手动上传的图标</strong>' +
+          '<span class="commit-count">' + iconPaths.length + ' 个</span></div>' +
+        '<ul class="commit-list">' + iconPaths.map(function (path) {
+          return '<li class="add">+ ' + esc(path) + '</li>';
+        }).join('') + '</ul>' +
+      '</section>';
+    }
+
     if (!changedAny) {
       html += '<p class="view-hint">当前没有未提交的改动。</p>';
     }
@@ -454,6 +512,211 @@
     });
     if (withFiles) parts.push('文件 ' + pendingFileList().length + ' 个');
     return 'chore: 更新站点配置' + (parts.length ? '（' + parts.join('，') + '）' : '');
+  }
+
+  /* ---------- 站点图标自动匹配（同博客后台做法） ----------
+     提交前检查网址导航 / 搜索引擎的新域名，缺图标时从 icon.horse、
+     yandex 抓取，统一压成 32×32 WebP，和 site.json 一起提交到
+     assets/icons/sites/<hostname>.webp；失败则由前台回退首字徽章。 */
+  var ICON_SOURCES = [
+    { name: 'horse', build: function (host) { return 'https://icon.horse/icon/' + host; } },
+    { name: 'yandex', build: function (host) { return 'https://favicon.yandex.net/favicon/' + host; } }
+  ];
+  var YANDEX_PLACEHOLDER_SHA = '9681c0a0a13d8581f202bfaf62e53563ea6d0d6bd8e542b35b6d7c09b0e7b41b';
+  var iconExistsCache = {};
+
+  function iconHost(url) {
+    try {
+      var u = new URL(String(url || '').trim());
+      return /^https?:$/.test(u.protocol) ? u.hostname : '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function sha256Hex(buf) {
+    return crypto.subtle.digest('SHA-256', buf).then(function (digest) {
+      return Array.prototype.map.call(new Uint8Array(digest), function (b) {
+        return ('00' + b.toString(16)).slice(-2);
+      }).join('');
+    });
+  }
+
+  function fetchBytes(url) {
+    return new Promise(function (resolve, reject) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); reject(new Error('timeout')); }, 8000);
+      fetch(url, { signal: ctrl.signal, cache: 'no-store' })
+        .then(function (res) {
+          if (!res.ok) { reject(new Error('HTTP ' + res.status)); return; }
+          res.arrayBuffer().then(function (buf) { clearTimeout(timer); resolve(buf); });
+        })
+        .catch(function (err) { clearTimeout(timer); reject(err); });
+    });
+  }
+
+  /* icon.horse 对无图标域名会生成「灰底首字母」占位图，需按像素特征剔除 */
+  function isHorsePlaceholder(buf) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(new Blob([buf]));
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        var cr = data[0], cg = data[1], cb = data[2];
+        if (!(cr >= 214 && cr <= 238 && Math.abs(cr - cg) <= 4 && Math.abs(cg - cb) <= 4)) {
+          resolve(false);
+          return;
+        }
+        var graySum = 0, bgCount = 0, n = data.length / 4;
+        for (var i = 0; i < data.length; i += 4) {
+          var r = data[i], g = data[i + 1], b = data[i + 2];
+          graySum += (Math.abs(r - g) + Math.abs(g - b)) / 2;
+          if (Math.abs(r - cr) < 14 && Math.abs(g - cg) < 14 && Math.abs(b - cb) < 14) bgCount += 1;
+        }
+        resolve(graySum / n < 8 && bgCount / n >= 0.88);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(false); };
+      img.src = url;
+    });
+  }
+
+  function bytesToIconDataURL(buf) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(new Blob([buf]));
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = 32;
+        canvas.height = 32;
+        var ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, 32, 32);
+        URL.revokeObjectURL(url);
+        try { resolve(canvas.toDataURL('image/webp', 0.9)); } catch (e) { reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode fail')); };
+      img.src = url;
+    });
+  }
+
+  function matchSiteIcon(host) {
+    var chain = Promise.resolve(null);
+    ICON_SOURCES.forEach(function (source) {
+      chain = chain.then(function (got) {
+        if (got) return got;
+        return fetchBytes(source.build(host)).then(function (buf) {
+          if (source.name === 'horse') {
+            return isHorsePlaceholder(buf).then(function (placeholder) {
+              return placeholder ? null : bytesToIconDataURL(buf);
+            });
+          }
+          return sha256Hex(buf).then(function (hex) {
+            return hex === YANDEX_PLACEHOLDER_SHA ? null : bytesToIconDataURL(buf);
+          });
+        }).catch(function () { return null; });
+      });
+    });
+    return chain;
+  }
+
+  function iconExistsInRepo(host) {
+    if (host in iconExistsCache) return Promise.resolve(iconExistsCache[host]);
+    return GitHub.fileExists(
+      state.config.repo, state.config.branch, 'assets/icons/sites/' + host + '.webp'
+    ).then(function (exists) {
+      iconExistsCache[host] = exists;
+      return exists;
+    }).catch(function () { return null; });
+  }
+
+  function iconHostsOf(data, selected) {
+    var items = [];
+    if (selected.navLinks) items = items.concat(data.navLinks || []);
+    if (selected.searchEngines) items = items.concat(data.searchEngines || []);
+    var seen = {};
+    var hosts = [];
+    items.forEach(function (item) {
+      var host = iconHost(item.url);
+      if (host && !seen[host]) {
+        seen[host] = true;
+        hosts.push(host);
+      }
+    });
+    return hosts;
+  }
+
+  function manualIconFiles(data, selected) {
+    var files = [];
+    iconHostsOf(data, selected).forEach(function (host) {
+      var dataURL = state.pendingIcons[host];
+      if (typeof dataURL === 'string' && dataURL.indexOf('data:image/') === 0) {
+        files.push({
+          path: 'assets/icons/sites/' + host + '.webp',
+          content: dataURL.slice(dataURL.indexOf(',') + 1),
+          encoding: 'base64'
+        });
+      }
+    });
+    return files;
+  }
+
+  function autoMatchIcons(data, selected) {
+    var hosts = iconHostsOf(data, selected);
+    if (!hosts.length) return Promise.resolve([]);
+
+    var manual = manualIconFiles(data, selected);
+    var manualHosts = {};
+    hosts.forEach(function (host) {
+      if (state.pendingIcons[host]) manualHosts[host] = true;
+    });
+
+    var missing = [];
+    return Promise.all(hosts.filter(function (host) {
+      return !manualHosts[host];
+    }).map(function (host) {
+      return iconExistsInRepo(host).then(function (exists) {
+        if (exists !== true) missing.push(host);
+      });
+    })).then(function () {
+      if (!missing.length) return manual;
+      var files = [];
+      var done = 0;
+
+      function runBatch(rest) {
+        return Promise.all(rest.slice(0, 3).map(function (host) {
+          return matchSiteIcon(host).then(function (dataURL) {
+            if (dataURL) {
+              files.push({
+                path: 'assets/icons/sites/' + host + '.webp',
+                content: dataURL.slice(dataURL.indexOf(',') + 1),
+                encoding: 'base64'
+              });
+              iconExistsCache[host] = true;
+            }
+            done += 1;
+            if (cmMsg) {
+              cmMsg.textContent = '正在匹配图标 ' + done + '/' + missing.length + '…';
+              cmMsg.className = 'form-msg';
+            }
+          });
+        })).then(function () {
+          if (rest.length > 3) return runBatch(rest.slice(3));
+        });
+      }
+
+      if (cmMsg) {
+        cmMsg.textContent = '正在匹配图标 0/' + missing.length + '…';
+        cmMsg.className = 'form-msg';
+      }
+      return runBatch(missing).then(function () { return manual.concat(files); });
+    });
   }
 
   function commitSelected() {
@@ -507,42 +770,55 @@
       }
     }
 
-    var message = (cmMessage && cmMessage.value.trim()) || autoMessage(chosen, withFiles && files.length > 0);
-    var payload = JSON.stringify(committed, null, 2) + '\n';
-    var entries = [{ path: 'data/site.json', content: payload }];
-    if (withFiles) {
-      files.forEach(function (file) {
-        entries.push({ path: file.path, content: file.content });
-      });
-    }
-
     setSaving(true);
     if (cmMsg) {
-      cmMsg.textContent = '正在提交…';
+      cmMsg.textContent = '正在检查站点图标…';
       cmMsg.className = 'form-msg';
     }
 
-    GitHub.commitFiles(
-      state.config.repo,
-      state.config.branch,
-      entries,
-      [],
-      message,
-      undefined,
-      state.head
-    ).then(function (result) {
-      state.head = result.commitSha;
-      state.base = clone(committed);
-      if (withFiles) {
-        files.forEach(function (file) { delete state.pendingFiles[file.path]; });
-      }
-      if (cmMessage) cmMessage.value = '';
-      renderCommit();
+    autoMatchIcons(committed, selected).catch(function () { return []; }).then(function (iconFiles) {
       if (cmMsg) {
-        cmMsg.textContent = '已提交，站点正在自动发布（通常 1 分钟内生效）。';
-        cmMsg.className = 'form-msg ok';
+        cmMsg.textContent = '正在提交…';
+        cmMsg.className = 'form-msg';
       }
-      showToast('已提交到 GitHub');
+
+      var message = (cmMessage && cmMessage.value.trim()) || autoMessage(chosen, withFiles && files.length > 0);
+      var payload = JSON.stringify(committed, null, 2) + '\n';
+      var entries = [{ path: 'data/site.json', content: payload }];
+      if (withFiles) {
+        files.forEach(function (file) {
+          entries.push({ path: file.path, content: file.content });
+        });
+      }
+      iconFiles.forEach(function (file) { entries.push(file); });
+
+      return GitHub.commitFiles(
+        state.config.repo,
+        state.config.branch,
+        entries,
+        [],
+        message,
+        undefined,
+        state.head
+      ).then(function (result) {
+        state.head = result.commitSha;
+        state.base = clone(committed);
+        if (withFiles) {
+          files.forEach(function (file) { delete state.pendingFiles[file.path]; });
+        }
+        iconHostsOf(committed, selected).forEach(function (host) {
+          delete state.pendingIcons[host];
+        });
+        if (cmMessage) cmMessage.value = '';
+        renderCommit();
+        if (cmMsg) {
+          cmMsg.textContent = iconFiles.length
+            ? '已提交（含 ' + iconFiles.length + ' 个新图标），站点正在自动发布（通常 1 分钟内生效）。'
+            : '已提交，站点正在自动发布（通常 1 分钟内生效）。';
+          cmMsg.className = 'form-msg ok';
+        }
+        showToast('已提交到 GitHub');
+      });
     }).catch(function (err) {
       if (cmMsg) {
         cmMsg.className = 'form-msg err';
@@ -662,6 +938,69 @@
     });
   }
 
+  /* ---------- 手动上传图标 ---------- */
+  var iconTarget = null;
+
+  function triggerIconUpload(key, index) {
+    if (state.busy) return;
+    iconTarget = { key: key, index: index };
+    var input = $('iconFile');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
+  function iconFromFile(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement('canvas');
+          canvas.width = 32;
+          canvas.height = 32;
+          var ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          var scale = Math.min(32 / img.naturalWidth, 32 / img.naturalHeight);
+          var w = Math.max(1, Math.round(img.naturalWidth * scale));
+          var h = Math.max(1, Math.round(img.naturalHeight * scale));
+          ctx.drawImage(img, Math.round((32 - w) / 2), Math.round((32 - h) / 2), w, h);
+          try {
+            resolve(canvas.toDataURL('image/webp', 0.9));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = function () { reject(new Error('图片无法解析')); };
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = function () { reject(new Error('读取文件失败')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function handleIconFile(file) {
+    if (!file || !iconTarget) return;
+    var target = iconTarget;
+    iconTarget = null;
+    var item = (state.data[target.key] || [])[target.index];
+    if (!item) return;
+    var host = iconHost(item.url);
+    if (!host) {
+      setStatus('请先填写以 https:// 开头的网址，再上传图标。', 'err');
+      return;
+    }
+    iconFromFile(file).then(function (dataURL) {
+      state.pendingIcons[host] = dataURL;
+      render();
+      markDirty();
+      setStatus('已替换 ' + host + ' 的图标，提交后生效。', 'ok');
+    }).catch(function (err) {
+      setStatus('图标处理失败：' + (err && err.message ? err.message : String(err)), 'err');
+    });
+  }
+
   function load() {
     GitHub.loadConfig().then(function (config) {
       state.config = config;
@@ -744,7 +1083,7 @@
 
   $('addNav').addEventListener('click', function () {
     syncFromDom();
-    state.data.nav.push({ name: '', url: '/' });
+    state.data.nav.push({ name: '', url: '/', newTab: true });
     render();
     var inputs = navTbody.querySelectorAll('tr[data-index]');
     var last = inputs[inputs.length - 1];
@@ -767,6 +1106,10 @@
   $('toolFile').addEventListener('change', function (e) {
     var file = e.target.files && e.target.files[0];
     if (file) handleToolFile(file);
+  });
+  $('iconFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (file) handleIconFile(file);
   });
 
   $('addLink').addEventListener('click', function () {
@@ -804,9 +1147,13 @@
   var contentEl = document.querySelector('.admin-content');
   if (contentEl) {
     contentEl.addEventListener('input', markDirty);
-    contentEl.addEventListener('change', function () {
+    contentEl.addEventListener('change', function (e) {
       syncFromDom();
       updateCommitBadge();
+      if (e.target && e.target.getAttribute &&
+          e.target.getAttribute('data-field') === 'newTab') {
+        setStatus('已修改新标签页设置，请到「提交管理」勾选「顶部导航」后提交。', '');
+      }
     });
   }
 
