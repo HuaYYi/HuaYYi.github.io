@@ -10,27 +10,30 @@
   <link rel="stylesheet" href="/assets/css/admin.css">
 </head>
 <body class="login-page">
-  <main class="login-card">
-    <h1>HuaYYi</h1>
-    <p class="login-desc">内部系统，请使用账号登录。</p>
+  <main class="login-main">
+    <section class="login-card" aria-labelledby="login-title">
+      <h1 id="login-title">HuaYYi</h1>
+      <p class="login-desc">内部系统，请使用账号登录。</p>
 
-    <form id="loginForm" novalidate>
-      <label class="field">
-        <span>账号</span>
-        <input id="tokenInput" type="password" placeholder="请输入账号"
-               autocomplete="off" spellcheck="false" required autofocus>
-      </label>
+      <form id="loginForm" novalidate>
+        <label class="field">
+          <span>账号</span>
+          <input id="tokenInput" type="password" placeholder="请输入账号"
+                 autocomplete="off" spellcheck="false" required autofocus>
+        </label>
 
-      <label class="login-remember">
-        <input id="rememberChk" type="checkbox">
-        <span>记住本机（公用设备请勿勾选）</span>
-      </label>
+        <label class="login-remember">
+          <input id="rememberChk" type="checkbox">
+          <span>记住本机（公用设备请勿勾选）</span>
+        </label>
 
-      <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
-      <button class="btn btn-primary login-submit" id="connectBtn" type="submit">进入系统</button>
-    </form>
+        <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
+        <button class="btn btn-primary login-submit" id="connectBtn" type="submit">进入系统</button>
+      </form>
 
-    <p class="login-note">账号只保存在此浏览器中；不勾选“记住本机”时，关闭当前标签页后即失效。</p>
+      <p class="login-help">如无法登录，请联系管理员。</p>
+      <p class="login-note">账号只保存在此浏览器中；不勾选“记住本机”时，关闭当前标签页后即失效。</p>
+    </section>
   </main>
 
   <script src="/assets/js/auth.js"></script>

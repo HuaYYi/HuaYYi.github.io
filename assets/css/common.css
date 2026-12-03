@@ -431,6 +431,298 @@ button, input, select, textarea { font: inherit; }
   border-radius: var(--radius);
 }
 
+/* ---------- 外站搜索框 ---------- */
+.big-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 58px;
+  width: 100%;
+  max-width: 660px;
+  margin-top: 28px;
+  padding: 0 7px 0 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+}
+
+.bs-engine {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bs-engine:hover { background: var(--bg-soft); }
+
+.bs-engine-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bs-engine > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+  transition: transform .2s;
+}
+.big-search.engine-open .bs-engine > svg { transform: rotate(180deg); }
+
+.bs-divider {
+  width: 1px;
+  height: 26px;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+.bs-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 14px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 15.5px;
+}
+.bs-input::placeholder { color: var(--text-3); }
+
+.bs-go {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background .15s, transform .12s;
+}
+.bs-go:hover { background: var(--primary-dark); }
+.bs-go:active { transform: scale(.94); }
+.bs-go svg { width: 20px; height: 20px; }
+
+.bs-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  width: 220px;
+  padding: 6px;
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+.big-search.engine-open .bs-menu { display: block; }
+
+.bs-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.bs-menu-item:hover { background: var(--primary-light); color: var(--primary); }
+.bs-menu-item.active { color: var(--primary); font-weight: 600; }
+
+.bs-badge {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bs-engine-icon img,
+.bs-badge img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* ---------- 网址导航 ---------- */
+.link-section,
+.tool-section {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 8px 24px 44px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.section-head h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.section-sub {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.section-count {
+  font-size: 13px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.nav-tab {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.nav-tab:hover { color: var(--primary); border-color: var(--primary); }
+.nav-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.nav-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 88px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.nav-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-ico {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+.nav-ico.has-icon .nav-badge { display: none; }
+
+.nav-icon-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.nav-badge {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+.nav-card:hover .nav-badge { background: var(--primary); color: #fff; }
+
+.nav-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 工具区：搜索框与筛选 */
+.tool-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tool-tools .search-box { flex: 0 0 220px; max-width: 220px; }
+
+.tool-section .filters {
+  max-width: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
 /* ---------- 按钮与表单 ---------- */
 .btn {
   display: inline-flex;
@@ -530,10 +822,18 @@ button, input, select, textarea { font: inherit; }
   .header-inner { padding: 0 14px; gap: 10px; }
   .header-right { display: none; }
   .hamburger { display: flex; }
-  .hero { padding: 44px 16px 26px; }
+  .hero { padding: 40px 16px 22px; }
   .hero h1 { font-size: 26px; }
-  .filters { padding: 20px 16px 0; }
-  .tool-section { padding: 16px 16px 32px; }
+  .big-search { height: 52px; margin-top: 22px; }
+  .bs-engine { height: 40px; padding: 0 10px; font-size: 14px; }
+  .bs-engine-icon { width: 24px; height: 24px; }
+  .bs-go { width: 40px; height: 40px; }
+  .link-section,
+  .tool-section { padding: 8px 16px 32px; }
+  .section-head h2 { font-size: 18px; }
+  .tool-tools { width: 100%; }
+  .tool-tools .search-box { flex: 1 1 auto; max-width: none; }
+  .nav-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
   .tool-grid { grid-template-columns: 1fr; gap: 12px; }
   .search-box { max-width: none; }
 }

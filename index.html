@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HuaYYi 工具箱 · PDF 与视频工具</title>
-  <meta name="description" content="在线 PDF 与视频处理工具：PDF 转图片、图片转 PDF、合并、拆分、排列页面、旋转、视频压缩。文件只在浏览器本地处理。">
+  <title>HuaYYi 导航 · 常用网址与在线工具</title>
+  <meta name="description" content="常用网址导航与多引擎搜索，附带在浏览器本地运行的 PDF、视频工具。">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/common.css">
 </head>
@@ -13,7 +13,7 @@
     <div class="header-inner">
       <a class="site-logo" href="/">
         <span class="logo-mark">H</span>
-        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+        <span class="logo-text">HuaYYi<small>PORTAL</small></span>
       </a>
       <div class="header-right">
         <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
@@ -32,25 +32,36 @@
   <main>
     <section class="hero">
       <div class="hero-inner">
-        <h1>把常用的小工具，<em>放在一个地方</em></h1>
-        <p>PDF 与视频处理都在浏览器本地完成，文件不会上传到服务器。选择工具即可开始。</p>
-        <div class="hero-tools">
-          <div class="search-box">
-            <input id="toolSearch" type="search" placeholder="搜索工具，例如：合并、旋转、视频" autocomplete="off">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
-            </svg>
-          </div>
-          <span class="tool-count" id="toolCount"></span>
+        <h1>把常用网址，<em>放在一个顺手的地方</em></h1>
+        <p>按分类浏览设计、素材、开发与效率站点，也可以直接用多个搜索引擎检索；工具在「工具箱」里单独打开。</p>
+
+        <div class="big-search" id="bigSearch">
+          <button class="bs-engine" id="bsEngine" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="bs-engine-icon" id="bsEngineIcon">百</span>
+            <span class="bs-engine-name" id="bsEngineName">百度</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <span class="bs-divider"></span>
+          <input class="bs-input" id="bsInput" type="text" placeholder="输入搜索内容，回车搜索" autocomplete="off">
+          <button class="bs-go" id="bsGo" type="button" aria-label="搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+          <div class="bs-menu" id="bsMenu"></div>
         </div>
       </div>
     </section>
 
-    <div class="filters" id="filters" aria-label="工具分类"></div>
-
-    <section class="tool-section">
-      <div class="tool-grid" id="toolGrid">
-        <div class="empty">正在加载工具…</div>
+    <section class="link-section">
+      <div class="section-head">
+        <div>
+          <h2>常用网址</h2>
+          <p class="section-sub">设计、素材、开发、效率与影音站点，点分类切换。</p>
+        </div>
+        <span class="section-count" id="linkCount"></span>
+      </div>
+      <div class="nav-tabs" id="navTabs" role="tablist"></div>
+      <div class="nav-grid" id="navGrid">
+        <div class="empty">正在加载网址…</div>
       </div>
     </section>
   </main>

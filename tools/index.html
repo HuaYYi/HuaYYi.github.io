@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工具箱 · HuaYYi</title>
+  <meta name="description" content="PDF 与视频处理工具，全部在浏览器本地完成，文件不会上传。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>把常用的小工具，<em>放在一个地方</em></h1>
+        <p>PDF 与视频处理都在浏览器本地完成，文件不会上传到服务器。选择工具即可开始。</p>
+        <div class="hero-tools">
+          <div class="search-box">
+            <input id="toolSearch" type="search" placeholder="搜索工具，例如：合并、旋转、视频" autocomplete="off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </div>
+          <span class="tool-count" id="toolCount"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="tool-section">
+      <div class="filters" id="filters" aria-label="工具分类"></div>
+      <div class="tool-grid" id="toolGrid">
+        <div class="empty">正在加载工具…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span>
+    <span class="dot">·</span>
+    <a href="/blog">博客</a>
+    <span class="dot">·</span>
+    <a href="/admin/">维护</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+</body>
+</html>

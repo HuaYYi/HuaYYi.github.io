@@ -1,127 +1,233 @@
 /* ============================================================
-   admin.css —— 独立后台（导航 / 工具名称与网址管理）
+   admin.css —— 工具箱后台（左侧导航 + 顶栏 + 表格列表管理）
    ============================================================ */
 
 body.admin-page { background: var(--bg-soft); }
 
-.admin-top {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  height: 60px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+/* ---------- 整体布局 ---------- */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
 }
 
-.admin-top-inner {
-  max-width: 1000px;
-  height: 100%;
-  margin: 0 auto;
-  padding: 0 22px;
+/* ---------- 左侧边栏 ---------- */
+.admin-sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
 .admin-brand {
+  height: var(--header-h);
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 16px;
+  padding: 0 22px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--text);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 .admin-brand .logo-mark { width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
 
-.admin-top-actions { display: flex; align-items: center; gap: 8px; }
-
-.admin-wrap {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 24px 22px 60px;
+.admin-nav {
+  flex: 1;
+  padding: 14px 0;
 }
 
-.admin-intro {
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 22px;
+  color: var(--text-2);
+  font-size: 15px;
+  border-left: 3px solid transparent;
+  transition: all .15s;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background: var(--bg-soft);
+  color: var(--primary);
+}
+
+.nav-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-left-color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-icon {
+  font-size: 16px;
+  width: 20px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  padding: 16px 22px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-footer a { color: var(--text-3); }
+.sidebar-footer a:hover { color: var(--primary); }
+
+.admin-account {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* ---------- 右侧主区域 ---------- */
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+}
+
+.admin-topbar {
+  height: var(--header-h);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.topbar-repo {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.admin-content {
+  padding: 26px 28px 50px;
+}
+
+/* ---------- 视图通用 ---------- */
+.view-hint {
   font-size: 13px;
   color: var(--text-2);
   line-height: 1.8;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
-.admin-intro code {
+.view-hint code {
   padding: 1px 6px;
   border-radius: 5px;
-  background: var(--bg-soft);
+  background: var(--surface);
   border: 1px solid var(--border);
   font-size: 12px;
 }
 
-.admin-card {
+.card {
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 18px;
   box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
 }
 
-.admin-card-head {
+.action-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
+  margin-bottom: 18px;
+}
+
+.action-right {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.form-msg {
+  font-size: 13.5px;
+  min-height: 22px;
   margin-bottom: 14px;
+  color: var(--text-2);
 }
+.form-msg.ok { color: #047857; }
+.form-msg.err { color: #b91c1c; }
 
-.admin-card-head h2 { font-size: 16px; font-weight: 600; }
-.admin-card-head p { font-size: 12.5px; color: var(--text-3); margin-top: 3px; }
-
-.admin-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-soft);
-}
-.admin-row:last-child { margin-bottom: 0; }
-
-.row-fields {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.mini-field {
-  flex: 1 1 150px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.mini-field.grow { flex: 2 1 240px; }
-.mini-field span { font-size: 11.5px; color: var(--text-3); }
-.mini-field input {
+/* ---------- 表格列表 ---------- */
+.admin-table {
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  outline: none;
+  border-collapse: collapse;
+  font-size: 14.5px;
 }
-.mini-field input:focus {
+
+.admin-table th,
+.admin-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background: var(--bg-soft);
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover { background: #fafbfe; }
+html[data-theme="dark"] .admin-table tbody tr:hover { background: rgba(255, 255, 255, .03); }
+
+.col-name { width: 180px; }
+.col-cat { width: 130px; }
+.col-desc { width: 34%; }
+.col-ops { width: 112px; white-space: nowrap; }
+
+/* 表格内可直接编辑的输入框：平时透明像文本，悬停/聚焦才显示边框 */
+.cell-input {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color .15s, background .15s;
+}
+.cell-input:hover { border-color: var(--border-strong); background: var(--surface); }
+.cell-input:focus {
   border-color: var(--primary);
+  background: var(--surface);
   box-shadow: 0 0 0 3px var(--primary-light);
 }
+.cell-input::placeholder { color: var(--text-3); }
 
-.row-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.row-actions { display: flex; gap: 2px; }
 
 .row-actions .icon-btn {
   width: 30px;
@@ -141,69 +247,208 @@ body.admin-page { background: var(--bg-soft); }
 .row-actions .icon-btn:disabled { opacity: .35; cursor: default; }
 .row-actions .icon-btn:disabled:hover { color: var(--text-3); background: transparent; }
 
-.admin-empty {
-  padding: 26px;
-  text-align: center;
+.table-loading,
+.table-empty {
+  text-align: center !important;
   color: var(--text-3);
-  font-size: 13px;
-  border: 1px dashed var(--border);
-  border-radius: 10px;
+  padding: 46px 0 !important;
 }
 
-.admin-savebar {
+/* ---------- 分类树 + 列表 ---------- */
+.list-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cat-tree {
   position: sticky;
-  bottom: 0;
-  z-index: 10;
-  margin-top: 20px;
-  padding: 14px 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  top: calc(var(--header-h) + 16px);
+  max-height: calc(100vh - var(--header-h) - 32px);
+  overflow: auto;
+  padding: 8px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 -6px 20px rgba(31, 45, 68, .08);
 }
 
-.admin-status {
-  flex: 1;
-  min-width: 0;
+.cat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+.cat-item:hover { background: var(--bg-soft); color: var(--primary); }
+.cat-item.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.cat-item .count {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.cat-item.active .count { color: var(--primary); }
+
+.list-main { min-width: 0; }
+
+tr.filter-empty td {
+  text-align: center;
+  color: var(--text-3);
+  padding: 34px 0;
+}
+
+/* ---------- 提交管理 ---------- */
+.nav-badge-count {
+  display: none;
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  align-items: center;
+  justify-content: center;
+}
+.nav-badge-count.show { display: inline-flex; }
+
+.commit-meta {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.commit-msg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   font-size: 13px;
   color: var(--text-2);
-  line-height: 1.6;
 }
-.admin-status.ok { color: #047857; }
-.admin-status.err { color: #b91c1c; }
+.commit-msg-field input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+.commit-msg-field input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
 
-/* ---------- 登录页 ---------- */
+.commit-group {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.commit-group.disabled { opacity: .55; }
+
+.commit-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.commit-head input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+}
+.commit-count {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.commit-list {
+  margin-top: 10px;
+  padding-left: 26px;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.commit-list li { list-style: none; }
+.commit-list .add { color: #047857; }
+.commit-list .mod { color: #b45309; }
+.commit-list .del { color: #b91c1c; }
+.commit-list .none { color: var(--text-3); }
+
+/* ---------- 全局轻提示 ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(28, 32, 38, .92);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .25s;
+  z-index: 999;
+  max-width: 80vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.err { background: rgba(220, 38, 38, .94); }
+
+/* ---------- 登录页（与博客后台同一方式：.login-main 全屏居中，卡片按内容自适应高度） ---------- */
 body.login-page {
   background: var(--bg-soft);
+}
+
+.login-main {
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  padding: 32px 20px;
 }
 
 .login-card {
-  width: min(380px, calc(100% - 32px));
-  padding: 30px 28px;
-  background: var(--surface);
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
   box-shadow: var(--shadow-md);
 }
 
 .login-card h1 {
-  font-size: 21px;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+
+.login-desc,
+.login-help,
+.login-note {
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.75;
 }
 
 .login-desc {
-  font-size: 13px;
-  color: var(--text-2);
-  text-align: center;
   margin-bottom: 22px;
 }
 
@@ -213,36 +458,92 @@ body.login-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  margin: 4px 0 12px;
   color: var(--text-2);
-  line-height: 1.6;
+  font-size: 13px;
   cursor: pointer;
 }
-.login-remember input { width: 15px; height: 15px; accent-color: var(--primary); }
+
+.login-remember input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
 
 .login-error {
-  min-height: 20px;
-  margin: 10px 0 12px;
-  font-size: 12.5px;
+  min-height: 22px;
+  margin-bottom: 8px;
   color: #dc2626;
-  line-height: 1.6;
+  font-size: 13px;
 }
 
-.login-submit { width: 100%; height: 42px; }
+.login-submit {
+  width: 100%;
+}
+
+.login-help {
+  margin-top: 20px;
+}
 
 .login-note {
-  margin-top: 18px;
-  font-size: 11.5px;
+  margin-top: 8px;
   color: var(--text-3);
-  line-height: 1.7;
-  text-align: center;
+  font-size: 12px;
 }
 
-@media (max-width: 720px) {
-  .admin-wrap { padding: 18px 14px 50px; }
-  .admin-row { flex-direction: column; }
-  .row-actions { align-self: flex-end; }
-  .admin-savebar { flex-wrap: wrap; }
-  .admin-savebar .btn { flex: 1; }
-  .admin-status { flex-basis: 100%; }
+/* ---------- 响应式 ---------- */
+@media (max-width: 880px) {
+  .admin-layout { flex-direction: column; }
+  .admin-sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .admin-brand { height: 56px; }
+  .admin-nav { display: flex; padding: 0; }
+  .nav-item {
+    flex: 1;
+    justify-content: center;
+    padding: 13px 10px;
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-item.active { border-bottom-color: var(--primary); }
+  .sidebar-footer {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 18px;
+  }
+  .admin-account { margin-bottom: 0; margin-right: auto; }
+  .admin-topbar { padding: 0 18px; }
+  .admin-content { padding: 18px 14px 50px; }
+  .list-layout { grid-template-columns: 1fr; }
+  .cat-tree {
+    position: static;
+    display: flex;
+    gap: 6px;
+    max-height: none;
+    overflow-x: auto;
+    padding: 6px;
+  }
+  .cat-item {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 7px 12px;
+  }
+  .admin-table { font-size: 13.5px; }
+  .admin-table th, .admin-table td { padding: 10px 10px; }
+  .col-name { width: 120px; }
+  .col-cat { width: 96px; }
+  .col-desc { width: auto; }
+}
+
+@media (max-width: 480px) {
+  .login-main { padding: 20px 14px; }
+  .login-card { padding: 24px 20px; }
 }

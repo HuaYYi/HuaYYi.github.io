@@ -1,14 +1,23 @@
 /* ============================================================
-   site.js —— 读取 data/site.json，渲染头部导航、首页工具列表
-   数据由独立后台维护；页面本身不硬编码导航与工具条目。
+   site.js —— 读取 data/site.json，渲染头部导航、外站搜索、
+   常用网址导航与首页工具列表。
+   数据由独立后台维护；页面本身不硬编码条目。
    ============================================================ */
 (function (global) {
   'use strict';
 
   var DATA_URL = '/data/site.json';
   var FALLBACK_NAV = [
-    { name: '工具箱', url: '/' },
+    { name: '导航', url: '/' },
+    { name: '工具箱', url: '/tools/' },
     { name: '博客', url: '/blog' }
+  ];
+  var FALLBACK_ENGINES = [
+    { name: '百度', url: 'https://www.baidu.com/s?wd=' },
+    { name: '搜狗', url: 'https://www.sogou.com/web?query=' },
+    { name: '360', url: 'https://www.so.com/s?q=' },
+    { name: '谷歌', url: 'https://www.google.com/search?q=' },
+    { name: 'Bing', url: 'https://www.bing.com/search?q=' }
   ];
 
   var ICONS = {
@@ -32,6 +41,48 @@
 
   function attr(value) {
     return esc(value).replace(/`/g, '&#96;');
+  }
+
+  /* 只放行 http(s) 与站内绝对路径，防止 javascript: 等协议 */
+  function safeUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (s.charAt(0) === '/' && s.charAt(1) !== '/') return s;
+    if (/^https?:\/\//i.test(s)) return s;
+    return '';
+  }
+
+  function badge(name) {
+    return esc(String(name || '?').slice(0, 1));
+  }
+
+  /* 本地预抓取的站点图标：assets/icons/sites/<hostname>.webp
+     找不到或加载失败时回退首字徽章，不在前台直连外站 favicon */
+  function iconUrl(url) {
+    var s = String(url || '').trim();
+    if (!/^https?:\/\//i.test(s)) return '';
+    try {
+      var u = new URL(s);
+      return '/assets/icons/sites/' + u.hostname + '.webp';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function paintIcon(el, name, url) {
+    el.textContent = '';
+    var src = iconUrl(url);
+    if (!src) {
+      el.textContent = (name || '?').slice(0, 1);
+      return;
+    }
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.addEventListener('error', function () {
+      el.textContent = (name || '?').slice(0, 1);
+    });
+    el.appendChild(img);
   }
 
   function iconFor(category) {
@@ -96,15 +147,176 @@
       });
   }
 
-  function initHeader() {
-    setupDrawer();
-    loadSite().then(function (data) {
-      renderNav(data);
-    }).catch(function () {
-      renderNav(null);
+  /* ---------- 外站搜索框 ---------- */
+  function initSearch(data) {
+    var box = $('#bigSearch');
+    if (!box) return;
+
+    var raw = data && Array.isArray(data.searchEngines) && data.searchEngines.length
+      ? data.searchEngines
+      : FALLBACK_ENGINES;
+    var list = raw.filter(function (item) {
+      return item && item.name && safeUrl(item.url);
+    });
+    if (!list.length) { box.style.display = 'none'; return; }
+
+    var current = 0;
+    try {
+      var saved = localStorage.getItem('portal-search-engine');
+      var savedIdx = list.findIndex(function (item) { return item.name === saved; });
+      if (savedIdx > -1) current = savedIdx;
+    } catch (e) {}
+
+    var engineBtn = $('#bsEngine');
+    var engineIcon = $('#bsEngineIcon');
+    var engineName = $('#bsEngineName');
+    var input = $('#bsInput');
+    var menu = $('#bsMenu');
+
+    function renderEngine() {
+      var engine = list[current];
+      paintIcon(engineIcon, engine.name, engine.url);
+      engineName.textContent = engine.name;
+      menu.innerHTML = list.map(function (item, i) {
+        return '<button class="bs-menu-item' + (i === current ? ' active' : '') +
+          '" type="button" data-idx="' + i + '">' +
+            '<span class="bs-badge" data-badge="' + i + '"></span>' +
+            '<span>' + esc(item.name) + '</span>' +
+          '</button>';
+      }).join('');
+      var badges = menu.querySelectorAll('.bs-badge');
+      for (var i = 0; i < badges.length; i += 1) {
+        paintIcon(badges[i], list[i].name, list[i].url);
+      }
+    }
+
+    function closeMenu() {
+      box.classList.remove('engine-open');
+      engineBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    function go() {
+      var engine = list[current];
+      if (!engine) return;
+      var kw = input.value.trim();
+      window.open(engine.url + (kw ? encodeURIComponent(kw) : ''), '_blank', 'noopener');
+    }
+
+    renderEngine();
+
+    engineBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = box.classList.toggle('engine-open');
+      engineBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    menu.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.bs-menu-item') : null;
+      if (!btn) return;
+      current = Number(btn.getAttribute('data-idx'));
+      try { localStorage.setItem('portal-search-engine', list[current].name); } catch (err) {}
+      renderEngine();
+      closeMenu();
+      input.focus();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target && typeof e.target.closest === 'function' && e.target.closest('.big-search')) return;
+      closeMenu();
+    });
+
+    $('#bsGo').addEventListener('click', go);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') go();
     });
   }
 
+  /* ---------- 常用网址导航 ---------- */
+  function groupLinks(rows) {
+    var groups = [];
+    var map = {};
+    (rows || []).forEach(function (row) {
+      if (!row || !row.name) return;
+      var cat = row.category || '其他';
+      if (!map[cat]) {
+        map[cat] = { category: cat, links: [] };
+        groups.push(map[cat]);
+      }
+      map[cat].links.push({ name: row.name, url: row.url });
+    });
+    return groups;
+  }
+
+  function initLinks(data) {
+    var tabsEl = $('#navTabs');
+    var gridEl = $('#navGrid');
+    var countEl = $('#linkCount');
+    if (!tabsEl || !gridEl) return;
+
+    var groups = groupLinks(data && data.navLinks);
+    if (!groups.length) {
+      tabsEl.innerHTML = '';
+      gridEl.innerHTML = '<div class="empty">还没有常用网址</div>';
+      if (countEl) countEl.textContent = '';
+      return;
+    }
+
+    var current = 0;
+
+    function renderGrid() {
+      var group = groups[current];
+      gridEl.innerHTML = group.links.map(function (link) {
+        var href = safeUrl(link.url);
+        var tag = href ? 'a' : 'span';
+        var attrs = href
+          ? ' class="nav-card" href="' + attr(href) + '" target="_blank" rel="noopener"'
+          : ' class="nav-card" title="链接不可用"';
+        var icon = iconUrl(link.url);
+        return '<' + tag + attrs + '>' +
+          '<span class="nav-ico' + (icon ? ' has-icon' : '') + '">' +
+            (icon ? '<img class="nav-icon-img" src="' + attr(icon) + '" alt="">' : '') +
+            '<span class="nav-badge">' + badge(link.name) + '</span>' +
+          '</span>' +
+          '<span class="nav-name">' + esc(link.name) + '</span>' +
+        '</' + tag + '>';
+      }).join('');
+
+      var imgs = gridEl.querySelectorAll('img.nav-icon-img');
+      for (var i = 0; i < imgs.length; i += 1) {
+        imgs[i].addEventListener('error', function () {
+          var wrap = this.parentNode;
+          if (wrap) wrap.classList.remove('has-icon');
+          this.remove();
+        });
+      }
+
+      if (countEl) {
+        countEl.textContent = '共 ' + groups.length + ' 个分类 · ' +
+          groups.reduce(function (n, g) { return n + g.links.length; }, 0) + ' 个网址';
+      }
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = groups.map(function (group, i) {
+        return '<button class="nav-tab' + (i === current ? ' active' : '') +
+          '" type="button" role="tab" aria-selected="' + (i === current ? 'true' : 'false') +
+          '" data-idx="' + i + '">' + esc(group.category) + '</button>';
+      }).join('');
+    }
+
+    tabsEl.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.nav-tab') : null;
+      if (!btn) return;
+      current = Number(btn.getAttribute('data-idx'));
+      renderTabs();
+      renderGrid();
+    });
+
+    renderTabs();
+    renderGrid();
+  }
+
+  /* ---------- 工具列表 ---------- */
   function cardHtml(tool) {
     var category = tool.category || '其他';
     return '<a class="tool-card" href="' + attr(tool.url) + '">' +
@@ -118,16 +330,14 @@
     '</a>';
   }
 
-  function initHome() {
-    setupDrawer();
-
+  function initTools(data) {
     var grid = $('#toolGrid');
     var filters = $('#filters');
     var search = $('#toolSearch');
     var count = $('#toolCount');
     if (!grid) return;
 
-    var allTools = [];
+    var allTools = (data && Array.isArray(data.tools)) ? data.tools.slice() : [];
     var currentCategory = '全部';
     var keyword = '';
 
@@ -147,9 +357,9 @@
       if (count) count.textContent = '共 ' + list.length + ' 个工具';
     }
 
-    function buildFilters(tools) {
+    if (filters) {
       var categories = ['全部'];
-      tools.forEach(function (tool) {
+      allTools.forEach(function (tool) {
         var cat = tool.category || '其他';
         if (categories.indexOf(cat) === -1) categories.push(cat);
       });
@@ -178,14 +388,32 @@
       });
     }
 
+    render();
+  }
+
+  function initHeader() {
+    setupDrawer();
     loadSite().then(function (data) {
       renderNav(data);
-      allTools = (data.tools || []).slice();
-      buildFilters(allTools);
-      render();
     }).catch(function () {
       renderNav(null);
-      grid.innerHTML = '<div class="empty">工具列表加载失败，请稍后刷新重试</div>';
+    });
+  }
+
+  function initHome() {
+    setupDrawer();
+    loadSite().then(function (data) {
+      renderNav(data);
+      initSearch(data);
+      initLinks(data);
+      initTools(data);
+    }).catch(function () {
+      renderNav(null);
+      initSearch(null);
+      initLinks(null);
+      var grid = $('#toolGrid');
+      if (grid) grid.innerHTML = '<div class="empty">内容加载失败，请稍后刷新重试</div>';
+      var count = $('#toolCount');
       if (count) count.textContent = '';
     });
   }
@@ -199,13 +427,8 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      if ($('#toolGrid')) initHome();
-      else initHeader();
-    });
-  } else if ($('#toolGrid')) {
-    initHome();
+    document.addEventListener('DOMContentLoaded', initHome);
   } else {
-    initHeader();
+    initHome();
   }
 })(window);
