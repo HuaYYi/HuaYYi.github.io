@@ -34,6 +34,9 @@
       'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
   }
 
+  /* 中文等 CJK PDF 常使用内嵌 CID 字体，需要 CMap 才能正确显示字形。 */
+  var CMAP_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+
   function showError(message) {
     errorBox.textContent = message;
     errorBox.classList.remove('hidden');
@@ -81,7 +84,11 @@
 
     UI.readBuffer(file).then(function (buffer) {
       state.buffer = buffer.slice(0);
-      return pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+      return pdfjsLib.getDocument({
+        data: new Uint8Array(buffer),
+        cMapUrl: CMAP_BASE,
+        cMapPacked: true
+      }).promise;
     }).then(function (doc) {
       state.file = file;
       state.pageCount = doc.numPages;

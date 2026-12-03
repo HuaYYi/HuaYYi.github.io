@@ -35,7 +35,7 @@
     </nav>
     <div class="tool-head">
       <h1>PDF 转图片</h1>
-      <p class="lead">把 PDF 的每一页渲染成 JPG 或 PNG，多页会自动打包成 ZIP 下载。</p>
+      <p class="lead">把 PDF 的每一页渲染成 JPG 或 PNG，可逐页预览、单张下载或打包 ZIP。</p>
       <span class="privacy-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
         文件只在本地浏览器处理，不会上传
@@ -50,9 +50,14 @@
           </svg>
         </div>
         <h2>拖放 PDF 到此处，或点击选择</h2>
-        <p>单个 PDF 文件，页数较多时转换时间会相应变长</p>
+        <p id="p2i-dz-sub">单个 PDF 文件，页数较多时转换时间会相应变长</p>
         <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
         <input type="file" id="p2i-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="p2i-cdn-error">
+        <span id="p2i-cdn-msg"></span>
+        <button type="button" class="btn btn-sm" id="p2i-cdn-retry">重试加载组件</button>
       </div>
 
       <div class="hidden" id="p2i-work">
@@ -101,15 +106,27 @@
 
         <div class="actions">
           <button type="button" class="btn btn-primary" id="p2i-start">开始转换</button>
+          <button type="button" class="btn hidden" id="p2i-cancel">取消</button>
         </div>
 
         <div class="progress hidden" id="p2i-progress">
           <div class="bar"><i id="p2i-bar"></i></div>
           <span id="p2i-pct">0%</span>
         </div>
+        <p class="hint hidden" id="p2i-estimate"></p>
 
-        <div class="result hidden" id="p2i-result"></div>
         <div class="alert hidden" id="p2i-error"></div>
+
+        <div class="hidden" id="p2i-results">
+          <p class="result-head" id="p2i-summary"></p>
+          <div class="preview-grid" id="p2i-grid"></div>
+          <div class="batch-bar">
+            <span class="batch-count" id="p2i-count"></span>
+            <span class="batch-size" id="p2i-size"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="p2i-zip">打包下载 ZIP</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -123,8 +140,6 @@
 
   <script src="/assets/js/site.js"></script>
   <script src="/assets/js/tool-utils.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="/assets/js/pdf-to-image.js"></script>
 </body>
 </html>
