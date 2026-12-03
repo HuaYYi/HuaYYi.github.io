@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>切图工具 · HuaYYi 工具箱</title>
+  <meta name="description" content="把图片按等分网格或固定尺寸切成多块 PNG，预览网格并打包为 ZIP 下载，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .sl-preview-wrap {
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .sl-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--bg-soft);
+    }
+
+    .sl-stage img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 65vh;
+    }
+
+    .sl-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .sl-count {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .sl-count strong { color: var(--primary); font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .sl-stage img { max-height: 52vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>切图工具</span>
+    </nav>
+    <div class="tool-head">
+      <h1>切图工具</h1>
+      <p class="lead">把一张图片按等分网格或固定尺寸切成多块，预览切分效果并打包下载。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="sl-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP，单张图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="sl-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="sl-work">
+        <div class="sl-preview-wrap">
+          <div class="sl-stage" id="sl-stage">
+            <img id="sl-img" alt="待切分图片预览">
+            <canvas class="sl-overlay" id="sl-overlay"></canvas>
+          </div>
+          <div class="sl-count" id="sl-count"></div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>切分方式</span>
+              <select id="sl-mode">
+                <option value="grid" selected>等分网格</option>
+                <option value="fixed">固定尺寸</option>
+              </select>
+            </label>
+            <label class="field" data-grid>
+              <span>行数</span>
+              <input type="number" id="sl-rows" min="1" max="50" step="1" value="2">
+            </label>
+            <label class="field" data-grid>
+              <span>列数</span>
+              <input type="number" id="sl-cols" min="1" max="50" step="1" value="2">
+            </label>
+            <label class="field hidden" data-fixed>
+              <span>单块宽度（px）</span>
+              <input type="number" id="sl-tw" min="8" step="1" value="256">
+            </label>
+            <label class="field hidden" data-fixed>
+              <span>单块高度（px）</span>
+              <input type="number" id="sl-th" min="8" step="1" value="256">
+            </label>
+          </div>
+          <p class="hint">等分网格会把整张图按行列均分；固定尺寸从左上角开始切分，右侧或底部不足一块的部分会保留实际大小。输出均为 PNG，文件名形如 tile-r1-c1.png。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="sl-start">切图并下载 ZIP</button>
+          <button type="button" class="btn" id="sl-reset">换一张图片</button>
+        </div>
+
+        <div class="progress hidden" id="sl-progress">
+          <div class="bar"><i id="sl-bar"></i></div>
+          <span id="sl-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="sl-result"></div>
+        <div class="alert hidden" id="sl-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/image-slicer.js"></script>
+</body>
+</html>

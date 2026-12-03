@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>crontab 时间计算 · HuaYYi 工具箱</title>
+  <meta name="description" content="解析 5 字段 crontab 表达式，显示未来 10 次执行时间与中文描述，支持范围、列表和步长。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .cron-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .cron-help {
+      margin-top: 8px;
+      font-size: 12.5px;
+      line-height: 1.9;
+      color: var(--text-3);
+    }
+    .cron-help code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+    }
+
+    .cron-desc {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+    .cron-desc b { font-weight: 600; }
+
+    .cron-next {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .cron-next h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table td.cron-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>crontab 时间计算</span>
+    </nav>
+    <div class="tool-head">
+      <h1>crontab 时间计算</h1>
+      <p class="lead">解析 5 字段 crontab 表达式，显示中文含义和未来 10 次执行时间。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="cron-presets" id="cron-presets">
+        <button type="button" class="btn btn-sm" data-expr="* * * * *">每分钟</button>
+        <button type="button" class="btn btn-sm" data-expr="0 * * * *">每小时</button>
+        <button type="button" class="btn btn-sm" data-expr="0 0 * * *">每天凌晨</button>
+        <button type="button" class="btn btn-sm" data-expr="0 0 * * 1">每周一</button>
+        <button type="button" class="btn btn-sm" data-expr="0 0 1 * *">每月 1 号</button>
+      </div>
+
+      <label class="field">
+        <span>crontab 表达式（分 时 日 月 周）</span>
+        <input id="cron-input" type="text" value="*/5 * * * *" spellcheck="false" autocomplete="off" placeholder="例如 */5 * * * *">
+      </label>
+      <p class="cron-help">
+        字段顺序：<code>分钟</code> <code>小时</code> <code>日</code> <code>月</code> <code>星期</code>；
+        支持 <code>*</code>、范围 <code>1-5</code>、列表 <code>1,3,5</code>、步长 <code>*/10</code> 或 <code>1-30/5</code>；
+        星期 0 和 7 都表示周日。
+      </p>
+
+      <div class="alert hidden" id="cron-error"></div>
+
+      <div class="cron-desc" id="cron-desc">—</div>
+
+      <div class="cron-next">
+        <h2>未来 10 次执行时间</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>序号</th><th>执行时间</th><th>星期</th></tr>
+            </thead>
+            <tbody id="cron-body"></tbody>
+          </table>
+        </div>
+        <p class="hint">按浏览器所在时区计算；若未来 5 年内没有匹配时间会给出提示。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/crontab.js"></script>
+</body>
+</html>

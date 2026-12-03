@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>吉他调音器 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线吉他调音器：用麦克风检测音高，显示音名、八度与音分偏差，支持标准调弦六根弦与参考音播放。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tuner-display {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+
+    .tuner-note {
+      font-size: 66px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: color .15s;
+    }
+    .tuner-display.in-tune .tuner-note { color: #16a34a; }
+
+    .tuner-freq {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tuner-cents {
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .tuner-display.in-tune .tuner-cents { color: #16a34a; }
+
+    .cents-meter {
+      max-width: 460px;
+      margin: 20px auto 0;
+    }
+    .cents-track {
+      position: relative;
+      height: 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-soft);
+    }
+    .cents-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 40%;
+      width: 20%;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, .14);
+    }
+    .cents-center {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      left: 50%;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--border-strong);
+    }
+    .cents-needle {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 6px;
+      height: 24px;
+      margin-left: -3px;
+      border-radius: 3px;
+      background: var(--text-3);
+      transition: left .09s linear, background .15s;
+    }
+    .tuner-display.in-tune .cents-needle { background: #16a34a; }
+
+    .cents-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .tuner-target {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+
+    .tuner-strings {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .string-btn {
+      padding: 10px 4px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color .15s, background .15s, color .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .string-btn:hover { border-color: var(--primary); }
+    .string-btn .s-name {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .string-btn .s-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+    .string-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .string-btn.selected .s-name { color: var(--primary); }
+    .string-btn.nearest {
+      border-color: #16a34a;
+      background: rgba(22, 163, 74, .1);
+    }
+    .string-btn.nearest .s-name { color: #16a34a; }
+
+    .tuner-state {
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .tuner-state.running { color: var(--primary); }
+
+    .tool-panel > .hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 560px) {
+      .tuner-note { font-size: 52px; }
+      .tuner-strings {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .tuner-state { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>吉他调音器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>吉他调音器</h1>
+      <p class="lead">允许麦克风后拨动琴弦，页面会显示检测到的音名、八度与音分偏差，也可以播放参考音。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="tuner-display" id="tn-display">
+        <div class="tuner-note" id="tn-note">--</div>
+        <div class="tuner-freq" id="tn-freq">-- Hz</div>
+        <div class="tuner-cents" id="tn-cents">— 音分</div>
+
+        <div class="cents-meter">
+          <div class="cents-track">
+            <span class="cents-zone"></span>
+            <span class="cents-center"></span>
+            <span class="cents-needle" id="tn-needle"></span>
+          </div>
+          <div class="cents-scale">
+            <span>-50 偏低</span><span>0</span><span>偏高 +50</span>
+          </div>
+        </div>
+
+        <div class="tuner-target" id="tn-target">最近琴弦：—</div>
+      </div>
+
+      <div class="tuner-strings" id="tn-strings">
+        <button type="button" class="string-btn selected" data-index="0">
+          <span class="s-name">E2</span>
+          <span class="s-meta">6 弦 · 82.41 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="1">
+          <span class="s-name">A2</span>
+          <span class="s-meta">5 弦 · 110.00 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="2">
+          <span class="s-name">D3</span>
+          <span class="s-meta">4 弦 · 146.83 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="3">
+          <span class="s-name">G3</span>
+          <span class="s-meta">3 弦 · 196.00 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="4">
+          <span class="s-name">B3</span>
+          <span class="s-meta">2 弦 · 246.94 Hz</span>
+        </button>
+        <button type="button" class="string-btn" data-index="5">
+          <span class="s-name">E4</span>
+          <span class="s-meta">1 弦 · 329.63 Hz</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="tn-mic">开启麦克风</button>
+        <button type="button" class="btn" id="tn-tone">播放参考音 · E2</button>
+        <span class="spacer"></span>
+        <span class="tuner-state" id="tn-state">未开始</span>
+      </div>
+
+      <p class="hint">浏览器只允许在 https 或 localhost 下使用麦克风。请在安静环境中逐根拨弦，等读数稳定后再调节弦钮。</p>
+      <div class="alert hidden" id="tn-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/guitar-tuner.js"></script>
+</body>
+</html>

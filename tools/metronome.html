@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>节拍器 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线节拍器：20–300 BPM，支持 2/4、3/4、4/4、6/8 拍号、首拍重音与打拍测速，声音在本地浏览器生成。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .bpm-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .bpm-readout .num {
+      font-size: 54px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bpm-readout .unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-3);
+    }
+
+    .metro-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .metro-status {
+      font-size: 13px;
+      color: var(--text-3);
+      padding-bottom: 5px;
+    }
+    .metro-status.running { color: var(--primary); }
+
+    .beat-dots {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 22px 0 2px;
+    }
+    .beat-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-soft);
+      transition: background .08s, border-color .08s, transform .08s, box-shadow .08s;
+    }
+    .beat-dot.first { border-color: var(--primary); }
+    .beat-dot.on {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.12);
+    }
+    .beat-dot.first.on { box-shadow: 0 0 0 4px var(--primary-light); }
+
+    .metro-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .metro-row > label,
+    .metro-row > .row-label {
+      width: 74px;
+      flex: none;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .metro-row input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .metro-row .val {
+      width: 44px;
+      flex: none;
+      font-size: 12.5px;
+      color: var(--text-3);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bpm-input {
+      width: 84px;
+      height: 38px;
+      flex: none;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: center;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .bpm-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .seg button {
+      height: 36px;
+      padding: 0 15px;
+      border: none;
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .seg button + button { border-left: 1px solid var(--border); }
+    .seg button:hover { color: var(--primary); }
+    .seg button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-left: auto;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .switch .knob {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      flex: none;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: background .15s;
+    }
+    .switch .knob::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform .15s;
+    }
+    .switch[aria-pressed="true"] .knob { background: var(--primary); }
+    .switch[aria-pressed="true"] .knob::after { transform: translateX(16px); }
+
+    .tool-panel > .hint {
+      margin-top: 14px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 560px) {
+      .bpm-readout .num { font-size: 44px; }
+      .metro-row > label,
+      .metro-row > .row-label { width: auto; }
+      .metro-row input[type="range"] { min-width: 0; }
+      .switch { margin-left: 0; }
+      .beat-dot { width: 30px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>节拍器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>节拍器</h1>
+      <p class="lead">支持 20–300 BPM、2/4 至 6/8 拍号与首拍重音，用 Web Audio 提前调度节拍，声音在本地生成。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="metro-top">
+        <div class="bpm-readout">
+          <span class="num" id="mt-bpm-show">120</span>
+          <span class="unit">BPM</span>
+        </div>
+        <div class="metro-status" id="mt-status">已停止</div>
+      </div>
+
+      <div class="beat-dots" id="mt-beats" aria-hidden="true"></div>
+
+      <div class="metro-row">
+        <label for="mt-bpm-range">速度</label>
+        <input type="range" id="mt-bpm-range" min="20" max="300" step="1" value="120">
+        <input type="number" id="mt-bpm-num" class="bpm-input" min="20" max="300" step="1" value="120" inputmode="numeric" aria-label="每分钟节拍数">
+      </div>
+
+      <div class="metro-row">
+        <span class="row-label" id="mt-sig-label">拍号</span>
+        <div class="seg" id="mt-sig" role="group" aria-labelledby="mt-sig-label">
+          <button type="button" data-sig="2/4">2/4</button>
+          <button type="button" data-sig="3/4">3/4</button>
+          <button type="button" data-sig="4/4" class="active">4/4</button>
+          <button type="button" data-sig="6/8">6/8</button>
+        </div>
+        <button type="button" class="switch" id="mt-accent" aria-pressed="true">
+          <span class="knob"></span><span>首拍重音</span>
+        </button>
+      </div>
+
+      <div class="metro-row">
+        <label for="mt-vol">音量</label>
+        <input type="range" id="mt-vol" min="0" max="100" step="1" value="70">
+        <span class="val" id="mt-vol-show">70%</span>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-toggle">开始</button>
+        <button type="button" class="btn" id="mt-tap">打拍测速</button>
+      </div>
+
+      <p class="hint">按空格键可以开始或停止。连续点击「打拍测速」两下以上，会按点击间隔自动计算速度。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/metronome.js"></script>
+</body>
+</html>

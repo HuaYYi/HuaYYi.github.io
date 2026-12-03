@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User-Agent 分析 · HuaYYi 工具箱</title>
+  <meta name="description" content="解析 User-Agent 字符串，识别浏览器、内核、操作系统、设备类型和机器人，全部在浏览器本地完成。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ua-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 13px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12.8px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      word-break: break-all;
+    }
+    .ua-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .ua-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .ua-table {
+      width: 100%;
+      margin-top: 18px;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ua-table th,
+    .ua-table td {
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 13.5px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .ua-table tr:last-child th,
+    .ua-table tr:last-child td { border-bottom: none; }
+    .ua-table th {
+      width: 132px;
+      flex: none;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 500;
+    }
+    .ua-table td { color: var(--text); word-break: break-word; }
+    .ua-table .ua-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      color: var(--text-2);
+      word-break: break-all;
+    }
+    .ua-table .ua-bot { color: #b91c1c; font-weight: 600; }
+    .ua-table .ua-ok { color: #047857; }
+
+    .ua-json {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    @media (max-width: 560px) {
+      .ua-textarea { min-height: 100px; font-size: 12px; }
+      .ua-table th, .ua-table td { padding: 9px 10px; font-size: 12.8px; }
+      .ua-table th { width: 96px; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>User-Agent 分析</span>
+    </nav>
+    <div class="tool-head">
+      <h1>User-Agent 分析</h1>
+      <p class="lead">粘贴 User-Agent 字符串，识别浏览器、渲染内核、操作系统、设备类型和机器人特征。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <label class="ua-label" for="ua-input">
+        <span>User-Agent</span>
+        <span id="ua-meta">—</span>
+      </label>
+      <textarea class="ua-textarea" id="ua-input" spellcheck="false" placeholder="粘贴 User-Agent，或点击下方按钮使用当前浏览器 UA"></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ua-run">分析</button>
+        <button type="button" class="btn" id="ua-current">使用当前浏览器 UA</button>
+        <button type="button" class="btn" id="ua-copy">复制 JSON</button>
+        <button type="button" class="btn btn-ghost" id="ua-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="ua-error"></div>
+
+      <div id="ua-result" class="hidden">
+        <table class="ua-table">
+          <tbody id="ua-body"></tbody>
+        </table>
+        <div class="ua-json" id="ua-json"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/ua-parser.js"></script>
+</body>
+</html>

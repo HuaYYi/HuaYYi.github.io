@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII 画 · HuaYYi 工具箱</title>
+  <meta name="description" content="把图片转换成 ASCII 字符画，可调宽度、字符集、反相与彩色模式，并复制或下载纯文本。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .aa-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+
+    .aa-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 200px;
+      border-radius: 4px;
+    }
+
+    .field em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    input.aa-range {
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+    }
+
+    .aa-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .aa-switch input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .aa-meta {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .aa-output-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      max-height: 70vh;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .aa-out {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1;
+      letter-spacing: 0;
+      white-space: pre;
+      color: #111827;
+    }
+
+    @media (max-width: 560px) {
+      .aa-output-wrap { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>ASCII 画</span>
+    </nav>
+    <div class="tool-head">
+      <h1>ASCII 画</h1>
+      <p class="lead">把图片按亮度转换成字符画，可调宽度、字符集、反相与彩色模式。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="aa-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP，单张图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="aa-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="aa-work">
+        <div class="aa-preview">
+          <img id="aa-thumb" alt="原图预览">
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>输出宽度 <em id="aa-width-label">100</em> 字符</span>
+              <input type="range" class="aa-range" id="aa-width" min="40" max="200" step="1" value="100">
+            </label>
+            <label class="field">
+              <span>字符集</span>
+              <select id="aa-charset">
+                <option value="classic" selected>经典 @%#*+=-:. </option>
+                <option value="simple">简洁 @#*+=-:.</option>
+                <option value="block">方块 █▓▒░</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>颜色模式</span>
+              <select id="aa-color">
+                <option value="mono" selected>黑白文本</option>
+                <option value="color">彩色 HTML</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>字号 <em id="aa-font-label">12</em> px</span>
+              <input type="range" class="aa-range" id="aa-font" min="6" max="24" step="1" value="12">
+            </label>
+          </div>
+          <label class="aa-switch">
+            <input type="checkbox" id="aa-invert">
+            <span>反相（明暗颠倒）</span>
+          </label>
+          <p class="hint">每个字符取对应区域的平均亮度；彩色模式只在预览中上色，复制与下载始终是纯文本。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="aa-copy">复制文本</button>
+          <button type="button" class="btn" id="aa-download">下载 .txt</button>
+          <button type="button" class="btn" id="aa-reset">换一张图片</button>
+          <span class="spacer"></span>
+          <span class="aa-meta" id="aa-meta"></span>
+        </div>
+
+        <div class="aa-output-wrap">
+          <pre class="aa-out" id="aa-out"></pre>
+        </div>
+
+        <div class="alert hidden" id="aa-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/ascii-art.js"></script>
+</body>
+</html>

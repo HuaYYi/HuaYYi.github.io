@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curl 转代码 · HuaYYi 工具箱</title>
+  <meta name="description" content="把 curl 命令转换成 fetch、axios、Python requests 或 Go net/http 代码，全部在浏览器本地完成。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .cc-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 13px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+    }
+    .cc-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .cc-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .cc-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      margin-bottom: 12px;
+    }
+    .cc-tab {
+      padding: 6px 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .cc-tab:hover { color: var(--primary); border-color: var(--primary); }
+    .cc-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .cc-pane { display: none; }
+    .cc-pane.active { display: block; }
+    .cc-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .cc-pre {
+      margin: 0;
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12.8px;
+      line-height: 1.7;
+      overflow: auto;
+      max-height: 470px;
+      white-space: pre;
+      tab-size: 2;
+    }
+    .cc-empty { color: #94a3b8; }
+    .cc-hint { margin-top: 12px; font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+
+    @media (max-width: 560px) {
+      .cc-textarea { min-height: 110px; font-size: 12.5px; }
+      .cc-pre { font-size: 12px; max-height: 380px; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>Curl 转代码</span>
+    </nav>
+    <div class="tool-head">
+      <h1>Curl 转代码</h1>
+      <p class="lead">粘贴一条 curl 命令，转换成 fetch、axios、Python requests 或 Go 的请求代码。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <label class="cc-label" for="cc-input">
+        <span>curl 命令</span>
+        <span id="cc-meta">—</span>
+      </label>
+      <textarea class="cc-textarea" id="cc-input" spellcheck="false" placeholder='curl -X POST https://api.example.com/users -H "Content-Type: application/json" -d "{\"name\":\"HuaYYi\"}"'></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="cc-run">转换</button>
+        <button type="button" class="btn btn-ghost" id="cc-sample">示例</button>
+        <button type="button" class="btn btn-ghost" id="cc-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="cc-error"></div>
+
+      <div class="cc-tabs" id="cc-tabs" role="tablist">
+        <button type="button" class="cc-tab active" data-target="fetch" role="tab" aria-selected="true">fetch</button>
+        <button type="button" class="cc-tab" data-target="axios" role="tab" aria-selected="false">axios</button>
+        <button type="button" class="cc-tab" data-target="python" role="tab" aria-selected="false">Python requests</button>
+        <button type="button" class="cc-tab" data-target="go" role="tab" aria-selected="false">Go net/http</button>
+      </div>
+
+      <div class="cc-panes">
+        <div class="cc-pane active" data-pane="fetch">
+          <div class="cc-pane-head"><span>fetch（JavaScript）</span><button type="button" class="btn btn-sm" data-copy="fetch">复制</button></div>
+          <pre class="cc-pre"><code id="cc-out-fetch"><span class="cc-empty">转换结果会显示在这里</span></code></pre>
+        </div>
+        <div class="cc-pane" data-pane="axios">
+          <div class="cc-pane-head"><span>axios（JavaScript）</span><button type="button" class="btn btn-sm" data-copy="axios">复制</button></div>
+          <pre class="cc-pre"><code id="cc-out-axios"><span class="cc-empty">转换结果会显示在这里</span></code></pre>
+        </div>
+        <div class="cc-pane" data-pane="python">
+          <div class="cc-pane-head"><span>Python requests</span><button type="button" class="btn btn-sm" data-copy="python">复制</button></div>
+          <pre class="cc-pre"><code id="cc-out-python"><span class="cc-empty">转换结果会显示在这里</span></code></pre>
+        </div>
+        <div class="cc-pane" data-pane="go">
+          <div class="cc-pane-head"><span>Go net/http</span><button type="button" class="btn btn-sm" data-copy="go">复制</button></div>
+          <pre class="cc-pre"><code id="cc-out-go"><span class="cc-empty">转换结果会显示在这里</span></code></pre>
+        </div>
+      </div>
+
+      <p class="cc-hint">支持 -X / --request、-H / --header、-d / --data / --data-raw / --data-binary、-F / --form、-u / --user 和 --compressed；单引号、双引号与反斜杠换行均可解析。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/curl-convert.js"></script>
+</body>
+</html>

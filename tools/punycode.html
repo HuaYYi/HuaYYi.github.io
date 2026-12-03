@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punycode 转换 · HuaYYi 工具箱</title>
+  <meta name="description" content="按 RFC 3492 在 Unicode 域名与 Punycode（xn--）之间互相转换，并逐段校验域名标签。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pn-input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .pn-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .pn-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+
+    .pn-result { margin-top: 20px; }
+    .pn-out {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      margin-bottom: 10px;
+    }
+    .pn-out-label {
+      flex: none;
+      width: 118px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .pn-out code {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      color: var(--text);
+      word-break: break-all;
+    }
+    .pn-out .btn { flex: none; }
+
+    .pn-table {
+      width: 100%;
+      margin-top: 18px;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pn-table th,
+    .pn-table td {
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      word-break: break-all;
+      vertical-align: top;
+    }
+    .pn-table tr:last-child td { border-bottom: none; }
+    .pn-table thead th {
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .pn-table td.pn-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+    }
+    .pn-table .pn-bad { color: #b91c1c; }
+    .pn-table .pn-good { color: #047857; }
+    .pn-note { margin-top: 12px; font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+
+    @media (max-width: 560px) {
+      .pn-out { align-items: flex-start; flex-wrap: wrap; }
+      .pn-out-label { width: 100%; }
+      .pn-out code { flex: 1 1 100%; }
+      .pn-table th, .pn-table td { padding: 8px 9px; font-size: 12.3px; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>Punycode 转换</span>
+    </nav>
+    <div class="tool-head">
+      <h1>Punycode 转换</h1>
+      <p class="lead">在 Unicode 域名与 Punycode（xn--）之间互相转换，并按标签逐段校验结果。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <label class="pn-label" for="pn-input">
+        <span>域名</span>
+        <span>支持中文、其他 Unicode 字符或已有的 xn-- 域名</span>
+      </label>
+      <input class="pn-input" id="pn-input" type="text" spellcheck="false" placeholder="例如：中文.example.com 或 xn--fiq228c.example.com">
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pn-run">转换</button>
+        <button type="button" class="btn btn-ghost" id="pn-sample">示例</button>
+        <button type="button" class="btn btn-ghost" id="pn-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="pn-error"></div>
+
+      <div class="pn-result hidden" id="pn-result">
+        <div class="pn-out">
+          <span class="pn-out-label">ASCII / Punycode</span>
+          <code id="pn-ascii"></code>
+          <button type="button" class="btn btn-sm" data-copy="ascii">复制</button>
+        </div>
+        <div class="pn-out">
+          <span class="pn-out-label">Unicode</span>
+          <code id="pn-unicode"></code>
+          <button type="button" class="btn btn-sm" data-copy="unicode">复制</button>
+        </div>
+
+        <table class="pn-table">
+          <thead>
+            <tr><th>标签</th><th>ASCII</th><th>Unicode</th><th>状态</th></tr>
+          </thead>
+          <tbody id="pn-rows"></tbody>
+        </table>
+
+        <p class="pn-note">说明：Punycode 仅用于域名标签的编码，单个标签的 ASCII 形式最长 63 个字符，完整域名最长 253 个字符。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/punycode.js"></script>
+</body>
+</html>

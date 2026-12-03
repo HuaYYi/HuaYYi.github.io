@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纸张与纸箱尺寸 · HuaYYi 工具箱</title>
+  <meta name="description" content="A/B/C 系列纸张毫米与像素尺寸查询，以及纸箱展开尺寸、面积、体积估算。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pb-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .pb-tab {
+      height: 34px;
+      padding: 0 15px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .pb-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .pb-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table td.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .data-table tr.group-row td {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+    }
+    .data-table tr.group-row:hover td { background: var(--primary-light); }
+
+    .pb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+    }
+    .pb-grid + .pb-grid { margin-top: 16px; }
+
+    .pb-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .pb-fact {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .pb-fact .pb-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .pb-fact .pb-val {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .pb-formula {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border: 1px solid rgba(16, 185, 129, .3);
+      border-radius: 10px;
+      background: rgba(16, 185, 129, .08);
+      color: #047857;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 2;
+      word-break: break-all;
+    }
+    .pb-formula div { min-height: 20px; }
+
+    .pb-paper-note { margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>纸张与纸箱尺寸</span>
+    </nav>
+    <div class="tool-head">
+      <h1>纸张与纸箱尺寸</h1>
+      <p class="lead">查询 A/B/C 系列纸张的毫米与像素尺寸，或估算纸箱的展开尺寸、面积与体积。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="pb-tabs" id="pb-tabs" role="tablist" aria-label="尺寸类型">
+        <button type="button" class="pb-tab active" data-tab="paper" role="tab" aria-selected="true">纸张尺寸</button>
+        <button type="button" class="pb-tab" data-tab="box" role="tab" aria-selected="false">纸箱尺寸</button>
+      </div>
+
+      <div id="pb-paper">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>尺寸（mm）</th>
+                <th>72 DPI（px）</th>
+                <th>150 DPI（px）</th>
+                <th>300 DPI（px）</th>
+              </tr>
+            </thead>
+            <tbody id="pb-paper-body"></tbody>
+          </table>
+        </div>
+        <p class="hint pb-paper-note">像素 = 毫米 ÷ 25.4 × DPI，四舍五入取整；表中为纵向尺寸。16 开、32 开为国内常用开本近似值，美制尺寸按 Letter / Legal 标准换算。</p>
+      </div>
+
+      <div id="pb-box" class="hidden">
+        <div class="pb-grid">
+          <label class="field">
+            <span>纸箱长（mm，内尺寸）</span>
+            <input id="pb-l" type="number" step="any" value="400" inputmode="decimal" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>纸箱宽（mm，内尺寸）</span>
+            <input id="pb-w" type="number" step="any" value="300" inputmode="decimal" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>纸箱高（mm，内尺寸）</span>
+            <input id="pb-h" type="number" step="any" value="200" inputmode="decimal" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="pb-grid">
+          <label class="field">
+            <span>材质 / 瓦楞</span>
+            <select id="pb-flute">
+              <option value="0" selected>无（卡纸，0 mm）</option>
+              <option value="3">单瓦楞（约 3 mm）</option>
+              <option value="5">双瓦楞（约 5 mm）</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>接口 / 钉条宽度（mm）</span>
+            <input id="pb-glue" type="number" step="any" value="30" inputmode="decimal" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="alert hidden" id="pb-error"></div>
+
+        <div class="pb-facts">
+          <div class="pb-fact"><div class="pb-label">展开长（纸板长度方向）</div><div class="pb-val" id="pb-blank-l">—</div></div>
+          <div class="pb-fact"><div class="pb-label">展开宽（纸板宽度方向）</div><div class="pb-val" id="pb-blank-w">—</div></div>
+          <div class="pb-fact"><div class="pb-label">展开尺寸</div><div class="pb-val" id="pb-blank">—</div></div>
+          <div class="pb-fact"><div class="pb-label">展开面积</div><div class="pb-val" id="pb-area">—</div></div>
+          <div class="pb-fact"><div class="pb-label">体积</div><div class="pb-val" id="pb-volume">—</div></div>
+          <div class="pb-fact"><div class="pb-label">外尺寸（含厚度）</div><div class="pb-val" id="pb-outer">—</div></div>
+          <div class="pb-fact"><div class="pb-label">摇盖深度（上下各一）</div><div class="pb-val" id="pb-flap">—</div></div>
+        </div>
+
+        <div class="pb-formula" id="pb-formula"></div>
+
+        <p class="hint">按 0201 对口纸箱估算：展开长 =（长 + 宽）× 2 + 接口 + 4 × 厚度；展开宽 = 宽 + 高 + 2 × 厚度；上下摇盖深度各为宽 ÷ 2。实际生产还需考虑修边、压线和纸张纹向。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/paper-box.js"></script>
+</body>
+</html>

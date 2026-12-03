@@ -332,6 +332,144 @@
       "url": "/tools/multi-timer.html",
       "category": "实用",
       "description": "同时运行多个倒计时，带声音提醒与本地保存。"
+    },
+    {
+      "name": "条形码生成",
+      "url": "/tools/barcode.html",
+      "category": "图片",
+      "description": "Code128、EAN-13 等条形码生成，可下载 PNG。"
+    },
+    {
+      "name": "占位图片",
+      "url": "/tools/placeholder-image.html",
+      "category": "图片",
+      "description": "按尺寸和颜色生成占位图，支持 PNG/JPEG/WebP。"
+    },
+    {
+      "name": "图片信息查看",
+      "url": "/tools/image-info.html",
+      "category": "图片",
+      "description": "查看尺寸、格式、文件大小与 JPEG EXIF 信息。"
+    },
+    {
+      "name": "切图工具",
+      "url": "/tools/image-slicer.html",
+      "category": "图片",
+      "description": "按网格或固定尺寸裁切图片，打包下载 ZIP。"
+    },
+    {
+      "name": "GIF 工具",
+      "url": "/tools/gif-tools.html",
+      "category": "图片",
+      "description": "裁剪、缩放、分割 GIF 动图，保留动画。"
+    },
+    {
+      "name": "图片文字识别",
+      "url": "/tools/ocr.html",
+      "category": "图片",
+      "description": "识别图片中的中英文文字，支持导出 TXT。"
+    },
+    {
+      "name": "字体预览",
+      "url": "/tools/font-preview.html",
+      "category": "开发",
+      "description": "多字体对比预览，复制 CSS 字体设置。"
+    },
+    {
+      "name": "坐标转换",
+      "url": "/tools/coordinate-convert.html",
+      "category": "开发",
+      "description": "WGS84、GCJ-02、BD-09 坐标互转。"
+    },
+    {
+      "name": "CIDR 计算器",
+      "url": "/tools/cidr-calculator.html",
+      "category": "开发",
+      "description": "计算网段、掩码、广播地址与可用主机范围。"
+    },
+    {
+      "name": "crontab 时间计算",
+      "url": "/tools/crontab.html",
+      "category": "开发",
+      "description": "解析 crontab 表达式并列出下次执行时间。"
+    },
+    {
+      "name": "代码着色",
+      "url": "/tools/code-highlight.html",
+      "category": "开发",
+      "description": "代码语法高亮，支持多语言与主题。"
+    },
+    {
+      "name": "Mermaid 编辑器",
+      "url": "/tools/mermaid.html",
+      "category": "开发",
+      "description": "流程图、时序图等 Mermaid 图表实时预览。"
+    },
+    {
+      "name": "前端代码格式化",
+      "url": "/tools/frontend-format.html",
+      "category": "开发",
+      "description": "HTML/CSS/JS 格式化与压缩。"
+    },
+    {
+      "name": "Curl 转代码",
+      "url": "/tools/curl-convert.html",
+      "category": "开发",
+      "description": "把 curl 命令转换为 fetch、axios、Python、Go。"
+    },
+    {
+      "name": "User-Agent 分析",
+      "url": "/tools/ua-parser.html",
+      "category": "开发",
+      "description": "解析浏览器、系统、设备与爬虫信息。"
+    },
+    {
+      "name": "Punycode 转换",
+      "url": "/tools/punycode.html",
+      "category": "开发",
+      "description": "中文域名与 Punycode 互转。"
+    },
+    {
+      "name": "htpasswd 生成",
+      "url": "/tools/htpasswd.html",
+      "category": "开发",
+      "description": "生成 SHA-1、apr1-MD5 格式的 htpasswd 条目。"
+    },
+    {
+      "name": "批量重命名",
+      "url": "/tools/batch-rename.html",
+      "category": "开发",
+      "description": "按规则批量重命名文件并打包下载。"
+    },
+    {
+      "name": "分数计算器",
+      "url": "/tools/fraction-calculator.html",
+      "category": "实用",
+      "description": "分数四则运算、约分与带分数转换。"
+    },
+    {
+      "name": "纸张与纸箱尺寸",
+      "url": "/tools/paper-box.html",
+      "category": "实用",
+      "description": "查询纸张规格，计算纸箱展开尺寸与体积。"
+    },
+    {
+      "name": "节拍器",
+      "url": "/tools/metronome.html",
+      "category": "趣味",
+      "description": "可调 BPM、拍号与重音的在线节拍器。"
+    },
+    {
+      "name": "吉他调音器",
+      "url": "/tools/guitar-tuner.html",
+      "category": "趣味",
+      "description": "麦克风检测音高，标准六弦调音。"
+    },
+    {
+      "name": "ASCII 画",
+      "url": "/tools/ascii-art.html",
+      "category": "趣味",
+      "description": "把图片转换成字符画，可复制或下载。"
     }
   ],
   "navLinks": [

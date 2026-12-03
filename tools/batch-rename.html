@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>批量重命名 · HuaYYi 工具箱</title>
+  <meta name="description" content="按模板批量重命名文件，支持序号、日期、前缀后缀、正则替换，并打包下载或就地重命名。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .br-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .br-count { font-size: 13px; color: var(--text-2); }
+    .br-toolbar .spacer { flex: 1; }
+
+    .br-table-wrap {
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 360px;
+    }
+
+    .br-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 520px;
+    }
+    .br-table th,
+    .br-table td {
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+    .br-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .br-table tr:last-child td { border-bottom: none; }
+    .br-table td.br-old { color: var(--text-3); word-break: break-all; }
+    .br-table td.br-new { font-weight: 500; word-break: break-all; }
+    .br-table tr.bad { background: rgba(220, 38, 38, .04); }
+    .br-table tr.bad td.br-new { color: #b91c1c; }
+
+    .br-flag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #b91c1c;
+    }
+
+    .br-status { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+    .br-status.ok { color: #047857; }
+    .br-status.bad { color: #b91c1c; }
+
+    .br-wide { grid-column: 1 / -1; }
+
+    .br-replace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .br-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+    .br-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .br-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .br-token {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-size: 12px;
+    }
+
+    .br-fsa-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 560px) {
+      .br-table th:nth-child(3),
+      .br-table td:nth-child(3) { display: none; }
+      .br-replace { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>批量重命名</span>
+    </nav>
+    <div class="tool-head">
+      <h1>批量重命名</h1>
+      <p class="lead">用模板和序号批量生成新文件名，支持前缀后缀、正则替换与重名检查。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="br-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            <path d="M8 13h8"/>
+          </svg>
+        </div>
+        <h2>拖放文件到此处，或点击选择</h2>
+        <p>支持任意类型的文件，可一次选择多个</p>
+        <button type="button" class="btn btn-primary" data-pick>选择文件</button>
+        <input type="file" id="br-file" multiple hidden>
+      </div>
+
+      <div class="hidden" id="br-work">
+        <div class="br-toolbar">
+          <span class="br-count" id="br-count"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-sm" id="br-add">添加文件</button>
+          <button type="button" class="btn btn-sm btn-danger" id="br-clear">清空</button>
+        </div>
+
+        <div class="br-table-wrap">
+          <table class="br-table">
+            <thead>
+              <tr><th>原文件名</th><th>新文件名</th><th>状态</th></tr>
+            </thead>
+            <tbody id="br-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="alert warn hidden" id="br-warn"></div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field br-wide">
+              <span>命名模板</span>
+              <input id="br-pattern" type="text" value="{name}-{n}.{ext}" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>前缀</span>
+              <input id="br-prefix" type="text" placeholder="可选" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>后缀</span>
+              <input id="br-suffix" type="text" placeholder="可选" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">
+              <span>序号位数</span>
+              <input id="br-pad" type="number" min="1" max="8" step="1" value="3">
+            </label>
+            <label class="field">
+              <span>起始序号</span>
+              <input id="br-startnum" type="number" min="0" step="1" value="1">
+            </label>
+            <label class="field">
+              <span>扩展名大小写</span>
+              <select id="br-extcase">
+                <option value="keep" selected>保持原样</option>
+                <option value="lower">全部小写</option>
+                <option value="upper">全部大写</option>
+              </select>
+            </label>
+            <div class="field br-wide">
+              <span>查找替换（只作用于文件名主体）</span>
+              <div class="br-replace">
+                <input id="br-find" type="text" placeholder="要查找的内容" autocomplete="off" spellcheck="false">
+                <input id="br-repl" type="text" placeholder="替换为（可留空）" autocomplete="off" spellcheck="false">
+              </div>
+              <label class="br-check">
+                <input type="checkbox" id="br-regex">
+                使用正则表达式，替换中可用 $1 等分组
+              </label>
+            </div>
+          </div>
+
+          <div class="br-tokens">
+            <span class="br-token">{name} 原名</span>
+            <span class="br-token">{ext} 扩展名（不含点）</span>
+            <span class="br-token">{n} 序号</span>
+            <span class="br-token">{date} 日期 YYYYMMDD</span>
+          </div>
+          <p class="hint">扩展名默认保留；如果模板里已经写了 .{ext} 就不会重复追加。新文件名会实时预览，出现重名或非法字符时无法下载。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="br-start">下载全部 ZIP</button>
+          <button type="button" class="btn" id="br-fsa">就地重命名</button>
+        </div>
+        <p class="br-fsa-note" id="br-fsa-note"></p>
+
+        <div class="progress hidden" id="br-progress">
+          <div class="bar"><i id="br-bar"></i></div>
+          <span id="br-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="br-result"></div>
+        <div class="alert hidden" id="br-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="/assets/js/batch-rename.js"></script>
+</body>
+</html>

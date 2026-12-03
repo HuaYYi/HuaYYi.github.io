@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>条形码生成 · HuaYYi 工具箱</title>
+  <meta name="description" content="输入内容，实时生成 CODE128、EAN13、EAN8、UPC、CODE39、ITF14 条形码，可调整尺寸与颜色并下载 PNG，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .bc-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 28px;
+      align-items: start;
+    }
+    .field input[type="color"] {
+      padding: 3px 5px;
+      cursor: pointer;
+    }
+    .bc-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .bc-check input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .bc-check input:focus { box-shadow: none; }
+    .bc-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bc-canvas-wrap {
+      width: 100%;
+      min-height: 180px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+    }
+    #bc-svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .bc-note {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .bc-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    @media (max-width: 720px) {
+      .bc-layout { grid-template-columns: 1fr; }
+      .bc-actions .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>条形码生成</span>
+    </nav>
+    <div class="tool-head">
+      <h1>条形码生成</h1>
+      <p class="lead">输入内容，实时生成常见一维条形码，可调整条宽、高度与配色，并下载为 PNG。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="bc-layout">
+        <div class="bc-form">
+          <label class="field">
+            <span>内容</span>
+            <input id="bc-content" type="text" value="HuaYYi-2026" placeholder="输入要编码的文本或数字" autocomplete="off" spellcheck="false">
+          </label>
+
+          <div class="settings-grid">
+            <label class="field">
+              <span>条形码格式</span>
+              <select id="bc-format">
+                <option value="CODE128" selected>CODE128</option>
+                <option value="EAN13">EAN13</option>
+                <option value="EAN8">EAN8</option>
+                <option value="UPC">UPC</option>
+                <option value="CODE39">CODE39</option>
+                <option value="ITF14">ITF14</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>线条宽度（像素）</span>
+              <input id="bc-width" type="number" min="1" max="6" step="1" value="2">
+            </label>
+            <label class="field">
+              <span>高度（像素）</span>
+              <input id="bc-height" type="number" min="30" max="200" step="10" value="90">
+            </label>
+            <label class="field">
+              <span>背景色</span>
+              <input id="bc-bg" type="color" value="#ffffff">
+            </label>
+            <label class="field">
+              <span>线条颜色</span>
+              <input id="bc-fg" type="color" value="#111827">
+            </label>
+            <div class="field">
+              <span>文字</span>
+              <label class="bc-check">
+                <input id="bc-display" type="checkbox" checked>
+                在条形码下方显示内容
+              </label>
+            </div>
+          </div>
+
+          <p class="hint" id="bc-format-hint">支持标准 ASCII 字符，长度不限，通用性最好。</p>
+        </div>
+
+        <div class="bc-preview">
+          <div class="bc-canvas-wrap">
+            <svg id="bc-svg" role="img" aria-label="条形码预览"></svg>
+          </div>
+          <div class="bc-note" id="bc-note">输入内容后实时生成</div>
+          <div class="bc-actions">
+            <button type="button" class="btn btn-primary" id="bc-download" disabled>下载 PNG</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="bc-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="/assets/js/barcode.js"></script>
+</body>
+</html>

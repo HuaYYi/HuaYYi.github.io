@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片文字识别 · HuaYYi 工具箱</title>
+  <meta name="description" content="用浏览器本地 OCR 识别 PNG、JPG、WebP 图片中的中英文文字，可裁剪与预处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ocr-preview {
+      margin-top: 14px;
+      padding: 12px;
+      text-align: center;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .ocr-preview canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ocr-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .ocr-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .ocr-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .ocr-range {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .ocr-range input[type="range"] {
+      width: 150px;
+      accent-color: var(--primary);
+    }
+    .ocr-range em {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 26px;
+    }
+    .ocr-range input[type="range"]:disabled { opacity: .45; }
+
+    .ocr-output {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.8;
+      resize: vertical;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .ocr-output:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .ocr-chars { font-size: 12.5px; color: var(--text-3); }
+
+    @media (max-width: 560px) {
+      .ocr-preview canvas { max-height: 240px; }
+      .ocr-range input[type="range"] { width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>图片文字识别</span>
+    </nav>
+    <div class="tool-head">
+      <h1>图片文字识别</h1>
+      <p class="lead">从图片中提取中英文文字，可裁剪区域并调整灰度与二值化，方便识别截图和扫描件。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="oc-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 PNG / JPG / WebP，单个文件</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="oc-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+      </div>
+
+      <div class="hidden" id="oc-work">
+        <div class="file-list" style="margin-top:0">
+          <div class="file-item">
+            <span class="fi-icon">IMG</span>
+            <div class="fi-body">
+              <div class="fi-name" id="oc-name"></div>
+              <div class="fi-meta" id="oc-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="icon-btn" id="oc-reset" title="重新选择">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ocr-preview">
+          <canvas id="oc-canvas"></canvas>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>识别语言</span>
+              <select id="oc-lang">
+                <option value="chi_sim+eng" selected>中文简体 + 英文</option>
+                <option value="eng">英文</option>
+                <option value="chi_tra">中文繁体</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>裁剪 X（px）</span>
+              <input id="oc-x" type="number" min="0" step="1" placeholder="0">
+            </label>
+            <label class="field">
+              <span>裁剪 Y（px）</span>
+              <input id="oc-y" type="number" min="0" step="1" placeholder="0">
+            </label>
+            <label class="field">
+              <span>裁剪宽度（px）</span>
+              <input id="oc-w" type="number" min="1" step="1" placeholder="整图">
+            </label>
+            <label class="field">
+              <span>裁剪高度（px）</span>
+              <input id="oc-h" type="number" min="1" step="1" placeholder="整图">
+            </label>
+          </div>
+
+          <div class="ocr-row">
+            <label class="ocr-check"><input type="checkbox" id="oc-gray">灰度化</label>
+            <label class="ocr-check"><input type="checkbox" id="oc-thresh-on">二值化</label>
+            <label class="ocr-range">
+              阈值
+              <input type="range" id="oc-thresh" min="0" max="255" step="1" value="160" disabled>
+              <em id="oc-thresh-val">160</em>
+            </label>
+            <button type="button" class="btn btn-sm" id="oc-reset-crop">使用整图</button>
+          </div>
+
+          <p class="hint">裁剪参数留空表示整张图片；灰度化和二值化可以提升对比度较差图片的识别率。识别时图片最长边会限制在 3000px 以内。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="oc-start">开始识别</button>
+        </div>
+
+        <div class="alert warn" id="oc-note">
+          首次使用某种语言时，需要从 CDN 下载约 10–20MB 的语言数据，耗时取决于网络；下载后浏览器会缓存，之后无需重复下载。
+        </div>
+
+        <div class="progress hidden" id="oc-progress">
+          <div class="bar"><i id="oc-bar"></i></div>
+          <span id="oc-pct">0%</span>
+        </div>
+        <p class="hint hidden" id="oc-stage"></p>
+
+        <div class="hidden" id="oc-result">
+          <div class="result-head">识别结果</div>
+          <textarea class="ocr-output" id="oc-output" rows="10" spellcheck="false" placeholder="识别结果会显示在这里"></textarea>
+          <div class="actions">
+            <button type="button" class="btn" id="oc-copy">复制文本</button>
+            <button type="button" class="btn" id="oc-download">下载 .txt</button>
+            <span class="spacer"></span>
+            <span class="ocr-chars" id="oc-chars"></span>
+          </div>
+        </div>
+
+        <div class="alert hidden" id="oc-error"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="/assets/js/ocr.js"></script>
+</body>
+</html>

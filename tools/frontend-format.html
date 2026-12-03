@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>前端代码格式化 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线格式化或压缩 HTML、CSS、JavaScript 代码，显示压缩前后体积，全部在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ff-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-soft);
+      margin-bottom: 16px;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .ff-tab {
+      padding: 7px 18px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .ff-tab:hover { color: var(--primary); }
+    .ff-tab.active { background: var(--surface); color: var(--primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+    .ff-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ff-bar .field { flex-direction: row; align-items: center; gap: 8px; }
+    .ff-bar .field select { width: auto; height: 34px; }
+    .ff-bar .ff-spacer { flex: 1; }
+    .ff-meta { font-size: 12px; color: var(--text-3); }
+
+    .ff-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .ff-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 13px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+      tab-size: 2;
+    }
+    .ff-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .ff-textarea[readonly] { background: var(--bg-soft); }
+    .ff-output-wrap { margin-top: 18px; }
+    .ff-diff { font-size: 12.5px; color: var(--text-2); }
+    .ff-diff strong { color: var(--primary); }
+
+    @media (max-width: 560px) {
+      .ff-textarea { min-height: 170px; font-size: 12.5px; }
+      .ff-tab { padding: 7px 12px; }
+      .actions .btn { flex: 1 1 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>前端代码格式化</span>
+    </nav>
+    <div class="tool-head">
+      <h1>前端代码格式化</h1>
+      <p class="lead">粘贴 HTML、CSS 或 JavaScript，一键格式化或压缩，并查看压缩前后的体积变化。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="ff-tabs" role="tablist" aria-label="代码类型">
+        <button type="button" class="ff-tab active" data-lang="html" role="tab" aria-selected="true">HTML</button>
+        <button type="button" class="ff-tab" data-lang="css" role="tab" aria-selected="false">CSS</button>
+        <button type="button" class="ff-tab" data-lang="js" role="tab" aria-selected="false">JavaScript</button>
+      </div>
+
+      <div class="ff-bar">
+        <label class="field">
+          <span>缩进</span>
+          <select id="ff-indent">
+            <option value="2" selected>2 空格</option>
+            <option value="4">4 空格</option>
+          </select>
+        </label>
+        <span class="ff-spacer"></span>
+        <span class="ff-meta" id="ff-size">—</span>
+      </div>
+
+      <label class="ff-label" for="ff-input">
+        <span>输入代码</span>
+        <span id="ff-input-meta">0 字符</span>
+      </label>
+      <textarea class="ff-textarea" id="ff-input" spellcheck="false" placeholder="粘贴 HTML / CSS / JavaScript 代码…"></textarea>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ff-format">格式化</button>
+        <button type="button" class="btn" id="ff-minify">压缩</button>
+        <button type="button" class="btn btn-ghost" id="ff-sample">示例</button>
+        <button type="button" class="btn btn-ghost" id="ff-clear">清空</button>
+      </div>
+
+      <div class="alert hidden" id="ff-error"></div>
+
+      <div class="ff-output-wrap">
+        <label class="ff-label" for="ff-output">
+          <span>输出结果</span>
+          <span id="ff-output-meta">—</span>
+        </label>
+        <textarea class="ff-textarea" id="ff-output" readonly spellcheck="false" placeholder="结果会显示在这里"></textarea>
+        <div class="actions">
+          <span class="ff-diff" id="ff-diff"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="ff-copy">复制结果</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.1/js/lib/beautify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.1/js/lib/beautify-css.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-beautify@1.15.1/js/lib/beautify-html.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/terser@5/dist/bundle.min.js"></script>
+  <script src="/assets/js/frontend-format.js"></script>
+</body>
+</html>

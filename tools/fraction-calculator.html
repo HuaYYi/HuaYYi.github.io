@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分数计算器 · HuaYYi 工具箱</title>
+  <meta name="description" content="两个分数加、减、乘、除，支持带分数输入，显示最简分数、带分数、小数与计算过程。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .fc-calc {
+      display: grid;
+      grid-template-columns: 1fr 108px 1fr;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .fc-side {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      padding: 14px 16px 16px;
+      min-width: 0;
+    }
+    .fc-side-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 10px;
+    }
+
+    .fc-inputs {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .fc-int { width: 88px; flex: none; }
+    .fc-fraction {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+    .fc-fraction .field { flex: 1; min-width: 0; }
+    .fc-slash {
+      padding-bottom: 10px;
+      color: var(--text-3);
+      font-size: 15px;
+    }
+    .fc-side-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .fc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .fc-result {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      padding: 12px 14px;
+    }
+    .fc-result .fc-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .fc-result .fc-value {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .fc-steps {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      line-height: 1.9;
+      word-break: break-all;
+    }
+
+    @media (max-width: 680px) {
+      .fc-calc { grid-template-columns: 1fr; }
+      .fc-calc .fc-op-field { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>分数计算器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>分数计算器</h1>
+      <p class="lead">输入两个分数做加、减、乘、除运算，自动约分并显示带分数与小数。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="fc-calc">
+        <div class="fc-side">
+          <div class="fc-side-title">分数 A</div>
+          <div class="fc-inputs">
+            <label class="field fc-int">
+              <span>整数（可选）</span>
+              <input id="fc-a-int" type="number" step="1" inputmode="numeric" placeholder="0" autocomplete="off">
+            </label>
+            <div class="fc-fraction">
+              <label class="field">
+                <span>分子</span>
+                <input id="fc-a-num" type="number" step="1" value="1" inputmode="numeric" autocomplete="off">
+              </label>
+              <span class="fc-slash">/</span>
+              <label class="field">
+                <span>分母</span>
+                <input id="fc-a-den" type="number" step="1" value="2" inputmode="numeric" autocomplete="off">
+              </label>
+            </div>
+          </div>
+          <div class="fc-side-hint">整数部分可留空，带分数请分别填写整数与分数。</div>
+        </div>
+
+        <label class="field fc-op-field">
+          <span>运算符</span>
+          <select id="fc-op">
+            <option value="+">+ 加</option>
+            <option value="-">− 减</option>
+            <option value="*">× 乘</option>
+            <option value="/">÷ 除</option>
+          </select>
+        </label>
+
+        <div class="fc-side">
+          <div class="fc-side-title">分数 B</div>
+          <div class="fc-inputs">
+            <label class="field fc-int">
+              <span>整数（可选）</span>
+              <input id="fc-b-int" type="number" step="1" inputmode="numeric" placeholder="0" autocomplete="off">
+            </label>
+            <div class="fc-fraction">
+              <label class="field">
+                <span>分子</span>
+                <input id="fc-b-num" type="number" step="1" value="1" inputmode="numeric" autocomplete="off">
+              </label>
+              <span class="fc-slash">/</span>
+              <label class="field">
+                <span>分母</span>
+                <input id="fc-b-den" type="number" step="1" value="3" inputmode="numeric" autocomplete="off">
+              </label>
+            </div>
+          </div>
+          <div class="fc-side-hint">输入负数时，请在整数或分子前加减号。</div>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="fc-error"></div>
+
+      <div class="fc-results">
+        <div class="fc-result">
+          <div class="fc-label">最简分数</div>
+          <div class="fc-value" id="fc-frac">—</div>
+        </div>
+        <div class="fc-result">
+          <div class="fc-label">带分数</div>
+          <div class="fc-value" id="fc-mixed">—</div>
+        </div>
+        <div class="fc-result">
+          <div class="fc-label">小数</div>
+          <div class="fc-value" id="fc-decimal">—</div>
+        </div>
+      </div>
+
+      <div class="fc-steps hidden" id="fc-steps"></div>
+
+      <p class="hint">结果会自动约分；除数为 0 或分母为 0 时不会计算。小数最多显示 10 位，除不尽时以省略号结尾。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/fraction-calculator.js"></script>
+</body>
+</html>

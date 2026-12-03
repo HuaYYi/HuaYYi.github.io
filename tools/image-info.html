@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片信息查看 · HuaYYi 工具箱</title>
+  <meta name="description" content="查看图片的格式、体积、像素尺寸、宽高比、色彩空间与 JPEG EXIF 拍摄信息，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ii-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .ii-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+
+    .ii-preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 4px;
+    }
+
+    .ii-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .ii-table th {
+      width: 96px;
+      padding: 7px 10px 7px 0;
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-3);
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    .ii-table td {
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      word-break: break-all;
+    }
+
+    .ii-table tr:last-child td { border-bottom: none; }
+
+    .ii-block {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ii-block h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .ii-tag {
+      padding: 2px 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-3);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .ii-empty {
+      font-size: 13px;
+      color: var(--text-3);
+      line-height: 1.8;
+    }
+
+    @media (max-width: 640px) {
+      .ii-layout { grid-template-columns: 1fr; }
+      .ii-preview img { max-height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>图片信息查看</span>
+    </nav>
+    <div class="tool-head">
+      <h1>图片信息查看</h1>
+      <p class="lead">查看图片的格式、体积、像素尺寸、宽高比与色彩空间，并读取 JPEG 的 EXIF 拍摄信息。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ii-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+          </svg>
+        </div>
+        <h2>拖放图片到此处，或点击选择</h2>
+        <p>支持 JPG / PNG / WebP / GIF 等常见格式，单张图片</p>
+        <button type="button" class="btn btn-primary" data-pick>选择图片</button>
+        <input type="file" id="ii-file" accept="image/*" hidden>
+      </div>
+
+      <div class="hidden" id="ii-work">
+        <div class="ii-layout">
+          <div class="ii-preview">
+            <img id="ii-thumb" alt="图片预览">
+          </div>
+          <table class="ii-table">
+            <tbody id="ii-basic"></tbody>
+          </table>
+        </div>
+
+        <div class="ii-block">
+          <h2>EXIF 拍摄信息 <span class="ii-tag" id="ii-exif-tag"></span></h2>
+          <table class="ii-table">
+            <tbody id="ii-exif"></tbody>
+          </table>
+          <p class="ii-empty" id="ii-exif-empty">正在读取 EXIF…</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="ii-copy">复制信息</button>
+          <button type="button" class="btn" id="ii-reset">换一张图片</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+  <script src="/assets/js/image-info.js"></script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字体预览 · HuaYYi 工具箱</title>
+  <meta name="description" content="输入示例文字，同时预览多种中英文字体的排版效果，可调字号、字重、斜体与字间距，并复制 CSS font-family。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .fp-text-field textarea {
+      width: 100%;
+      min-height: 84px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.7;
+      resize: vertical;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .fp-text-field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    .fp-fonts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .fp-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12.5px;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fp-chip:hover { border-color: var(--primary); }
+    .fp-chip input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .fp-chip input:checked + span {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .fp-toggles {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 40px;
+    }
+    .fp-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .fp-check input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .fp-chip input:focus,
+    .fp-check input:focus { box-shadow: none; }
+    .fp-size-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 40px;
+    }
+    .fp-size-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--primary);
+    }
+    .fp-size-row output {
+      flex: none;
+      width: 52px;
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .field input[type="range"] {
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .field input[type="color"] {
+      padding: 3px 5px;
+      cursor: pointer;
+    }
+    .fp-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .fp-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .fp-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+    }
+    .fp-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+      word-break: break-word;
+    }
+    .fp-card-text {
+      padding: 22px 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+    .fp-card-css {
+      padding: 8px 14px 12px;
+      font-family: ui-monospace, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-3);
+      word-break: break-all;
+    }
+    .fp-empty {
+      padding: 30px 0;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--text-3);
+    }
+    @media (max-width: 720px) {
+      .fp-card-text { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>字体预览</span>
+    </nav>
+    <div class="tool-head">
+      <h1>字体预览</h1>
+      <p class="lead">输入示例文字，同时对比多种中英文字体的排版效果，调整字号、字重与间距，并复制对应 CSS。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <label class="field fp-text-field">
+        <span>示例文本</span>
+        <textarea id="fp-text" rows="3" spellcheck="false">中英文示例：汉字排版预览 The quick brown fox jumps over the lazy dog 0123456789</textarea>
+      </label>
+
+      <div class="field" style="margin-top:18px">
+        <span>字体（可多选，逐张对比；依赖本机已安装字体）</span>
+        <div class="fp-fonts" id="fp-fonts">
+          <label class="fp-chip"><input type="checkbox" value="PingFang SC" data-label="PingFang SC" data-family="'PingFang SC', 'Microsoft YaHei', sans-serif" checked><span>PingFang SC</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Microsoft YaHei" data-label="微软雅黑 Microsoft YaHei" data-family="'Microsoft YaHei', 'PingFang SC', sans-serif" checked><span>微软雅黑</span></label>
+          <label class="fp-chip"><input type="checkbox" value="SimSun" data-label="宋体 SimSun" data-family="SimSun, 'Songti SC', serif" checked><span>宋体</span></label>
+          <label class="fp-chip"><input type="checkbox" value="SimHei" data-label="黑体 SimHei" data-family="SimHei, 'Heiti SC', sans-serif"><span>黑体</span></label>
+          <label class="fp-chip"><input type="checkbox" value="KaiTi" data-label="楷体 KaiTi" data-family="KaiTi, 'Kaiti SC', serif"><span>楷体</span></label>
+          <label class="fp-chip"><input type="checkbox" value="FangSong" data-label="仿宋 FangSong" data-family="FangSong, 'STFangsong', serif"><span>仿宋</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Arial" data-label="Arial" data-family="Arial, Helvetica, sans-serif" checked><span>Arial</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Helvetica" data-label="Helvetica" data-family="Helvetica, Arial, sans-serif"><span>Helvetica</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Georgia" data-label="Georgia" data-family="Georgia, 'Times New Roman', serif" checked><span>Georgia</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Times New Roman" data-label="Times New Roman" data-family="'Times New Roman', Times, serif"><span>Times New Roman</span></label>
+          <label class="fp-chip"><input type="checkbox" value="Courier New" data-label="Courier New" data-family="'Courier New', Courier, monospace"><span>Courier New</span></label>
+          <label class="fp-chip"><input type="checkbox" value="monospace" data-label="等宽 Monospace" data-family="ui-monospace, 'Courier New', monospace"><span>等宽字体</span></label>
+        </div>
+      </div>
+
+      <div class="settings-grid" style="margin-top:18px">
+        <label class="field">
+          <span>字号</span>
+          <div class="fp-size-row">
+            <input id="fp-size" type="range" min="12" max="96" step="1" value="32">
+            <output id="fp-size-val">32px</output>
+          </div>
+        </label>
+        <label class="field">
+          <span>字间距（像素）</span>
+          <input id="fp-spacing" type="number" min="0" max="12" step="0.5" value="0">
+        </label>
+        <div class="field">
+          <span>字重与样式</span>
+          <div class="fp-toggles">
+            <label class="fp-check"><input id="fp-bold" type="checkbox">粗体</label>
+            <label class="fp-check"><input id="fp-italic" type="checkbox">斜体</label>
+          </div>
+        </div>
+        <label class="field">
+          <span>文字颜色</span>
+          <input id="fp-fg" type="color" value="#1f2937">
+        </label>
+        <label class="field">
+          <span>背景颜色</span>
+          <input id="fp-bg" type="color" value="#ffffff">
+        </label>
+      </div>
+
+      <p class="hint">字体是否能正确显示取决于本机是否安装；缺失时会自动回退到该字体族中的其他字体或系统默认字体。</p>
+
+      <div class="fp-cards" id="fp-cards"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/font-preview.js"></script>
+</body>
+</html>

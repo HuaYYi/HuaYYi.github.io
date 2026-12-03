@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIDR 计算器 · HuaYYi 工具箱</title>
+  <meta name="description" content="输入 IPv4 地址与前缀（或 192.168.1.0/24），计算网络地址、广播地址、掩码、可用主机范围与二进制视图。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .cd-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+    }
+
+    .cd-facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .cd-fact {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .cd-fact .cd-label {
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .cd-fact .cd-val {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: break-all;
+    }
+
+    .cd-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .cd-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .data-table th {
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table td {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .cd-note {
+      margin-top: 20px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      font-size: 12.5px;
+      line-height: 1.9;
+      color: var(--text-2);
+    }
+    .cd-note b { color: var(--text); font-weight: 600; }
+    .cd-note .cd-active {
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-left: 3px solid var(--primary);
+      background: var(--primary-light);
+      border-radius: 0 6px 6px 0;
+      color: var(--primary);
+    }
+
+    @media (max-width: 560px) {
+      .cd-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>CIDR 计算器</span>
+    </nav>
+    <div class="tool-head">
+      <h1>CIDR 计算器</h1>
+      <p class="lead">根据 IPv4 地址和前缀长度，计算子网的网络地址、广播地址、掩码与可用主机范围。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="cd-grid">
+        <label class="field">
+          <span>IPv4 地址（也可直接粘贴 192.168.1.0/24）</span>
+          <input id="cd-ip" type="text" value="192.168.1.10" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="例如 192.168.1.0/24">
+        </label>
+        <label class="field">
+          <span>前缀长度（0–32）</span>
+          <input id="cd-prefix" type="number" min="0" max="32" step="1" value="24" inputmode="numeric" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="alert hidden" id="cd-error"></div>
+
+      <div class="cd-facts" id="cd-facts">
+        <div class="cd-fact"><div class="cd-label">网络地址</div><div class="cd-val" id="cd-network">—</div></div>
+        <div class="cd-fact"><div class="cd-label">广播地址</div><div class="cd-val" id="cd-broadcast">—</div></div>
+        <div class="cd-fact"><div class="cd-label">子网掩码</div><div class="cd-val" id="cd-mask">—</div></div>
+        <div class="cd-fact"><div class="cd-label">反掩码（Wildcard）</div><div class="cd-val" id="cd-wildcard">—</div></div>
+        <div class="cd-fact"><div class="cd-label">可用主机范围</div><div class="cd-val" id="cd-range">—</div></div>
+        <div class="cd-fact"><div class="cd-label">总地址数</div><div class="cd-val" id="cd-total">—</div></div>
+        <div class="cd-fact"><div class="cd-label">可用主机数</div><div class="cd-val" id="cd-hosts">—</div></div>
+      </div>
+
+      <div class="cd-section">
+        <h2>二进制视图</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>项目</th><th>32 位二进制</th></tr>
+            </thead>
+            <tbody id="cd-binary"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cd-note">
+        <div><b>特殊前缀：</b></div>
+        <div>/31：RFC 3021 点对点链路，两个地址都可用，不再区分网络地址与广播地址。</div>
+        <div>/32：只表示单个主机地址，常用于回环地址或主机路由。</div>
+        <div class="cd-active hidden" id="cd-special"></div>
+      </div>
+
+      <p class="hint">支持在 IP 输入框中直接粘贴 CIDR 写法，也支持 /255.255.255.0 形式的掩码。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/cidr-calculator.js"></script>
+</body>
+</html>
