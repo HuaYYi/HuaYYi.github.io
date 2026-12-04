@@ -4,8 +4,8 @@
 
   var UI = window.ToolUI;
   var $ = UI.$;
-  var PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  var PDF_CMAPS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+  var PDF_WORKER = 'https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  var PDF_CMAPS = 'https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
   var state = { doc: null, file: null, stem: '', busy: false, loadId: 0 };
 
   function showError(message) {
@@ -185,6 +185,148 @@
     $('p2w-progress').classList.add('hidden');
   }
 
+  function getMode() {
+    var checked = document.querySelector('input[name="p2w-mode"]:checked');
+    return checked ? checked.value : 'text';
+  }
+
+  function canvasToJpegBlob(canvas, quality) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('浏览器无法生成 JPEG 图片'));
+      }, 'image/jpeg', quality);
+    });
+  }
+
+  function convertTextMode(docx, headingsEnabled) {
+    var children = [];
+    var totalCharacters = 0;
+    var totalPages = state.doc.numPages;
+    var pagesWithoutText = [];
+
+    function nextPage(pageNo) {
+      if (pageNo > totalPages) return Promise.resolve();
+      setProgress((pageNo - 1) / totalPages * 88, '提取第 ' + pageNo + ' / ' + totalPages + ' 页');
+      return state.doc.getPage(pageNo).then(function (page) {
+        return page.getTextContent().then(function (content) {
+          var lines = extractLines(content);
+          var pageChars = 0;
+          lines.forEach(function (line) { pageChars += line.text.replace(/\s/g, '').length; });
+          totalCharacters += pageChars;
+          if (!pageChars) pagesWithoutText.push(pageNo);
+          var groups = groupParagraphs(lines, headingsEnabled);
+          groups.forEach(function (group) { children.push(makeWordParagraph(group, docx)); });
+          if (page.cleanup) page.cleanup();
+          if (pageNo < totalPages) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
+        });
+      }).then(function () {
+        setProgress(pageNo / totalPages * 88, '已处理第 ' + pageNo + ' / ' + totalPages + ' 页');
+        return nextPage(pageNo + 1);
+      });
+    }
+
+    return nextPage(1).then(function () {
+      if (totalCharacters < 5) {
+        throw new Error('这份 PDF 没有可提取的文字（' + totalPages + ' 页，仅提取到 ' + totalCharacters +
+          ' 个字符），很可能是扫描件或纯图片 PDF。请切换到「图片模式」导出与原稿外观一致的 Word，或先对文件进行 OCR 识别。');
+      }
+      setProgress(94, '正在生成 DOCX 文档…');
+      var document = new docx.Document({
+        creator: 'HuaYYi 工具箱',
+        title: state.stem,
+        sections: [{ properties: {}, children: children }]
+      });
+      return docx.Packer.toBlob(document).then(function (blob) {
+        var message = 'DOCX 已生成并开始下载：' + state.stem + '.docx · ' + UI.fmtSize(blob.size) +
+          ' · 共 ' + totalPages + ' 页 · 提取 ' + totalCharacters + ' 字。';
+        if (pagesWithoutText.length) {
+          message += '第 ' + pagesWithoutText.join('、') + ' 页未提取到文字（可能为扫描或图片页），对应 Word 页面为空白。';
+        }
+        return { blob: blob, message: message };
+      });
+    });
+  }
+
+  function convertImageMode(docx) {
+    var totalPages = state.doc.numPages;
+
+    return state.doc.getPage(1).then(function (firstPage) {
+      var base = firstPage.getViewport({ scale: 1 });
+      var pageWpt = base.width;
+      var pageHpt = base.height;
+      if (firstPage.cleanup) firstPage.cleanup();
+
+      var contentWpx = Math.max(160, (pageWpt - 72) * (96 / 72));
+      var contentHpx = Math.max(160, (pageHpt - 72) * (96 / 72));
+      var dispW = contentWpx;
+      var dispH = contentWpx * pageHpt / pageWpt;
+      if (dispH > contentHpx) {
+        dispH = contentHpx;
+        dispW = contentHpx * pageWpt / pageHpt;
+      }
+      dispW = Math.round(dispW);
+      dispH = Math.round(dispH);
+
+      var children = [];
+
+      function renderPage(pageNo) {
+        if (pageNo > totalPages) return Promise.resolve();
+        setProgress((pageNo - 1) / totalPages * 88, '渲染第 ' + pageNo + ' / ' + totalPages + ' 页…');
+        return state.doc.getPage(pageNo).then(function (page) {
+          var viewport = page.getViewport({ scale: 1.6 });
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          var ctx = canvas.getContext('2d');
+          return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function () {
+            return canvasToJpegBlob(canvas, 0.82);
+          }).then(function (blob) {
+            return blob.arrayBuffer();
+          }).then(function (buffer) {
+            children.push(new docx.Paragraph({
+              alignment: docx.AlignmentType.CENTER,
+              children: [new docx.ImageRun({
+                type: 'jpg',
+                data: new Uint8Array(buffer),
+                transformation: { width: dispW, height: dispH }
+              })]
+            }));
+            if (page.cleanup) page.cleanup();
+            if (pageNo < totalPages) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
+            setProgress(pageNo / totalPages * 88, '已渲染第 ' + pageNo + ' / ' + totalPages + ' 页');
+          });
+        }).then(function () {
+          return renderPage(pageNo + 1);
+        });
+      }
+
+      return renderPage(1).then(function () {
+        setProgress(94, '正在生成 DOCX 文档…');
+        var document = new docx.Document({
+          creator: 'HuaYYi 工具箱',
+          title: state.stem,
+          sections: [{
+            properties: {
+              page: {
+                size: { width: Math.round(pageWpt * 20), height: Math.round(pageHpt * 20) },
+                margin: { top: 720, right: 720, bottom: 720, left: 720 }
+              }
+            },
+            children: children
+          }]
+        });
+        return docx.Packer.toBlob(document).then(function (blob) {
+          return {
+            blob: blob,
+            message: 'DOCX 已生成并开始下载：' + state.stem + '.docx · ' + UI.fmtSize(blob.size) +
+              ' · 图片模式，' + totalPages + ' 页按原样嵌入，外观与 PDF 一致，文字不可编辑。'
+          };
+        });
+      });
+    });
+  }
+
   function start() {
     if (state.busy || !state.doc) return;
     if (!window.docx || !window.docx.Document || !window.docx.Packer) {
@@ -198,47 +340,17 @@
     $('p2w-progress').classList.remove('hidden');
     $('p2w-reset').disabled = true;
     UI.setBusy($('p2w-start'), true, '正在转换…');
-    setProgress(0, '准备提取文本…');
+    setProgress(0, '准备转换…');
 
     var docx = window.docx;
-    var children = [];
-    var totalCharacters = 0;
-    var totalPages = state.doc.numPages;
-    var headingsEnabled = $('p2w-headings').checked;
+    var run = getMode() === 'image'
+      ? convertImageMode(docx)
+      : convertTextMode(docx, $('p2w-headings').checked);
 
-    function nextPage(pageNo) {
-      if (pageNo > totalPages) return Promise.resolve();
-      setProgress((pageNo - 1) / totalPages * 88, '提取第 ' + pageNo + ' / ' + totalPages + ' 页');
-      return state.doc.getPage(pageNo).then(function (page) {
-        return page.getTextContent().then(function (content) {
-          var lines = extractLines(content);
-          lines.forEach(function (line) { totalCharacters += line.text.replace(/\s/g, '').length; });
-          var groups = groupParagraphs(lines, headingsEnabled);
-          groups.forEach(function (group) { children.push(makeWordParagraph(group, docx)); });
-          if (page.cleanup) page.cleanup();
-          if (pageNo < totalPages) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
-        });
-      }).then(function () {
-        setProgress(pageNo / totalPages * 88, '已处理第 ' + pageNo + ' / ' + totalPages + ' 页');
-        return nextPage(pageNo + 1);
-      });
-    }
-
-    nextPage(1).then(function () {
-      if (!totalCharacters) throw new Error('未提取到文字；如果这是扫描件或纯图片 PDF，请先进行 OCR 识别');
-      setProgress(94, '正在生成 DOCX 文档…');
-      var document = new docx.Document({
-        creator: 'HuaYYi 工具箱',
-        title: state.stem,
-        sections: [{ properties: {}, children: children }]
-      });
-      return docx.Packer.toBlob(document);
-    }).then(function (blob) {
-      var filename = state.stem + '.docx';
+    run.then(function (result) {
       setProgress(100, '转换完成');
-      UI.downloadBlob(blob, filename);
-      $('p2w-result').textContent = 'DOCX 已生成并开始下载：' + filename + ' · ' + UI.fmtSize(blob.size) +
-        '，共处理 ' + totalPages + ' 页。';
+      UI.downloadBlob(result.blob, state.stem + '.docx');
+      $('p2w-result').textContent = result.message;
       $('p2w-result').classList.remove('hidden');
       UI.toast('Word 文档已生成');
       finish();
@@ -265,6 +377,18 @@
   UI.bindDropzone($('p2w-drop'), $('p2w-file'), function (files) { loadFile(files[0]); });
   $('p2w-start').addEventListener('click', start);
   $('p2w-reset').addEventListener('click', reset);
+
+  var modeRadios = document.querySelectorAll('input[name="p2w-mode"]');
+  function syncModeControls() {
+    var imageMode = getMode() === 'image';
+    var headingsInput = $('p2w-headings');
+    headingsInput.disabled = imageMode;
+    $('p2w-headings-row').classList.toggle('disabled', imageMode);
+  }
+  for (var i = 0; i < modeRadios.length; i += 1) {
+    modeRadios[i].addEventListener('change', syncModeControls);
+  }
+  syncModeControls();
 
   if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER;
   else showError('PDF 组件加载失败，请检查网络后刷新页面重试');
