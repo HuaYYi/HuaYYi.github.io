@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>五子棋 · HuaYYi 工具箱</title>
+  <meta name="description" content="15 路五子棋小游戏，支持人机对战与双人同屏对战，黑棋先手，先连成五子获胜。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .gm-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gm-modes {
+      display: inline-flex;
+      flex: none;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+    }
+    .gm-mode {
+      height: 38px;
+      padding: 0 16px;
+      border: none;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13.5px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .gm-mode + .gm-mode {
+      border-left: 1px solid var(--border-strong);
+    }
+    .gm-mode:hover {
+      color: var(--primary);
+    }
+    .gm-mode.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .gm-mode.active:hover {
+      color: #fff;
+    }
+
+    .gm-status {
+      margin-left: auto;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .gm-meta {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    .gm-meta strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gm-board {
+      --gm-line: rgba(146, 116, 66, .35);
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      width: 100%;
+      max-width: 540px;
+      margin: 14px auto 0;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: #f7efdd;
+    }
+
+    .gm-cell {
+      position: relative;
+      min-width: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .gm-cell::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      height: 1px;
+      background: var(--gm-line);
+    }
+    .gm-cell::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: var(--gm-line);
+    }
+    .gm-cell.gm-edge-l::before { left: 50%; }
+    .gm-cell.gm-edge-r::before { right: 50%; }
+    .gm-cell.gm-edge-t::after { top: 50%; }
+    .gm-cell.gm-edge-b::after { bottom: 50%; }
+    .gm-cell:focus {
+      outline: none;
+    }
+    .gm-cell:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+      z-index: 3;
+    }
+
+    .gm-stone {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: 84%;
+      height: 84%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .gm-stone.black {
+      background: radial-gradient(circle at 32% 28%, #5b616c, #20242b 72%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .35), inset -1px -2px 4px rgba(0, 0, 0, .35);
+    }
+    .gm-stone.white {
+      background: radial-gradient(circle at 32% 28%, #fff, #dde2e9 78%);
+      border: 1px solid #cdd3db;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .2), inset -1px -2px 3px rgba(0, 0, 0, .1);
+    }
+    .gm-stone.last::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28%;
+      height: 28%;
+      border-radius: 50%;
+      background: #ef4444;
+      transform: translate(-50%, -50%);
+    }
+
+    .gm-result {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13.5px;
+      text-align: center;
+    }
+
+    .gm-toolbar {
+      display: flex;
+      justify-content: center;
+      margin-top: 16px;
+    }
+    .gm-toolbar .btn {
+      min-width: 120px;
+    }
+
+    .gm-tips {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .gm-status {
+        flex: 1 1 100%;
+        margin-left: 0;
+      }
+      .gm-mode {
+        height: 36px;
+        padding: 0 13px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>五子棋</span>
+    </nav>
+    <div class="tool-head">
+      <h1>五子棋</h1>
+      <p class="lead">15 路五子棋，默认可与电脑对战，也可以双人同屏。黑棋先手，在横、竖或斜线上先连成五子即获胜。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="gm-top">
+        <div class="gm-modes" role="group" aria-label="对战模式">
+          <button type="button" class="gm-mode active" id="gm-mode-ai" aria-pressed="true">人机对战</button>
+          <button type="button" class="gm-mode" id="gm-mode-pvp" aria-pressed="false">双人对战</button>
+        </div>
+        <div class="gm-status" id="gm-status" aria-live="polite">轮到你落子（黑棋）</div>
+      </div>
+
+      <div class="gm-meta">步数：<strong id="gm-moves">0</strong></div>
+
+      <div class="gm-board" id="gm-board" role="grid" aria-label="五子棋棋盘"></div>
+
+      <div class="gm-result hidden" id="gm-result"></div>
+
+      <div class="gm-toolbar">
+        <button type="button" class="btn" id="gm-restart">重新开始</button>
+      </div>
+
+      <p class="gm-tips">玩法：点击棋盘交叉点落子，人机模式下你执黑先手，电脑执白。重新开始可以清空棋盘并保留当前模式；游戏结束后需要重新开始才能继续落子。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-gomoku.js"></script>
+</body>
+</html>

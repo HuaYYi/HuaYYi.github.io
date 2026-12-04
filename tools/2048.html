@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2048 · HuaYYi 工具箱</title>
+  <meta name="description" content="经典 2048 小游戏，支持方向键、WASD 与手机滑动操作，合并数字方块挑战更高分。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .g2048-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .g2048-scores {
+      display: flex;
+      gap: 10px;
+    }
+    .g2048-score {
+      min-width: 92px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .g2048-score span {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: .5px;
+      color: var(--text-3);
+    }
+    .g2048-score strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .g2048-bar .btn { margin-left: auto; }
+
+    .g2048-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      margin: 22px auto 0;
+    }
+    .g2048-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 1.4vw, 10px);
+      padding: clamp(5px, 1.4vw, 10px);
+      background: #bbada0;
+      border-radius: 12px;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .g2048-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 7px;
+      background: rgba(238, 228, 218, .35);
+    }
+    .g2048-tile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      font-size: clamp(17px, 5.4vw, 32px);
+      font-weight: 800;
+      line-height: 1;
+      color: #776e65;
+      font-variant-numeric: tabular-nums;
+    }
+    .g2048-tile-small { font-size: clamp(13px, 4vw, 24px); }
+
+    .g2048-tile-2 { background: #eee4da; }
+    .g2048-tile-4 { background: #ede0c8; }
+    .g2048-tile-8 { background: #f2b179; color: #f9f6f2; }
+    .g2048-tile-16 { background: #f59563; color: #f9f6f2; }
+    .g2048-tile-32 { background: #f67c5f; color: #f9f6f2; }
+    .g2048-tile-64 { background: #f65e3b; color: #f9f6f2; }
+    .g2048-tile-128 { background: #edcf72; color: #f9f6f2; }
+    .g2048-tile-256 { background: #edcc61; color: #f9f6f2; }
+    .g2048-tile-512 { background: #edc850; color: #f9f6f2; }
+    .g2048-tile-1024 { background: #edc53f; color: #f9f6f2; }
+    .g2048-tile-2048 { background: #edc22e; color: #f9f6f2; }
+    .g2048-tile-super { background: #3c3a32; color: #f9f6f2; }
+
+    .g2048-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(2px);
+    }
+    .g2048-overlay.hidden { display: none; }
+    .g2048-overlay p {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .g2048-status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 13.5px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .g2048-status.win {
+      color: #b45309;
+      font-weight: 600;
+    }
+    .g2048-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .g2048-bar .btn {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>2048</span>
+    </nav>
+    <div class="tool-head">
+      <h1>2048</h1>
+      <p class="lead">滑动合并相同的数字方块，从 2 一路合成 2048，看看能不能刷新自己的最高分。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="g2048-bar">
+        <div class="g2048-scores">
+          <div class="g2048-score">
+            <span>分数</span>
+            <strong id="g2048-score">0</strong>
+          </div>
+          <div class="g2048-score">
+            <span>最高分</span>
+            <strong id="g2048-best">0</strong>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="g2048-restart">重新开始</button>
+      </div>
+
+      <div class="g2048-stage">
+        <div class="g2048-board" id="g2048-board" aria-label="2048 棋盘"></div>
+        <div class="g2048-overlay hidden" id="g2048-overlay">
+          <p id="g2048-overlay-text">游戏结束</p>
+          <button type="button" class="btn btn-primary" id="g2048-overlay-btn">重新开始</button>
+        </div>
+      </div>
+
+      <p class="g2048-status" id="g2048-status" aria-live="polite">用方向键、WASD 或滑动开始游戏</p>
+      <p class="g2048-hint">玩法：每次移动后，相同数字的方块会合并成两倍数值，并随机生成一个新的 2 或 4；合成 2048 后仍可继续挑战更高分，最高分会保存在本地浏览器。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-2048.js"></script>
+</body>
+</html>

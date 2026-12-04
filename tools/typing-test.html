@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>打字练习 · HuaYYi 工具箱</title>
+  <meta name="description" content="限时英文打字练习，支持 30 秒和 60 秒，统计 WPM、准确率与正确字符数，数据保存在本地浏览器。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tt-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tt-segs {
+      display: flex;
+      gap: 8px;
+    }
+    .tt-seg {
+      height: 34px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    .tt-seg:hover { border-color: var(--primary); color: var(--primary); }
+    .tt-seg.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tt-seg:disabled { opacity: .55; cursor: not-allowed; }
+    .tt-seg:disabled:hover { border-color: var(--border-strong); color: var(--text-2); }
+
+    .tt-stats {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .tt-stat {
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.3;
+      text-align: right;
+    }
+    .tt-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-stage {
+      position: relative;
+      margin-top: 16px;
+    }
+    .tt-text {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+      font-size: 20px;
+      line-height: 1.9;
+      letter-spacing: .3px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-3);
+    }
+    .tt-input {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      opacity: 0;
+      font-size: 16px;
+      cursor: text;
+      caret-color: transparent;
+    }
+
+    .tt-char { color: var(--text-3); }
+    .tt-char.is-current {
+      color: var(--text);
+      background: var(--primary-light);
+      border-radius: 3px;
+      box-shadow: 0 2px 0 var(--primary);
+    }
+    .tt-char.is-ok { color: #15803d; }
+    .tt-char.is-bad {
+      color: #dc2626;
+      background: rgba(220, 38, 38, .1);
+      border-radius: 3px;
+    }
+
+    .tt-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .tt-result {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--primary-light);
+    }
+    .tt-result[hidden] { display: none; }
+    .tt-result p {
+      flex: 1 1 220px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .tt-result .btn { flex: none; }
+
+    .tt-hint {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 720px) {
+      .tt-stats {
+        width: 100%;
+        margin-left: 0;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .tt-stat { text-align: left; }
+      .tt-stat b { font-size: 16px; }
+    }
+    @media (max-width: 520px) {
+      .tt-text {
+        height: 180px;
+        padding: 12px 14px;
+        font-size: 17px;
+        line-height: 1.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>打字练习</span>
+    </nav>
+    <div class="tool-head">
+      <h1>打字练习</h1>
+      <p class="lead">在限定时间内照着一串常用英文单词输入，实时统计打字速度、准确率和错误数量。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="tt-top">
+        <div class="tt-segs" role="group" aria-label="练习时长">
+          <button type="button" class="tt-seg is-active" id="tt-sec-30">30 秒</button>
+          <button type="button" class="tt-seg" id="tt-sec-60">60 秒</button>
+        </div>
+        <div class="tt-stats">
+          <span class="tt-stat">剩余<b id="tt-left">30s</b></span>
+          <span class="tt-stat">WPM<b id="tt-wpm">0</b></span>
+          <span class="tt-stat">准确率<b id="tt-acc">100%</b></span>
+          <span class="tt-stat">正确 / 错误<b id="tt-count">0 / 0</b></span>
+          <span class="tt-stat">最佳<b id="tt-best">—</b></span>
+        </div>
+      </div>
+
+      <div class="tt-stage">
+        <div class="tt-text" id="tt-text"></div>
+        <input class="tt-input" id="tt-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="打字输入区域">
+      </div>
+
+      <div class="tt-actions">
+        <button type="button" class="btn btn-primary" id="tt-start">开始</button>
+        <button type="button" class="btn" id="tt-restart">重新开始</button>
+      </div>
+
+      <div class="tt-result" id="tt-result" hidden>
+        <p id="tt-result-text"></p>
+        <button type="button" class="btn btn-primary" id="tt-again">再来一局</button>
+      </div>
+
+      <p class="tt-hint">玩法：点击“开始”或直接敲击键盘开始计时，按顺序输入高亮的字符，输错会标红并继续向后。WPM 按“正确字符数 ÷ 5 ÷ 分钟”计算，倒计时结束后显示本局成绩，最佳 WPM 会保存在本地浏览器。手机上点击文本区域即可唤起键盘。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-typing.js"></script>
+</body>
+</html>

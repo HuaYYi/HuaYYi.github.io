@@ -86,7 +86,7 @@
   function toolRow(item, index, total) {
     return '<tr data-index="' + index + '">' +
       '<td class="col-name">' + cell('name', item.name, '例如：合并 PDF') + '</td>' +
-      '<td>' + cell('url', item.url, '/tools/xxx.html') + '</td>' +
+      '<td>' + cell('url', item.url, '/tools/xxx') + '</td>' +
       '<td class="col-cat">' + cell('category', item.category || '其他', 'PDF / 视频') + '</td>' +
       '<td class="col-desc">' + cell('description', item.description || '', '一句话说明（可选）') + '</td>' +
       '<td class="col-ops">' + actionsHtml(index, total, true) + '</td>' +
@@ -283,7 +283,10 @@
 
   function syncFromDom() {
     state.data.nav = collect(navTbody);
-    state.data.tools = collect(toolTbody);
+    state.data.tools = collect(toolTbody).map(function (tool) {
+      if (tool.url) tool.url = String(tool.url).replace(/\.html$/i, '');
+      return tool;
+    });
     state.data.navLinks = collect(linkTbody);
     state.data.searchEngines = collect(engineTbody);
   }
@@ -901,8 +904,10 @@
 
       if (isNew) {
         var base = slugifyFilename(file.name);
-        var url = '/tools/' + base + '.html';
-        var exists = state.data.tools.some(function (item) { return item.url === url; });
+        var url = '/tools/' + base;
+        var exists = state.data.tools.some(function (item) {
+          return String(item.url || '').replace(/\.html$/i, '') === url;
+        });
         if (exists) throw new Error('工具页已存在：' + url);
 
         state.data.tools.push({
@@ -915,10 +920,12 @@
       } else {
         var item = state.data.tools[uploadTarget];
         if (!item) throw new Error('工具不存在，请刷新后重试');
-        if (!/^\/tools\/[^/]+\.html$/i.test(item.url)) {
+        var cleanUrl = String(item.url || '').replace(/\.html$/i, '');
+        if (!/^\/tools\/[^/]+$/i.test(cleanUrl)) {
           throw new Error('该工具的网址不在 /tools/ 目录下，无法替换页面');
         }
-        path = item.url.replace(/^\//, '');
+        item.url = cleanUrl;
+        path = cleanUrl.replace(/^\//, '') + '.html';
       }
 
       state.pendingFiles[path] = content;

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>贪吃蛇 · HuaYYi 工具箱</title>
+  <meta name="description" content="经典贪吃蛇小游戏，支持方向键、WASD 与手机滑动操作，最高分保存在本地浏览器。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .sn-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sn-stat {
+      flex: 1 1 130px;
+      min-width: 0;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .sn-stat > span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .sn-stat > strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 21px;
+      line-height: 1.25;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sn-stat.sn-state > strong {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .sn-board-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      margin: 18px auto 0;
+    }
+    .sn-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f4f7fd;
+      touch-action: none;
+    }
+
+    .sn-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .sn-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .sn-overlay-card {
+      max-width: 100%;
+      padding: 24px 18px;
+      text-align: center;
+    }
+    .sn-overlay-card h2 {
+      font-size: 21px;
+      color: var(--text);
+    }
+    .sn-overlay-card p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+    .sn-overlay-card .btn {
+      margin-top: 16px;
+    }
+
+    .sn-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .sn-toolbar .btn {
+      min-width: 116px;
+    }
+
+    .sn-tips {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .sn-stat { flex: 1 1 92px; padding: 8px 11px; }
+      .sn-stat > strong { font-size: 18px; }
+      .sn-stat.sn-state > strong { font-size: 13.5px; }
+      .sn-toolbar .btn { flex: 1 1 40%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>贪吃蛇</span>
+    </nav>
+    <div class="tool-head">
+      <h1>贪吃蛇</h1>
+      <p class="lead">经典贪吃蛇小游戏，吃到食物不断变长，速度逐渐加快。键盘、触摸都能玩，最高分保存在本地。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="sn-stats">
+        <div class="sn-stat">
+          <span>分数</span>
+          <strong id="sn-score">0</strong>
+        </div>
+        <div class="sn-stat">
+          <span>最高分</span>
+          <strong id="sn-best">0</strong>
+        </div>
+        <div class="sn-stat sn-state">
+          <span>状态</span>
+          <strong id="sn-status" aria-live="polite">准备开始</strong>
+        </div>
+      </div>
+
+      <div class="sn-board-wrap">
+        <canvas id="sn-canvas" class="sn-canvas" width="600" height="600" aria-label="贪吃蛇游戏棋盘">你的浏览器不支持 Canvas。</canvas>
+        <div class="sn-overlay" id="sn-overlay">
+          <div class="sn-overlay-card">
+            <h2 id="sn-overlay-title">游戏结束</h2>
+            <p id="sn-overlay-desc"></p>
+            <button type="button" class="btn btn-primary" id="sn-overlay-restart">重新开始</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sn-toolbar">
+        <button type="button" class="btn btn-primary" id="sn-pause">暂停</button>
+        <button type="button" class="btn" id="sn-restart">重新开始</button>
+      </div>
+
+      <p class="sn-tips">玩法：方向键或 WASD 控制方向，手机上在棋盘内滑动即可转向；空格暂停或继续。每吃到一个食物得 10 分，蛇身变长，移动节奏会逐渐加快；撞到墙壁或自己的身体则本局结束。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-snake.js"></script>
+</body>
+</html>

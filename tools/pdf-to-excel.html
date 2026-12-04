@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PDF 转 Excel · HuaYYi 工具箱</title>
-  <meta name="description" content="根据 PDF 文本坐标启发式重建表格行列，并在本地生成 XLSX 工作簿。">
+  <meta name="description" content="按 PDF 中的线条网格还原表格，没有框线时按文本坐标拆分行列，并在本地生成 XLSX 工作簿。">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/common.css">
   <link rel="stylesheet" href="/assets/css/tool.css">
@@ -31,7 +31,7 @@
     <nav class="crumbs" aria-label="面包屑"><a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 转 Excel</span></nav>
     <div class="tool-head">
       <h1>PDF 转 Excel</h1>
-      <p class="lead">按文字纵坐标聚成行、按横向间距拆成列，生成可编辑的 XLSX 工作簿。</p>
+      <p class="lead">优先按页面中的横竖线条还原表格网格，没有框线时按文字坐标拆分行列，生成可编辑的 XLSX 工作簿。</p>
       <span class="privacy-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
         文件只在本地浏览器处理，不会上传
@@ -74,7 +74,7 @@
       <div class="conversion-notes">
         <strong>转换说明</strong>
         <ul>
-          <li>这是基于文本坐标的启发式表格提取，不等同于精确的复杂表格识别；合并单元格、无边框多栏和错位文字可能需要手动调整。</li>
+          <li>工具优先按 PDF 中的横竖线条网格重建表格，跨列、跨行会生成对应的合并单元格；没有框线时退回按文本坐标对齐的启发式提取。无边框多栏和错位文字仍可能需要手动调整。</li>
           <li>扫描件或纯图片 PDF 没有可提取的单元格文字，工具会明确提示并停止，不再生成空白工作簿。</li>
           <li>如需保留扫描件原样，请使用「PDF 转 Word」的图片模式或「PDF 转 PPT」；如需可编辑表格文字，请先进行 OCR 识别。</li>
         </ul>

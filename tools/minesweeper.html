@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>扫雷 · HuaYYi 工具箱</title>
+  <meta name="description" content="经典扫雷小游戏，支持初级、中级、高级难度，左键翻开、右键或长按插旗，并记录各难度最佳用时。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ms-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ms-bar .field { min-width: 180px; }
+    .ms-bar .btn { margin-left: auto; }
+
+    .ms-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .ms-stat {
+      min-width: 88px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .ms-stat span {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: .5px;
+      color: var(--text-3);
+    }
+    .ms-stat strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ms-board-wrap {
+      margin-top: 16px;
+      padding-bottom: 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .ms-board {
+      --ms-cell: clamp(24px, 6.6vw, 32px);
+      display: grid;
+      gap: 3px;
+      width: max-content;
+      margin: 0 auto;
+      padding: 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .ms-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--ms-cell);
+      height: var(--ms-cell);
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #eef1f6;
+      color: var(--text);
+      font-size: calc(var(--ms-cell) * .52);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 -2px 0 rgba(31, 45, 68, .08);
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+    .ms-cell:hover:not(.is-open):not(.is-flag) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .ms-cell.is-flag {
+      background: #fff7ed;
+      border-color: #fdba74;
+    }
+    .ms-cell.is-flag::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 4px 0 4px 8px;
+      border-color: transparent transparent transparent #dc2626;
+      transform: translate(-30%, -75%);
+    }
+    .ms-cell.is-flag::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2px;
+      height: 45%;
+      border-radius: 1px;
+      background: #7c5a3a;
+      transform: translate(-90%, -40%);
+    }
+    .ms-cell.is-open {
+      background: var(--surface);
+      border-color: var(--border);
+      box-shadow: none;
+      cursor: default;
+    }
+    .ms-cell.is-open.is-mine::before {
+      content: "";
+      width: 46%;
+      height: 46%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #6b7280, #111827 70%);
+    }
+    .ms-cell.is-hit {
+      background: rgba(220, 38, 38, .2);
+      border-color: #dc2626;
+    }
+    .ms-cell.is-wrong {
+      background: rgba(220, 38, 38, .12);
+      border-color: rgba(220, 38, 38, .5);
+    }
+    .ms-cell.is-wrong::after {
+      content: "\00d7";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -54%);
+      color: #dc2626;
+      font-size: calc(var(--ms-cell) * .7);
+      font-weight: 700;
+    }
+
+    .ms-cell.is-open.ms-n1 { color: #1976d2; }
+    .ms-cell.is-open.ms-n2 { color: #388e3c; }
+    .ms-cell.is-open.ms-n3 { color: #d32f2f; }
+    .ms-cell.is-open.ms-n4 { color: #7b1fa2; }
+    .ms-cell.is-open.ms-n5 { color: #c2410c; }
+    .ms-cell.is-open.ms-n6 { color: #0097a7; }
+    .ms-cell.is-open.ms-n7 { color: #455a64; }
+    .ms-cell.is-open.ms-n8 { color: #616161; }
+
+    .ms-status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 13.5px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .ms-status.win {
+      color: #047857;
+      font-weight: 600;
+    }
+    .ms-status.lose {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    .ms-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .ms-bar .btn {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+    @media (max-width: 360px) {
+      .ms-board {
+        --ms-cell: 23px;
+        gap: 2px;
+        padding: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>扫雷</span>
+    </nav>
+    <div class="tool-head">
+      <h1>扫雷</h1>
+      <p class="lead">经典扫雷玩法，选择难度后翻开所有安全格子。第一次点击必定安全，支持插旗与计时。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="ms-bar">
+        <label class="field">
+          <span>难度</span>
+          <select id="ms-level">
+            <option value="beginner" selected>初级 9×9 · 10 雷</option>
+            <option value="intermediate">中级 16×16 · 40 雷</option>
+            <option value="expert">高级 16×22 · 80 雷</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary" id="ms-restart">重新开始</button>
+      </div>
+
+      <div class="ms-stats">
+        <div class="ms-stat">
+          <span>剩余雷数</span>
+          <strong id="ms-mines">10</strong>
+        </div>
+        <div class="ms-stat">
+          <span>用时</span>
+          <strong id="ms-timer">0 秒</strong>
+        </div>
+        <div class="ms-stat">
+          <span>最佳</span>
+          <strong id="ms-best">--</strong>
+        </div>
+      </div>
+
+      <div class="ms-board-wrap">
+        <div class="ms-board" id="ms-board" aria-label="扫雷棋盘"></div>
+      </div>
+
+      <p class="ms-status" id="ms-status" aria-live="polite">点击任意格子开始，首次点击必定安全</p>
+      <p class="ms-hint">玩法：左键翻开格子，右键插旗；手机端长按 0.5 秒插旗。数字表示周围八格中的地雷数量，翻开所有非雷格即获胜。高级难度列数较多，可在棋盘区域左右滑动查看。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-minesweeper.js"></script>
+</body>
+</html>

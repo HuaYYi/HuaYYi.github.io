@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>俄罗斯方块 · HuaYYi 工具箱</title>
+  <meta name="description" content="经典俄罗斯方块小游戏，七种方块随机下落，支持键盘与屏幕按键，最高分保存在本地浏览器。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .tt-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tt-stat {
+      flex: 1 1 100px;
+      min-width: 0;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .tt-stat > span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .tt-stat > strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 20px;
+      line-height: 1.3;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tt-stage {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .tt-board-wrap {
+      position: relative;
+      flex: 0 1 300px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .tt-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f6f8fc;
+      touch-action: none;
+    }
+
+    .tt-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .tt-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .tt-overlay-card {
+      max-width: 100%;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    .tt-overlay-card h2 {
+      font-size: 21px;
+      color: var(--text);
+    }
+    .tt-overlay-card p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+    .tt-overlay-card .btn {
+      margin-top: 16px;
+    }
+
+    .tt-side {
+      flex: 1 1 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 220px;
+    }
+    .tt-next-box {
+      padding: 8px 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .tt-next-label {
+      margin-bottom: 2px;
+      font-size: 12px;
+      color: var(--text-3);
+    }
+    .tt-next-canvas {
+      display: block;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto;
+    }
+    .tt-status {
+      font-size: 13px;
+      color: var(--text-2);
+      text-align: center;
+    }
+
+    .tt-pad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tt-pad .btn {
+      height: 42px;
+      padding: 0 8px;
+      font-size: 13.5px;
+    }
+    .tt-pad .tt-wide {
+      grid-column: 1 / -1;
+    }
+
+    .tt-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .tt-toolbar .btn {
+      min-width: 116px;
+    }
+
+    .tt-tips {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 560px) {
+      .tt-stage { gap: 14px; }
+      .tt-side {
+        flex: 1 1 100%;
+        max-width: 300px;
+        margin: 0 auto;
+      }
+      .tt-next-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 6px 10px;
+      }
+      .tt-next-label { margin: 0; }
+      .tt-next-canvas { width: 72px; height: 72px; }
+      .tt-status { text-align: left; }
+      .tt-pad { grid-template-columns: repeat(3, 1fr); }
+      .tt-pad .tt-wide { grid-column: auto; }
+      .tt-toolbar .btn { flex: 1 1 40%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>俄罗斯方块</span>
+    </nav>
+    <div class="tool-head">
+      <h1>俄罗斯方块</h1>
+      <p class="lead">经典俄罗斯方块，七种方块随机下落，旋转与消行得分。键盘和手机屏幕按键都能操作。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="tt-stats">
+        <div class="tt-stat">
+          <span>分数</span>
+          <strong id="tt-score">0</strong>
+        </div>
+        <div class="tt-stat">
+          <span>等级</span>
+          <strong id="tt-level">1</strong>
+        </div>
+        <div class="tt-stat">
+          <span>消行</span>
+          <strong id="tt-lines">0</strong>
+        </div>
+        <div class="tt-stat">
+          <span>最高分</span>
+          <strong id="tt-best">0</strong>
+        </div>
+      </div>
+
+      <div class="tt-stage">
+        <div class="tt-board-wrap">
+          <canvas id="tt-board" class="tt-canvas" width="300" height="600" aria-label="俄罗斯方块棋盘">你的浏览器不支持 Canvas。</canvas>
+          <div class="tt-overlay" id="tt-overlay">
+            <div class="tt-overlay-card">
+              <h2 id="tt-overlay-title">游戏结束</h2>
+              <p id="tt-overlay-desc"></p>
+              <button type="button" class="btn btn-primary" id="tt-overlay-restart">重新开始</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tt-side">
+          <div class="tt-next-box">
+            <div class="tt-next-label">下一个</div>
+            <canvas id="tt-next" class="tt-next-canvas" width="120" height="120" aria-label="下一个方块预览"></canvas>
+          </div>
+          <div class="tt-status" id="tt-status" aria-live="polite">准备开始</div>
+          <div class="tt-pad">
+            <button type="button" class="btn" id="tt-left">左移</button>
+            <button type="button" class="btn" id="tt-right">右移</button>
+            <button type="button" class="btn" id="tt-rotate">旋转</button>
+            <button type="button" class="btn" id="tt-down">下移</button>
+            <button type="button" class="btn tt-wide" id="tt-drop">落底</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tt-toolbar">
+        <button type="button" class="btn btn-primary" id="tt-pause">暂停</button>
+        <button type="button" class="btn" id="tt-restart">重新开始</button>
+      </div>
+
+      <p class="tt-tips">玩法：左右方向键移动，上方向键或 X 旋转，下方向键软降，空格直接落底，P 暂停或继续。消 1 / 2 / 3 / 4 行分别得 100 / 300 / 500 / 800 分并乘以当前等级，每消 10 行升一级，下落速度随之加快。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-tetris.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>反应力测试 · HuaYYi 工具箱</title>
+  <meta name="description" content="5 轮反应速度测试，等待区域变绿后立即点击，记录每轮用时、平均值与最佳成绩。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .rt-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rt-round {
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .rt-best {
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--text-3);
+    }
+    .rt-best b {
+      color: var(--primary);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rt-toolbar .btn { flex: none; }
+
+    .rt-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 280px;
+      margin-top: 16px;
+      padding: 26px 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-soft);
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .rt-zone:focus-visible {
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .rt-zone.is-waiting {
+      background: #1f2937;
+      border-color: #111827;
+      color: #ffffff;
+    }
+    .rt-zone.is-ready {
+      background: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+    .rt-zone.is-early {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .rt-zone.is-round {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .rt-zone.is-done {
+      background: rgba(16, 185, 129, .1);
+      border-color: rgba(16, 185, 129, .45);
+      color: #047857;
+    }
+
+    .rt-status {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: .5px;
+    }
+    .rt-sub {
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: .85;
+    }
+
+    .rt-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .rt-stat {
+      flex: 1 1 120px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      font-size: 12px;
+      color: var(--text-3);
+      line-height: 1.4;
+    }
+    .rt-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rt-result {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--primary-light);
+    }
+    .rt-result[hidden] { display: none; }
+    .rt-result p {
+      flex: 1 1 220px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .rt-result .btn { flex: none; }
+
+    .rt-hint {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .rt-zone { min-height: 220px; padding: 20px 16px; }
+      .rt-status { font-size: 27px; }
+      .rt-best { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>反应力测试</span>
+    </nav>
+    <div class="tool-head">
+      <h1>反应力测试</h1>
+      <p class="lead">共 5 轮，等待区域变绿后尽快点击，看看你的平均反应时间有多快。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="rt-toolbar">
+        <span class="rt-round" id="rt-round">第 — / 5 轮</span>
+        <span class="rt-best">最佳平均<b id="rt-best">—</b></span>
+        <button type="button" class="btn btn-primary" id="rt-start">开始测试</button>
+        <button type="button" class="btn" id="rt-restart">重新开始</button>
+      </div>
+
+      <div class="rt-zone is-idle" id="rt-zone" tabindex="0" role="button" aria-label="反应测试点击区域">
+        <p class="rt-status" id="rt-status" aria-live="polite">准备开始</p>
+        <p class="rt-sub" id="rt-sub">点击“开始测试”，等待区域变绿后立即点击</p>
+      </div>
+
+      <div class="rt-stats">
+        <span class="rt-stat">本轮<b id="rt-last">—</b></span>
+        <span class="rt-stat">平均<b id="rt-avg">—</b></span>
+        <span class="rt-stat">最好一轮<b id="rt-min">—</b></span>
+      </div>
+
+      <div class="rt-result" id="rt-result" hidden>
+        <p id="rt-result-text"></p>
+        <button type="button" class="btn btn-primary" id="rt-again">再来一次</button>
+      </div>
+
+      <p class="rt-hint">玩法：点击“开始测试”后区域会先变成深色，随机等待 1.2 至 4 秒后变绿；变绿后立即点击区域或按空格键。提前点击会提示“太早了”，本轮不计分并重新等待。全部 5 轮结束后显示平均反应时间与最好一轮，最佳平均成绩保存在本地浏览器。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-reaction.js"></script>
+</body>
+</html>

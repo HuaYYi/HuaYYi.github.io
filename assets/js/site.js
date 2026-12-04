@@ -27,6 +27,7 @@
     '文本': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>',
     '开发': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>',
     '趣味': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.9L12 3z"/></svg>',
+    '小游戏': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6h9A4.5 4.5 0 0 1 21 10.5v3A4.5 4.5 0 0 1 16.5 18c-1.4 0-2.3-.7-3.1-1.5h-2.8C9.8 17.3 8.9 18 7.5 18A4.5 4.5 0 0 1 3 13.5v-3A4.5 4.5 0 0 1 7.5 6z"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r="1"/><circle cx="18" cy="13" r="1"/></svg>',
     '实用': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h2"/><path d="M14 11h2"/><path d="M8 15h2"/><path d="M14 15h2"/><path d="M8 19h2"/><path d="M14 19h2"/></svg>',
     '其他': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 12h18"/></svg>'
   };
@@ -94,11 +95,19 @@
     return ICONS[category] || ICONS['其他'];
   }
 
+  function normalizePath(value) {
+    return String(value || '/')
+      .split('?')[0]
+      .split('#')[0]
+      .replace(/\/index\.html$/i, '/')
+      .replace(/\.html$/i, '');
+  }
+
   function isActive(url) {
-    var target = String(url || '').split('?')[0].split('#')[0];
-    var path = location.pathname;
+    var target = normalizePath(url);
+    var path = normalizePath(location.pathname);
     if (target === '/' || target === '') {
-      return path === '/' || path === '/index.html';
+      return path === '/';
     }
     return path === target || path.indexOf(target + '/') === 0;
   }
@@ -325,7 +334,7 @@
   /* ---------- 工具列表 ---------- */
   function cardHtml(tool) {
     var category = tool.category || '其他';
-    return '<a class="tool-card" href="' + attr(tool.url) + '">' +
+    return '<a class="tool-card" href="' + attr(normalizePath(tool.url)) + '">' +
       '<span class="tool-ico">' + iconFor(category) + '</span>' +
       '<h3>' + esc(tool.name) + '</h3>' +
       '<p>' + esc(tool.description || '') + '</p>' +
@@ -434,7 +443,8 @@
 
   /* ---------- 站内软导航：导航与工具箱之间切换不整页刷新 ---------- */
   function isSoftPage(path) {
-    return path === '/' || path === '/tools/' || path === '/tools/index.html';
+    var normalized = normalizePath(path);
+    return normalized === '/' || normalized === '/tools/';
   }
 
   function prefetchPage(path) {

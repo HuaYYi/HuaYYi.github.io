@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>狼吃羊 · HuaYYi 工具箱</title>
+  <meta name="description" content="3 只狼对 15 只羊的 5×5 不对称对战棋，羊先走，狼跳吃，狼吃光羊或羊困死狼分胜负。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ws-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ws-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-size: 12.5px;
+    }
+    .ws-badge strong { color: var(--text); font-weight: 600; }
+    .ws-badge.turn { color: var(--primary); border-color: var(--primary); background: var(--primary-light); }
+
+    .ws-controls {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .ws-controls .field { min-width: 150px; }
+    .ws-controls .spacer { flex: 1; }
+
+    .ws-message {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 13px;
+      line-height: 1.7;
+      min-height: 44px;
+    }
+    .ws-message.win {
+      color: #047857;
+      background: rgba(16, 185, 129, .08);
+      border-color: rgba(16, 185, 129, .3);
+    }
+    .ws-message.lose {
+      color: #b91c1c;
+      background: rgba(220, 38, 38, .07);
+      border-color: rgba(220, 38, 38, .28);
+    }
+
+    .ws-board-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+    .ws-board {
+      width: min(100%, 520px);
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--bg-soft);
+    }
+    .ws-grid {
+      position: relative;
+      aspect-ratio: 1 / 1;
+    }
+    .ws-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .ws-lines line {
+      stroke: var(--border-strong);
+      stroke-width: 1.4;
+      vector-effect: non-scaling-stroke;
+    }
+    .ws-points {
+      position: absolute;
+      inset: 0;
+    }
+    .ws-point {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: clamp(26px, 7.4vw, 42px);
+      height: clamp(26px, 7.4vw, 42px);
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      cursor: default;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .ws-point.can-move { cursor: pointer; }
+    .ws-stone {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-sizing: border-box;
+      transition: transform .12s ease;
+    }
+    .ws-point.sheep .ws-stone {
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      box-shadow: inset 0 -2px 4px rgba(15, 23, 42, .12), 0 1px 3px rgba(15, 23, 42, .16);
+    }
+    .ws-point.wolf .ws-stone {
+      background: #1f2937;
+      border: 2px solid #111827;
+      box-shadow: inset 0 -2px 4px rgba(255, 255, 255, .12), 0 2px 5px rgba(15, 23, 42, .28);
+    }
+    .ws-point.selected .ws-stone {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .ws-point.target::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 26%;
+      height: 26%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--primary);
+      opacity: .72;
+    }
+    .ws-point.target.capture::after {
+      width: 36%;
+      height: 36%;
+      background: #dc2626;
+      opacity: .85;
+    }
+    .ws-point.last .ws-stone {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .35);
+    }
+    .ws-point:disabled { cursor: default; }
+    .ws-point:focus-visible { outline: none; }
+    .ws-point:focus-visible .ws-stone { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+    .ws-hint {
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.8;
+    }
+    .ws-hint b { color: var(--text-2); font-weight: 600; }
+
+    @media (max-width: 560px) {
+      .ws-board { padding: 18px; }
+      .ws-controls .field { flex: 1 1 130px; min-width: 0; }
+      .ws-controls .spacer { display: none; }
+      .ws-controls .btn { flex: 1 1 auto; }
+      .ws-badge { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>狼吃羊</span>
+    </nav>
+    <div class="tool-head">
+      <h1>狼吃羊</h1>
+      <p class="lead">3 只狼对 15 只羊的 5×5 不对称对抗棋。羊先走，负责围堵；狼跳吃，一次吃一只。狼吃光全部羊获胜，羊把三只狼都困住也获胜。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="ws-top">
+        <span class="ws-badge turn" id="ws-turn">轮到羊</span>
+        <span class="ws-badge">羊 <strong id="ws-sheep">15</strong></span>
+        <span class="ws-badge">步数 <strong id="ws-moves">0</strong></span>
+      </div>
+
+      <div class="ws-controls">
+        <label class="field">
+          <span>对战模式</span>
+          <select id="ws-mode">
+            <option value="ai">人机对战</option>
+            <option value="pvp">双人对战</option>
+          </select>
+        </label>
+        <label class="field" id="ws-side-wrap">
+          <span>我执</span>
+          <select id="ws-side">
+            <option value="wolf">狼</option>
+            <option value="sheep">羊</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="ws-resign">认输</button>
+        <button type="button" class="btn btn-primary" id="ws-restart">重新开始</button>
+      </div>
+
+      <div class="ws-message" id="ws-message" aria-live="polite">羊先走：点击一只羊，再点击相邻空点移动。</div>
+
+      <div class="ws-board-wrap">
+        <div class="ws-board">
+          <div class="ws-grid">
+            <svg class="ws-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="0" x2="100" y2="0"></line>
+              <line x1="0" y1="25" x2="100" y2="25"></line>
+              <line x1="0" y1="50" x2="100" y2="50"></line>
+              <line x1="0" y1="75" x2="100" y2="75"></line>
+              <line x1="0" y1="100" x2="100" y2="100"></line>
+              <line x1="0" y1="0" x2="0" y2="100"></line>
+              <line x1="25" y1="0" x2="25" y2="100"></line>
+              <line x1="50" y1="0" x2="50" y2="100"></line>
+              <line x1="75" y1="0" x2="75" y2="100"></line>
+              <line x1="100" y1="0" x2="100" y2="100"></line>
+            </svg>
+            <div class="ws-points" id="ws-points" role="group" aria-label="狼吃羊棋盘"></div>
+          </div>
+        </div>
+      </div>
+
+      <p class="ws-hint">
+        玩法：双方轮流沿横竖线走一格。羊可以向前后左右任意方向移动，不能吃子；狼走到相邻空点，或跳过紧邻的一只羊落到其正后方空点，把这只羊吃掉（每回合最多吃一只）。<b>狼吃光全部 15 只羊获胜；三只狼都无路可走时羊获胜。</b>
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-wolf-sheep.js"></script>
+</body>
+</html>

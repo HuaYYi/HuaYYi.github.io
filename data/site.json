@@ -1,4 +1,4 @@
-{
+﻿{
   "site": {
     "name": "HuaYYi",
     "title": "HuaYYi 工具箱",
@@ -29,537 +29,597 @@
   "tools": [
     {
       "name": "PDF 转图片",
-      "url": "/tools/pdf-to-image.html",
+      "url": "/tools/pdf-to-image",
       "category": "PDF",
       "description": "把 PDF 每一页导出为 JPG 或 PNG 图片。"
     },
     {
       "name": "图片转 PDF",
-      "url": "/tools/image-to-pdf.html",
+      "url": "/tools/image-to-pdf",
       "category": "PDF",
       "description": "多张图片合成一个 PDF，可调整页面与边距。"
     },
     {
       "name": "合并 PDF",
-      "url": "/tools/merge-pdf.html",
+      "url": "/tools/merge-pdf",
       "category": "PDF",
       "description": "把多个 PDF 按顺序合并成一个文件。"
     },
     {
       "name": "拆分 PDF",
-      "url": "/tools/split-pdf.html",
+      "url": "/tools/split-pdf",
       "category": "PDF",
       "description": "按页或按范围拆分成多个 PDF。"
     },
     {
       "name": "排列页面",
-      "url": "/tools/organize-pdf.html",
+      "url": "/tools/organize-pdf",
       "category": "PDF",
       "description": "拖动排序、删除页面，重新生成 PDF。"
     },
     {
       "name": "旋转 PDF",
-      "url": "/tools/rotate-pdf.html",
+      "url": "/tools/rotate-pdf",
       "category": "PDF",
       "description": "把全部或指定页面旋转 90 / 180 / 270 度。"
     },
     {
       "name": "视频压缩",
-      "url": "/tools/video-compress.html",
+      "url": "/tools/video-compress",
       "category": "视频",
       "description": "在浏览器本地压缩视频，可调分辨率、帧率与质量。"
     },
     {
       "name": "图片压缩",
-      "url": "/tools/compress-image.html",
+      "url": "/tools/compress-image",
       "category": "图片",
       "description": "批量压缩 JPG、PNG、WebP，可调质量与尺寸。"
     },
     {
       "name": "图片格式转换",
-      "url": "/tools/convert-image.html",
+      "url": "/tools/convert-image",
       "category": "图片",
       "description": "PNG、JPG、WebP 互转，支持批量与质量调节。"
     },
     {
       "name": "图片加水印",
-      "url": "/tools/watermark-image.html",
+      "url": "/tools/watermark-image",
       "category": "图片",
       "description": "给图片添加文字水印，可调位置、透明度与角度。"
     },
     {
       "name": "证件照裁剪",
-      "url": "/tools/id-photo-crop.html",
+      "url": "/tools/id-photo-crop",
       "category": "图片",
       "description": "按一寸、二寸等规格裁剪证件照，导出 300 DPI。"
     },
     {
       "name": "证件照排版打印",
-      "url": "/tools/id-photo-print.html",
+      "url": "/tools/id-photo-print",
       "category": "图片",
       "description": "把证件照排到 6 寸相纸或 A4，生成可打印 PDF。"
     },
     {
       "name": "Favicon 制作",
-      "url": "/tools/favicon.html",
+      "url": "/tools/favicon",
       "category": "图片",
       "description": "生成多尺寸 favicon 与 .ico 文件。"
     },
     {
       "name": "App 图标制作",
-      "url": "/tools/app-icon.html",
+      "url": "/tools/app-icon",
       "category": "图片",
       "description": "批量生成 iOS、Android 各尺寸应用图标。"
     },
     {
       "name": "二维码生成",
-      "url": "/tools/qrcode.html",
+      "url": "/tools/qrcode",
       "category": "图片",
       "description": "生成可自定义颜色、尺寸和 Logo 的二维码。"
     },
     {
       "name": "图片转 Base64",
-      "url": "/tools/image-base64.html",
+      "url": "/tools/image-base64",
       "category": "图片",
       "description": "把图片转成 Data URL、CSS 或 HTML 片段。"
     },
     {
       "name": "模板拼图",
-      "url": "/tools/collage.html",
+      "url": "/tools/collage",
       "category": "图片",
       "description": "34 套模板，支持格内拖动缩放、缩略图换位，导出 PNG 或 JPG。"
     },
     {
       "name": "Markdown 编辑器",
-      "url": "/tools/markdown.html",
+      "url": "/tools/markdown",
       "category": "文本",
       "description": "实时预览 Markdown，可导出 Markdown 与 HTML。"
     },
     {
       "name": "文本对比",
-      "url": "/tools/diff-text.html",
+      "url": "/tools/diff-text",
       "category": "文本",
       "description": "逐行比较两段文本，高亮新增与删除内容。"
     },
     {
       "name": "字数统计",
-      "url": "/tools/word-count.html",
+      "url": "/tools/word-count",
       "category": "文本",
       "description": "统计字符、中文字数、单词、行数与阅读时长。"
     },
     {
       "name": "字幕格式转换",
-      "url": "/tools/subtitle-convert.html",
+      "url": "/tools/subtitle-convert",
       "category": "文本",
       "description": "SRT、VTT、ASS 字幕格式互相转换。"
     },
     {
       "name": "简繁转换",
-      "url": "/tools/zh-convert.html",
+      "url": "/tools/zh-convert",
       "category": "文本",
       "description": "简体与繁体（含台湾、香港用字）互转。"
     },
     {
       "name": "汉字转拼音",
-      "url": "/tools/pinyin.html",
+      "url": "/tools/pinyin",
       "category": "文本",
       "description": "汉字转拼音，支持声调、首字母与分词。"
     },
     {
       "name": "时间戳转换",
-      "url": "/tools/timestamp.html",
+      "url": "/tools/timestamp",
       "category": "开发",
       "description": "时间戳与日期互转，支持秒、毫秒和多个时区。"
     },
     {
       "name": "JSON 格式化",
-      "url": "/tools/json-format.html",
+      "url": "/tools/json-format",
       "category": "开发",
       "description": "格式化、压缩、校验 JSON，可按键名排序。"
     },
     {
       "name": "YAML 转换",
-      "url": "/tools/yaml.html",
+      "url": "/tools/yaml",
       "category": "开发",
       "description": "YAML 与 JSON 双向转换，带语法校验。"
     },
     {
       "name": "XML 格式化",
-      "url": "/tools/xml-format.html",
+      "url": "/tools/xml-format",
       "category": "开发",
       "description": "格式化、压缩并校验 XML。"
     },
     {
       "name": "正则测试",
-      "url": "/tools/regex-test.html",
+      "url": "/tools/regex-test",
       "category": "开发",
       "description": "实时测试正则表达式，高亮匹配与捕获组。"
     },
     {
       "name": "文件 Hash",
-      "url": "/tools/file-hash.html",
+      "url": "/tools/file-hash",
       "category": "开发",
       "description": "计算文件的 MD5、SHA-1、SHA-256、SHA-512。"
     },
     {
       "name": "UUID 生成",
-      "url": "/tools/uuid.html",
+      "url": "/tools/uuid",
       "category": "开发",
       "description": "批量生成 UUID v4，可去连字符或转大写。"
     },
     {
       "name": "进制转换",
-      "url": "/tools/base-convert.html",
+      "url": "/tools/base-convert",
       "category": "开发",
       "description": "二、八、十、十六及自定义进制互转，附金额大写。"
     },
     {
       "name": "颜色工具",
-      "url": "/tools/color.html",
+      "url": "/tools/color",
       "category": "开发",
       "description": "HEX、RGB、HSL 互转，生成明暗色板。"
     },
     {
       "name": "文字加密解密",
-      "url": "/tools/text-crypt.html",
+      "url": "/tools/text-crypt",
       "category": "开发",
       "description": "用口令在本地加密、解密文字，AES-GCM。"
     },
     {
       "name": "摩斯电码",
-      "url": "/tools/morse.html",
+      "url": "/tools/morse",
       "category": "趣味",
       "description": "文本与摩斯电码互转，可播放音频。"
     },
     {
       "name": "格子纸",
-      "url": "/tools/grid-paper.html",
+      "url": "/tools/grid-paper",
       "category": "趣味",
       "description": "生成可打印的方格、横线或点阵纸。"
     },
     {
       "name": "提词器",
-      "url": "/tools/teleprompter.html",
+      "url": "/tools/teleprompter",
       "category": "趣味",
       "description": "全屏滚动提词，可调速度、字号与镜像。"
     },
     {
       "name": "手持弹幕",
-      "url": "/tools/danmu.html",
+      "url": "/tools/danmu",
       "category": "趣味",
       "description": "全屏大字滚动，手机横屏当灯牌用。"
     },
     {
       "name": "节日头像",
-      "url": "/tools/festival-avatar.html",
+      "url": "/tools/festival-avatar",
       "category": "趣味",
       "description": "给头像加节日主题圆环与角标，导出 PNG。"
     },
     {
       "name": "PDF 加页码",
-      "url": "/tools/pdf-page-number.html",
+      "url": "/tools/pdf-page-number",
       "category": "PDF",
       "description": "给 PDF 添加页码，可设位置、起始页和格式。"
     },
     {
       "name": "PDF 加水印",
-      "url": "/tools/pdf-watermark.html",
+      "url": "/tools/pdf-watermark",
       "category": "PDF",
       "description": "给 PDF 添加文字水印，支持平铺与透明度。"
     },
     {
       "name": "在线白板",
-      "url": "/tools/whiteboard.html",
+      "url": "/tools/whiteboard",
       "category": "图片",
       "description": "自由书写、涂鸦，支持撤销重做和导出 PNG。"
     },
     {
       "name": "科学计算器",
-      "url": "/tools/calculator.html",
+      "url": "/tools/calculator",
       "category": "实用",
       "description": "支持括号、幂、三角函数、历史记录与键盘输入。"
     },
     {
       "name": "单位换算",
-      "url": "/tools/unit-convert.html",
+      "url": "/tools/unit-convert",
       "category": "实用",
       "description": "长度、重量、面积、体积、温度等八类单位换算。"
     },
     {
       "name": "贷款计算器",
-      "url": "/tools/loan-calculator.html",
+      "url": "/tools/loan-calculator",
       "category": "实用",
       "description": "计算等额本息与等额本金的月供和利息明细。"
     },
     {
       "name": "个税计算器",
-      "url": "/tools/tax-calculator.html",
+      "url": "/tools/tax-calculator",
       "category": "实用",
       "description": "按月收入估算全年个税与每月实发工资。"
     },
     {
       "name": "健康计算器",
-      "url": "/tools/health-calculator.html",
+      "url": "/tools/health-calculator",
       "category": "实用",
       "description": "计算 BMI、基础代谢与每日热量需求。"
     },
     {
       "name": "日期计算器",
-      "url": "/tools/date-calculator.html",
+      "url": "/tools/date-calculator",
       "category": "实用",
       "description": "日期间隔、日期推算与年龄计算。"
     },
     {
       "name": "电子签名",
-      "url": "/tools/signature.html",
+      "url": "/tools/signature",
       "category": "图片",
       "description": "手写签名，可裁剪空白并导出透明 PNG。"
     },
     {
       "name": "音频剪辑",
-      "url": "/tools/audio-trim.html",
+      "url": "/tools/audio-trim",
       "category": "实用",
       "description": "可视化裁剪音频片段并导出 WAV，本地处理。"
     },
     {
       "name": "字帖生成器",
-      "url": "/tools/copybook.html",
+      "url": "/tools/copybook",
       "category": "实用",
       "description": "生成田字格、米字格字帖，可打印或导出 PNG。"
     },
     {
       "name": "多通道计时器",
-      "url": "/tools/multi-timer.html",
+      "url": "/tools/multi-timer",
       "category": "实用",
       "description": "同时运行多个倒计时，带声音提醒与本地保存。"
     },
     {
       "name": "条形码生成",
-      "url": "/tools/barcode.html",
+      "url": "/tools/barcode",
       "category": "图片",
       "description": "Code128、EAN-13 等条形码生成，可下载 PNG。"
     },
     {
       "name": "占位图片",
-      "url": "/tools/placeholder-image.html",
+      "url": "/tools/placeholder-image",
       "category": "图片",
       "description": "按尺寸和颜色生成占位图，支持 PNG/JPEG/WebP。"
     },
     {
       "name": "图片信息查看",
-      "url": "/tools/image-info.html",
+      "url": "/tools/image-info",
       "category": "图片",
       "description": "查看尺寸、格式、文件大小与 JPEG EXIF 信息。"
     },
     {
       "name": "切图工具",
-      "url": "/tools/image-slicer.html",
+      "url": "/tools/image-slicer",
       "category": "图片",
       "description": "按网格或固定尺寸裁切图片，打包下载 ZIP。"
     },
     {
       "name": "GIF 工具",
-      "url": "/tools/gif-tools.html",
+      "url": "/tools/gif-tools",
       "category": "图片",
       "description": "裁剪、缩放、分割 GIF 动图，保留动画。"
     },
     {
       "name": "图片文字识别",
-      "url": "/tools/ocr.html",
+      "url": "/tools/ocr",
       "category": "图片",
       "description": "识别图片中的中英文文字，支持导出 TXT。"
     },
     {
       "name": "字体预览",
-      "url": "/tools/font-preview.html",
+      "url": "/tools/font-preview",
       "category": "开发",
       "description": "多字体对比预览，复制 CSS 字体设置。"
     },
     {
       "name": "坐标转换",
-      "url": "/tools/coordinate-convert.html",
+      "url": "/tools/coordinate-convert",
       "category": "开发",
       "description": "WGS84、GCJ-02、BD-09 坐标互转。"
     },
     {
       "name": "CIDR 计算器",
-      "url": "/tools/cidr-calculator.html",
+      "url": "/tools/cidr-calculator",
       "category": "开发",
       "description": "计算网段、掩码、广播地址与可用主机范围。"
     },
     {
       "name": "crontab 时间计算",
-      "url": "/tools/crontab.html",
+      "url": "/tools/crontab",
       "category": "开发",
       "description": "解析 crontab 表达式并列出下次执行时间。"
     },
     {
       "name": "代码着色",
-      "url": "/tools/code-highlight.html",
+      "url": "/tools/code-highlight",
       "category": "开发",
       "description": "代码语法高亮，支持多语言与主题。"
     },
     {
       "name": "Mermaid 编辑器",
-      "url": "/tools/mermaid.html",
+      "url": "/tools/mermaid",
       "category": "开发",
       "description": "流程图、时序图等 Mermaid 图表实时预览。"
     },
     {
       "name": "前端代码格式化",
-      "url": "/tools/frontend-format.html",
+      "url": "/tools/frontend-format",
       "category": "开发",
       "description": "HTML/CSS/JS 格式化与压缩。"
     },
     {
       "name": "Curl 转代码",
-      "url": "/tools/curl-convert.html",
+      "url": "/tools/curl-convert",
       "category": "开发",
       "description": "把 curl 命令转换为 fetch、axios、Python、Go。"
     },
     {
       "name": "User-Agent 分析",
-      "url": "/tools/ua-parser.html",
+      "url": "/tools/ua-parser",
       "category": "开发",
       "description": "解析浏览器、系统、设备与爬虫信息。"
     },
     {
       "name": "Punycode 转换",
-      "url": "/tools/punycode.html",
+      "url": "/tools/punycode",
       "category": "开发",
       "description": "中文域名与 Punycode 互转。"
     },
     {
       "name": "htpasswd 生成",
-      "url": "/tools/htpasswd.html",
+      "url": "/tools/htpasswd",
       "category": "开发",
       "description": "生成 SHA-1、apr1-MD5 格式的 htpasswd 条目。"
     },
     {
       "name": "批量重命名",
-      "url": "/tools/batch-rename.html",
+      "url": "/tools/batch-rename",
       "category": "开发",
       "description": "按规则批量重命名文件并打包下载。"
     },
     {
       "name": "分数计算器",
-      "url": "/tools/fraction-calculator.html",
+      "url": "/tools/fraction-calculator",
       "category": "实用",
       "description": "分数四则运算、约分与带分数转换。"
     },
     {
       "name": "纸张与纸箱尺寸",
-      "url": "/tools/paper-box.html",
+      "url": "/tools/paper-box",
       "category": "实用",
       "description": "查询纸张规格，计算纸箱展开尺寸与体积。"
     },
     {
       "name": "节拍器",
-      "url": "/tools/metronome.html",
+      "url": "/tools/metronome",
       "category": "趣味",
       "description": "可调 BPM、拍号与重音的在线节拍器。"
     },
     {
       "name": "吉他调音器",
-      "url": "/tools/guitar-tuner.html",
+      "url": "/tools/guitar-tuner",
       "category": "趣味",
       "description": "麦克风检测音高，标准六弦调音。"
     },
     {
       "name": "ASCII 画",
-      "url": "/tools/ascii-art.html",
+      "url": "/tools/ascii-art",
       "category": "趣味",
       "description": "把图片转换成字符画，可复制或下载。"
     },
     {
       "name": "PDF 文本提取",
-      "url": "/tools/pdf-text-extract.html",
+      "url": "/tools/pdf-text-extract",
       "category": "PDF",
       "description": "按页提取 PDF 文字，复制或导出 TXT。"
     },
     {
       "name": "PDF 签名盖章",
-      "url": "/tools/pdf-sign.html",
+      "url": "/tools/pdf-sign",
       "category": "PDF",
       "description": "添加签名或印章，拖拽定位并应用到指定页面。"
     },
     {
       "name": "PDF 页面裁剪",
-      "url": "/tools/pdf-crop.html",
+      "url": "/tools/pdf-crop",
       "category": "PDF",
       "description": "裁掉白边或指定区域，批量应用到页面。"
     },
     {
       "name": "PDF 拼版打印",
-      "url": "/tools/pdf-nup.html",
+      "url": "/tools/pdf-nup",
       "category": "PDF",
       "description": "将多页拼到一张纸，支持 2/4/6/9 拼版。"
     },
     {
       "name": "PDF 元数据编辑",
-      "url": "/tools/pdf-metadata.html",
+      "url": "/tools/pdf-metadata",
       "category": "PDF",
       "description": "查看和修改标题、作者、主题等元数据。"
     },
     {
       "name": "PDF 附件管理",
-      "url": "/tools/pdf-attachments.html",
+      "url": "/tools/pdf-attachments",
       "category": "PDF",
       "description": "提取、添加或删除 PDF 内嵌附件。"
     },
     {
       "name": "PDF 表单填写",
-      "url": "/tools/pdf-form.html",
+      "url": "/tools/pdf-form",
       "category": "PDF",
       "description": "填写 AcroForm 表单，导出可编辑或扁平化 PDF。"
     },
     {
       "name": "PDF 转长图",
-      "url": "/tools/pdf-long-image.html",
+      "url": "/tools/pdf-long-image",
       "category": "PDF",
       "description": "将多页 PDF 纵向拼接为长图。"
     },
     {
       "name": "PDF 页眉页脚",
-      "url": "/tools/pdf-header-footer.html",
+      "url": "/tools/pdf-header-footer",
       "category": "PDF",
       "description": "添加自定义页眉页脚、日期和页码。"
     },
     {
       "name": "PDF 页面对比",
-      "url": "/tools/pdf-compare.html",
+      "url": "/tools/pdf-compare",
       "category": "PDF",
       "description": "逐页对比两份 PDF 并高亮视觉差异。"
     },
     {
       "name": "PDF 转 Word",
-      "url": "/tools/pdf-to-word.html",
+      "url": "/tools/pdf-to-word",
       "category": "PDF",
       "description": "提取 PDF 文字并生成可编辑 DOCX。"
     },
     {
       "name": "PDF 转 Excel",
-      "url": "/tools/pdf-to-excel.html",
+      "url": "/tools/pdf-to-excel",
       "category": "PDF",
       "description": "按文字位置重建表格并导出 XLSX。"
     },
     {
       "name": "PDF 转 PPT",
-      "url": "/tools/pdf-to-ppt.html",
+      "url": "/tools/pdf-to-ppt",
       "category": "PDF",
       "description": "每页 PDF 转换为一张 PPT 幻灯片。"
     },
     {
       "name": "PDF 优化压缩",
-      "url": "/tools/pdf-compress.html",
+      "url": "/tools/pdf-compress",
       "category": "PDF",
       "description": "无损优化 PDF，或选择图片化压缩减小体积。"
     },
     {
       "name": "PDF 加密解密",
-      "url": "/tools/pdf-protect.html",
+      "url": "/tools/pdf-protect",
       "category": "PDF",
       "description": "使用 AES 加密或通过密码解密 PDF。"
+    },
+    {
+      "name": "2048",
+      "url": "/tools/2048",
+      "category": "小游戏",
+      "description": "滑动合并数字方块，挑战合成 2048。"
+    },
+    {
+      "name": "扫雷",
+      "url": "/tools/minesweeper",
+      "category": "小游戏",
+      "description": "经典扫雷，支持难度选择、计时与插旗。"
+    },
+    {
+      "name": "数独",
+      "url": "/tools/sudoku",
+      "category": "小游戏",
+      "description": "随机生成数独题目，支持难度、检查与提示。"
+    },
+    {
+      "name": "贪吃蛇",
+      "url": "/tools/snake",
+      "category": "小游戏",
+      "description": "键盘或触摸控制，吃到食物不断变长。"
+    },
+    {
+      "name": "俄罗斯方块",
+      "url": "/tools/tetris",
+      "category": "小游戏",
+      "description": "经典方块下落，旋转、消行与加速。"
+    },
+    {
+      "name": "五子棋",
+      "url": "/tools/gomoku",
+      "category": "小游戏",
+      "description": "15 路棋盘，支持人机对战与双人模式。"
+    },
+    {
+      "name": "狼吃羊",
+      "url": "/tools/wolf-sheep",
+      "category": "小游戏",
+      "description": "3 只狼对 15 只羊的不对称棋，羊先走，狼跳吃。"
+    },
+    {
+      "name": "记忆翻牌",
+      "url": "/tools/memory-match",
+      "category": "小游戏",
+      "description": "翻开卡片配对，记录步数与用时。"
+    },
+    {
+      "name": "打字练习",
+      "url": "/tools/typing-test",
+      "category": "小游戏",
+      "description": "限时英文打字，统计速度与准确率。"
+    },
+    {
+      "name": "反应力测试",
+      "url": "/tools/reaction-test",
+      "category": "小游戏",
+      "description": "看到颜色变化立即点击，测试平均反应速度。"
     }
   ],
   "navLinks": [

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数独 · HuaYYi 工具箱</title>
+  <meta name="description" content="在线数独小游戏，随机生成唯一解题目，支持简单、中等、困难难度，键盘与触摸输入、检查与提示。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .sd-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .sd-bar .field { min-width: 150px; }
+    .sd-meta {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
+    }
+    .sd-stat {
+      min-width: 88px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+      text-align: center;
+    }
+    .sd-stat span {
+      display: block;
+      font-size: 11.5px;
+      letter-spacing: .5px;
+      color: var(--text-3);
+    }
+    .sd-stat strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.4;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sd-board {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: repeat(9, minmax(0, 1fr));
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 20px auto 0;
+      border: 2px solid var(--text-2);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+      outline: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .sd-board:focus { box-shadow: 0 0 0 3px var(--primary-light); }
+    .sd-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      border-right: 1px solid var(--border-strong);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--primary);
+      font-size: clamp(15px, 4.6vw, 25px);
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      background: var(--surface);
+      transition: background .12s;
+    }
+    .sd-cell:nth-child(9n) { border-right: none; }
+    .sd-cell:nth-last-child(-n + 9) { border-bottom: none; }
+    .sd-cell.sd-br { border-right: 2px solid var(--text-2); }
+    .sd-cell.sd-bb { border-bottom: 2px solid var(--text-2); }
+
+    .sd-cell.sd-given {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .sd-cell.sd-peer { background: var(--primary-light); }
+    .sd-cell.sd-selected {
+      background: var(--primary-light);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .sd-cell.sd-conflict { color: #dc2626; }
+    .sd-cell.sd-wrong {
+      background: rgba(220, 38, 38, .14);
+      color: #dc2626;
+    }
+
+    .sd-pad {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin: 16px auto 0;
+    }
+    .sd-num {
+      height: 44px;
+      padding: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .sd-num:hover,
+    .sd-num:active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .sd-clear { font-size: 13px; font-weight: 500; }
+
+    .sd-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .sd-actions .btn { min-width: 96px; }
+
+    .sd-status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 13.5px;
+      text-align: center;
+      color: var(--text-2);
+    }
+    .sd-status.good {
+      color: #047857;
+      font-weight: 600;
+    }
+    .sd-status.bad {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+    .sd-hint {
+      margin-top: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .sd-meta {
+        margin-left: 0;
+        width: 100%;
+      }
+      .sd-stat { flex: 1; }
+      .sd-num { height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>数独</span>
+    </nav>
+    <div class="tool-head">
+      <h1>数独</h1>
+      <p class="lead">随机生成有唯一解的数独题目，支持三种难度、键盘与触摸输入，随时检查错误或获取提示。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="sd-bar">
+        <label class="field">
+          <span>难度</span>
+          <select id="sd-level">
+            <option value="easy" selected>简单（45 个提示数）</option>
+            <option value="medium">中等（34 个提示数）</option>
+            <option value="hard">困难（28 个提示数）</option>
+          </select>
+        </label>
+        <div class="sd-meta">
+          <div class="sd-stat">
+            <span>最佳</span>
+            <strong id="sd-best">--:--</strong>
+          </div>
+          <div class="sd-stat">
+            <span>用时</span>
+            <strong id="sd-timer">00:00</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-board" id="sd-board" role="grid" aria-label="数独棋盘" tabindex="0"></div>
+
+      <div class="sd-pad" id="sd-pad">
+        <button type="button" class="sd-num" data-num="1">1</button>
+        <button type="button" class="sd-num" data-num="2">2</button>
+        <button type="button" class="sd-num" data-num="3">3</button>
+        <button type="button" class="sd-num" data-num="4">4</button>
+        <button type="button" class="sd-num" data-num="5">5</button>
+        <button type="button" class="sd-num" data-num="6">6</button>
+        <button type="button" class="sd-num" data-num="7">7</button>
+        <button type="button" class="sd-num" data-num="8">8</button>
+        <button type="button" class="sd-num" data-num="9">9</button>
+        <button type="button" class="sd-num sd-clear" data-num="0">清除</button>
+      </div>
+
+      <div class="sd-actions">
+        <button type="button" class="btn" id="sd-check">检查</button>
+        <button type="button" class="btn" id="sd-hint">提示</button>
+        <button type="button" class="btn btn-primary" id="sd-new">新游戏</button>
+      </div>
+
+      <p class="sd-status" id="sd-status" aria-live="polite">点击格子后输入数字，或使用下方数字键</p>
+      <p class="sd-hint">玩法：点击选中格子，用数字键 1-9 或下方数字键盘填入，Backspace 清除，方向键移动选中格。同一行、列、宫内的重复数字会标红；点击“检查”可标记与正确答案不符的数字，点击“提示”会自动填入一个正确数字。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-sudoku.js"></script>
+</body>
+</html>

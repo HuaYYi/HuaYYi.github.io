@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>记忆翻牌 · HuaYYi 工具箱</title>
+  <meta name="description" content="16 张卡片 8 对符号的记忆配对游戏，记录步数、用时与历史最佳成绩。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .mm-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .mm-stats {
+      display: flex;
+      align-items: flex-end;
+      gap: 22px;
+      flex-wrap: wrap;
+      margin-right: auto;
+    }
+    .mm-stat {
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.3;
+    }
+    .mm-stat b {
+      display: block;
+      margin-top: 2px;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .mm-toolbar .btn { flex: none; }
+
+    .mm-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin: 20px auto 0;
+      max-width: 520px;
+    }
+
+    .mm-card {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: transparent;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      perspective: 800px;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mm-card:disabled { cursor: default; }
+
+    .mm-inner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      transform-style: preserve-3d;
+      transition: transform .35s ease;
+      border-radius: 11px;
+    }
+    .mm-card.is-flipped .mm-inner,
+    .mm-card.is-matched .mm-inner { transform: rotateY(180deg); }
+
+    .mm-face {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+
+    .mm-back {
+      background: linear-gradient(135deg, var(--primary), #6ea8ff);
+      border: 1px solid var(--primary-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .mm-back::after {
+      content: "";
+      width: 38%;
+      height: 38%;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, .6);
+    }
+
+    .mm-front {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      transform: rotateY(180deg);
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      transition: background .2s, border-color .2s;
+    }
+    .mm-card.is-matched .mm-front {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+    .mm-card.is-wrong .mm-front { border-color: #dc2626; }
+
+    .mm-front.c0 { color: #dc2626; }
+    .mm-front.c1 { color: #ea580c; }
+    .mm-front.c2 { color: #ca8a04; }
+    .mm-front.c3 { color: #16a34a; }
+    .mm-front.c4 { color: #0d9488; }
+    .mm-front.c5 { color: #1d6ff2; }
+    .mm-front.c6 { color: #7c3aed; }
+    .mm-front.c7 { color: #db2777; }
+
+    .mm-result {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--primary-light);
+    }
+    .mm-result[hidden] { display: none; }
+    .mm-result p {
+      flex: 1 1 220px;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--text);
+    }
+    .mm-result .btn { flex: none; }
+
+    .mm-hint {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.8;
+      color: var(--text-3);
+    }
+
+    @media (max-width: 520px) {
+      .mm-stats { gap: 16px; }
+      .mm-stat b { font-size: 17px; }
+      .mm-board { gap: 8px; }
+      .mm-front { font-size: 27px; }
+      .mm-card { border-radius: 9px; }
+      .mm-face { border-radius: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>记忆翻牌</span>
+    </nav>
+    <div class="tool-head">
+      <h1>记忆翻牌</h1>
+      <p class="lead">翻开卡片找出 8 对相同符号，用尽量少的步数完成配对，顺便练一练短期记忆。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        全部在浏览器本地运行，不会上传任何数据
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="mm-toolbar">
+        <div class="mm-stats">
+          <span class="mm-stat">步数<b id="mm-moves">0</b></span>
+          <span class="mm-stat">用时<b id="mm-time">0 秒</b></span>
+          <span class="mm-stat">最佳<b id="mm-best">—</b></span>
+        </div>
+        <button type="button" class="btn" id="mm-restart">重新开始</button>
+      </div>
+
+      <div class="mm-board" id="mm-board" aria-label="记忆翻牌棋盘"></div>
+
+      <div class="mm-result" id="mm-result" hidden>
+        <p id="mm-result-text"></p>
+        <button type="button" class="btn btn-primary" id="mm-again">再来一局</button>
+      </div>
+
+      <p class="mm-hint">玩法：每轮翻开两张牌，符号与颜色都相同即配对成功并保持翻开，不同则 0.7 秒后自动翻回。每翻开两张记 1 步，步数越少、用时越短越好，最佳成绩会保存在本地浏览器。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/game-memory.js"></script>
+</body>
+</html>
