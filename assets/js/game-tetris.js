@@ -86,6 +86,7 @@
   var rotateBtn = document.getElementById('tt-rotate');
   var downBtn = document.getElementById('tt-down');
   var dropBtn = document.getElementById('tt-drop');
+  var padPauseBtn = document.getElementById('tt-pad-pause');
 
   var board = [];
   var piece = null;
@@ -406,6 +407,16 @@
     if (statusEl) statusEl.textContent = text;
   }
 
+  function setPauseLabel(text) {
+    if (pauseBtn) pauseBtn.textContent = text;
+    if (padPauseBtn) padPauseBtn.textContent = text;
+  }
+
+  function setPauseDisabled(flag) {
+    if (pauseBtn) pauseBtn.disabled = flag;
+    if (padPauseBtn) padPauseBtn.disabled = flag;
+  }
+
   function gameOver() {
     state = 'over';
     clearTimeout(dropTimer);
@@ -417,10 +428,8 @@
     }
     syncStats();
     setStatus('游戏结束');
-    if (pauseBtn) {
-      pauseBtn.disabled = true;
-      pauseBtn.textContent = '暂停';
-    }
+    setPauseDisabled(true);
+    setPauseLabel('暂停');
     if (overlayTitle) overlayTitle.textContent = '游戏结束';
     if (overlayDesc) {
       overlayDesc.textContent = '本局得分 ' + score + ' 分 · 消除 ' + lines +
@@ -436,11 +445,11 @@
       state = 'paused';
       clearTimeout(dropTimer);
       dropTimer = null;
-      if (pauseBtn) pauseBtn.textContent = '继续';
+      setPauseLabel('继续');
       setStatus('已暂停');
     } else if (state === 'paused') {
       state = 'playing';
-      if (pauseBtn) pauseBtn.textContent = '暂停';
+      setPauseLabel('暂停');
       setStatus('进行中');
       schedule();
     }
@@ -457,10 +466,8 @@
     level = 1;
     lines = 0;
     state = 'playing';
-    if (pauseBtn) {
-      pauseBtn.disabled = false;
-      pauseBtn.textContent = '暂停';
-    }
+    setPauseDisabled(false);
+    setPauseLabel('暂停');
     if (overlay) overlay.classList.remove('show');
     setStatus('进行中');
     syncStats();
@@ -529,6 +536,108 @@
     }
   }
 
+  /* ---------- 棋盘手势：滑动左右、点击旋转、下滑软降、长按落底 ---------- */
+  var gesture = null;
+  var GESTURE_TAP_LIMIT = 10;
+  var GESTURE_STEP_X = 20;
+  var GESTURE_STEP_Y = 18;
+  var GESTURE_LONG_MS = 400;
+
+  function clearGesture() {
+    if (gesture && gesture.timer) {
+      clearTimeout(gesture.timer);
+    }
+    gesture = null;
+  }
+
+  function startGesture(e) {
+    if (state !== 'playing' || !piece) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (gesture) return;
+    gesture = {
+      id: e.pointerId,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      totalX: 0,
+      totalY: 0,
+      axis: '',
+      moved: false,
+      longFired: false,
+      timer: null
+    };
+    gesture.timer = setTimeout(function () {
+      if (!gesture || gesture.moved || gesture.longFired) return;
+      gesture.longFired = true;
+      hardDrop();
+    }, GESTURE_LONG_MS);
+    try {
+      boardCanvas.setPointerCapture(e.pointerId);
+    } catch (err) {}
+  }
+
+  function moveGesture(e) {
+    if (!gesture || gesture.id !== e.pointerId || gesture.longFired) return;
+    var dx = e.clientX - gesture.lastX;
+    var dy = e.clientY - gesture.lastY;
+    gesture.lastX = e.clientX;
+    gesture.lastY = e.clientY;
+    gesture.totalX += dx;
+    gesture.totalY += dy;
+
+    if (!gesture.moved &&
+      (Math.abs(gesture.totalX) > GESTURE_TAP_LIMIT || Math.abs(gesture.totalY) > GESTURE_TAP_LIMIT)) {
+      gesture.moved = true;
+      if (gesture.timer) {
+        clearTimeout(gesture.timer);
+        gesture.timer = null;
+      }
+    }
+    if (!gesture.moved) return;
+
+    if (!gesture.axis) {
+      gesture.axis = Math.abs(gesture.totalX) >= Math.abs(gesture.totalY) ? 'x' : 'y';
+    }
+
+    var activePiece = piece;
+    if (gesture.axis === 'x') {
+      while (Math.abs(gesture.totalX) >= GESTURE_STEP_X && piece === activePiece) {
+        var dir = gesture.totalX > 0 ? 1 : -1;
+        moveH(dir);
+        gesture.totalX -= dir * GESTURE_STEP_X;
+      }
+    } else {
+      while (gesture.totalY >= GESTURE_STEP_Y && piece === activePiece) {
+        softDrop();
+        gesture.totalY -= GESTURE_STEP_Y;
+      }
+      if (gesture.totalY < 0) gesture.totalY = 0;
+    }
+
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function endGesture(e) {
+    if (!gesture || gesture.id !== e.pointerId) return;
+    var finished = gesture;
+    gesture = null;
+    if (finished.timer) clearTimeout(finished.timer);
+    if (finished.longFired) return;
+    if (!finished.moved) rotatePiece();
+  }
+
+  if (window.PointerEvent && boardCanvas) {
+    boardCanvas.addEventListener('pointerdown', startGesture);
+    boardCanvas.addEventListener('pointermove', moveGesture, { passive: false });
+    boardCanvas.addEventListener('pointerup', endGesture);
+    boardCanvas.addEventListener('pointercancel', clearGesture);
+    document.addEventListener('pointerup', function (e) {
+      if (gesture && gesture.id === e.pointerId) endGesture(e);
+    });
+    document.addEventListener('pointercancel', function (e) {
+      if (gesture && gesture.id === e.pointerId) clearGesture();
+    });
+  }
+
   document.addEventListener('keydown', function (e) {
     var key = e.key;
     if (key === 'ArrowLeft') {
@@ -556,17 +665,34 @@
     if (document.hidden && state === 'playing') togglePause();
   });
 
+  var resizeTimer = null;
+  function handleResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeTimer = null;
+      setupCanvases();
+      draw();
+      drawNext();
+    }, 120);
+  }
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', handleResize);
+
   bindPress(leftBtn, function () { moveH(-1); });
   bindPress(rightBtn, function () { moveH(1); });
   bindPress(rotateBtn, rotatePiece);
   bindPress(downBtn, softDrop);
   bindPress(dropBtn, hardDrop);
 
-  if (pauseBtn) {
-    pauseBtn.addEventListener('click', function () {
+  function bindPause(button) {
+    if (!button) return;
+    button.addEventListener('click', function () {
       togglePause();
     });
   }
+
+  bindPause(pauseBtn);
+  bindPause(padPauseBtn);
   if (restartBtn) {
     restartBtn.addEventListener('click', function () {
       reset();

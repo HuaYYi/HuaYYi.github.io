@@ -74,6 +74,10 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--bg-soft);
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
     .ws-grid {
       position: relative;
@@ -107,6 +111,9 @@
       cursor: default;
       -webkit-appearance: none;
       appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
     .ws-point.can-move { cursor: pointer; }
     .ws-stone {
@@ -165,11 +172,16 @@
     .ws-hint b { color: var(--text-2); font-weight: 600; }
 
     @media (max-width: 560px) {
-      .ws-board { padding: 18px; }
+      .ws-top { gap: 8px; }
+      .ws-badge { font-size: 12px; padding: 4px 10px; }
+      .ws-board { padding: 16px; }
+      .ws-point {
+        width: clamp(40px, 11vw, 44px);
+        height: clamp(40px, 11vw, 44px);
+      }
       .ws-controls .field { flex: 1 1 130px; min-width: 0; }
       .ws-controls .spacer { display: none; }
       .ws-controls .btn { flex: 1 1 auto; }
-      .ws-badge { font-size: 12px; }
     }
   </style>
 </head>

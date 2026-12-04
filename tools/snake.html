@@ -47,7 +47,9 @@
       position: relative;
       width: 100%;
       max-width: 440px;
+      max-width: min(440px, 68vh);
       margin: 18px auto 0;
+      overscroll-behavior: contain;
     }
     .sn-canvas {
       display: block;
@@ -110,6 +112,10 @@
     .sn-toolbar .btn {
       min-width: 116px;
     }
+    .sn-toolbar .btn,
+    .sn-overlay-card .btn {
+      touch-action: manipulation;
+    }
 
     .sn-tips {
       margin-top: 18px;
@@ -120,11 +126,13 @@
       color: var(--text-3);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .sn-stat { flex: 1 1 92px; padding: 8px 11px; }
       .sn-stat > strong { font-size: 18px; }
       .sn-stat.sn-state > strong { font-size: 13.5px; }
-      .sn-toolbar .btn { flex: 1 1 40%; }
+      .sn-toolbar { gap: 8px; }
+      .sn-toolbar .btn { flex: 1 1 40%; min-height: 46px; }
+      .sn-overlay-card .btn { min-height: 46px; }
     }
   </style>
 </head>
@@ -193,7 +201,7 @@
         <button type="button" class="btn" id="sn-restart">重新开始</button>
       </div>
 
-      <p class="sn-tips">玩法：方向键或 WASD 控制方向，手机上在棋盘内滑动即可转向；空格暂停或继续。每吃到一个食物得 10 分，蛇身变长，移动节奏会逐渐加快；撞到墙壁或自己的身体则本局结束。</p>
+      <p class="sn-tips">玩法：方向键或 WASD 控制方向，手机上在棋盘内滑动即可转向，电脑上也可以按住鼠标拖动；空格暂停或继续。每吃到一个食物得 10 分，蛇身变长，移动节奏会逐渐加快；撞到墙壁或自己的身体则本局结束。</p>
     </section>
   </main>
 

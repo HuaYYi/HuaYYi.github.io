@@ -23,9 +23,9 @@
   var best = loadBest();
   var over = false;
   var won = false;
-  var touchStartX = 0;
-  var touchStartY = 0;
-  var touching = false;
+  var dragStartX = 0;
+  var dragStartY = 0;
+  var dragPointerId = null;
 
   function loadBest() {
     var value = 0;
@@ -89,7 +89,7 @@
       statusEl.textContent = '已合成 2048，可以继续挑战更大数字';
       return;
     }
-    statusEl.textContent = '用方向键、WASD 或滑动开始游戏';
+    statusEl.textContent = '用方向键、WASD、鼠标拖动或手指滑动开始游戏';
   }
 
   function emptyIndexes() {
@@ -257,34 +257,84 @@
     move(dir);
   });
 
-  boardEl.addEventListener('touchstart', function (e) {
-    if (e.touches.length !== 1) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-    touching = true;
-  }, { passive: true });
+  var dragging = false;
 
-  boardEl.addEventListener('touchmove', function (e) {
-    if (touching) e.preventDefault();
-  }, { passive: false });
-
-  boardEl.addEventListener('touchend', function (e) {
-    if (!touching) return;
-    touching = false;
-    var touch = e.changedTouches[0];
-    if (!touch) return;
-    var dx = touch.clientX - touchStartX;
-    var dy = touch.clientY - touchStartY;
+  function endDrag(x, y) {
+    if (!dragging) return;
+    dragging = false;
+    dragPointerId = null;
+    boardEl.classList.remove('dragging');
+    var dx = x - dragStartX;
+    var dy = y - dragStartY;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_MIN) return;
     if (Math.abs(dx) > Math.abs(dy)) {
       move(dx > 0 ? 'right' : 'left');
     } else {
       move(dy > 0 ? 'down' : 'up');
     }
-  });
+  }
 
-  boardEl.addEventListener('touchcancel', function () {
-    touching = false;
+  if (window.PointerEvent) {
+    boardEl.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (dragPointerId !== null) return;
+      dragPointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragging = true;
+      boardEl.classList.add('dragging');
+      try {
+        boardEl.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    });
+    boardEl.addEventListener('pointermove', function (e) {
+      if (dragPointerId !== e.pointerId) return;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    boardEl.addEventListener('pointerup', function (e) {
+      if (dragPointerId !== e.pointerId) return;
+      endDrag(e.clientX, e.clientY);
+    });
+    boardEl.addEventListener('pointercancel', function (e) {
+      if (dragPointerId !== e.pointerId) return;
+      dragging = false;
+      dragPointerId = null;
+      boardEl.classList.remove('dragging');
+    });
+    document.addEventListener('pointerup', function (e) {
+      if (dragPointerId !== e.pointerId) return;
+      endDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener('pointercancel', function (e) {
+      if (dragPointerId !== e.pointerId) return;
+      dragging = false;
+      dragPointerId = null;
+      boardEl.classList.remove('dragging');
+    });
+  } else {
+    boardEl.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      dragPointerId = 'touch';
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      dragging = true;
+    }, { passive: true });
+    boardEl.addEventListener('touchmove', function (e) {
+      if (dragging) e.preventDefault();
+    }, { passive: false });
+    boardEl.addEventListener('touchend', function (e) {
+      var touch = e.changedTouches[0];
+      if (!touch) return;
+      endDrag(touch.clientX, touch.clientY);
+    });
+    boardEl.addEventListener('touchcancel', function () {
+      dragging = false;
+      dragPointerId = null;
+    });
+  }
+
+  boardEl.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
   });
 
   restartBtn.addEventListener('click', newGame);

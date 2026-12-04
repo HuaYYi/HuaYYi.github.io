@@ -56,6 +56,8 @@
       overflow: hidden;
       background: var(--surface);
       outline: none;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
       -webkit-user-select: none;
       user-select: none;
     }
@@ -75,6 +77,7 @@
       cursor: pointer;
       background: var(--surface);
       transition: background .12s;
+      touch-action: manipulation;
     }
     .sd-cell:nth-child(9n) { border-right: none; }
     .sd-cell:nth-last-child(-n + 9) { border-bottom: none; }
@@ -106,6 +109,7 @@
     }
     .sd-num {
       height: 44px;
+      min-height: 44px;
       padding: 0;
       border: 1px solid var(--border-strong);
       border-radius: 9px;
@@ -118,6 +122,10 @@
       transition: border-color .15s, color .15s, background .15s;
       -webkit-appearance: none;
       appearance: none;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .sd-num:hover,
     .sd-num:active {
@@ -134,7 +142,10 @@
       flex-wrap: wrap;
       margin-top: 16px;
     }
-    .sd-actions .btn { min-width: 96px; }
+    .sd-actions .btn {
+      min-width: 96px;
+      touch-action: manipulation;
+    }
 
     .sd-status {
       margin-top: 14px;
@@ -158,13 +169,49 @@
       color: var(--text-3);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
+      .sd-bar { gap: 10px; }
+      .sd-bar .field {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .sd-bar select { height: 44px; }
       .sd-meta {
         margin-left: 0;
         width: 100%;
       }
-      .sd-stat { flex: 1; }
-      .sd-num { height: 42px; }
+      .sd-stat {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 4px;
+      }
+      .sd-stat span {
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      .sd-stat strong { font-size: 16px; }
+      .sd-board { margin-top: 16px; }
+      .sd-pad {
+        gap: 7px;
+        margin-top: 14px;
+      }
+      .sd-num {
+        height: 46px;
+        min-height: 46px;
+        font-size: 19px;
+      }
+      .sd-actions { gap: 8px; }
+      .sd-actions .btn {
+        flex: 1 1 0;
+        min-width: 0;
+        height: 44px;
+        padding: 0 8px;
+      }
+      .sd-status { font-size: 13px; }
+      .sd-hint {
+        font-size: 13px;
+        line-height: 1.75;
+      }
     }
   </style>
 </head>

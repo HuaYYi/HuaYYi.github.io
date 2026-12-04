@@ -47,6 +47,7 @@
   var longTimer = null;
   var touchX = 0;
   var touchY = 0;
+  var touchActive = false;
 
   function showToast(message) {
     var box = document.getElementById('toast');
@@ -402,25 +403,34 @@
     clearLongPress();
     if (Date.now() - state.lastLongPress < 800) return;
     var index = getIndex(e.target);
-    if (index >= 0) toggleFlag(index);
+    if (index < 0) return;
+    toggleFlag(index);
+    if (touchActive) {
+      state.lastLongPress = Date.now();
+      state.suppressClick = true;
+    }
   });
 
   boardEl.addEventListener('touchstart', function (e) {
-    if (e.touches.length !== 1) return;
+    touchActive = true;
+    if (e.touches.length !== 1) {
+      clearLongPress();
+      return;
+    }
     var index = getIndex(e.target);
     if (index < 0) return;
     touchX = e.touches[0].clientX;
     touchY = e.touches[0].clientY;
     clearLongPress();
+    // 新手势开始时重置抑制标记：长按插旗后抬手产生的 click 会被吞掉，
+    // 之后的正常点击仍可立即翻开。
+    state.suppressClick = false;
     longTimer = window.setTimeout(function () {
       longTimer = null;
       if (state.over) return;
       state.lastLongPress = Date.now();
       state.suppressClick = true;
       toggleFlag(index);
-      window.setTimeout(function () {
-        state.suppressClick = false;
-      }, 700);
     }, LONG_PRESS);
   }, { passive: true });
 
@@ -434,8 +444,13 @@
     }
   }, { passive: true });
 
-  boardEl.addEventListener('touchend', clearLongPress);
-  boardEl.addEventListener('touchcancel', clearLongPress);
+  function endTouch() {
+    touchActive = false;
+    clearLongPress();
+  }
+
+  boardEl.addEventListener('touchend', endTouch);
+  boardEl.addEventListener('touchcancel', endTouch);
 
   levelEl.addEventListener('change', newGame);
   restartBtn.addEventListener('click', newGame);

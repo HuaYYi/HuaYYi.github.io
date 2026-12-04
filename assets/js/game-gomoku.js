@@ -21,6 +21,7 @@
   ];
 
   var boardEl = document.getElementById('gm-board');
+  var boardWrapEl = document.getElementById('gm-board-wrap');
   var statusEl = document.getElementById('gm-status');
   var movesEl = document.getElementById('gm-moves');
   var resultEl = document.getElementById('gm-result');
@@ -90,6 +91,13 @@
     return rows;
   }
 
+  /* 窄屏下棋盘在自身容器内横向滚动，默认把中腹滚到可视区 */
+  function centerBoard() {
+    if (!boardWrapEl) return;
+    var max = boardWrapEl.scrollWidth - boardWrapEl.clientWidth;
+    boardWrapEl.scrollLeft = max > 0 ? Math.round(max / 2) : 0;
+  }
+
   function resetGame() {
     gameId += 1;
     aiThinking = false;
@@ -111,6 +119,11 @@
       resultEl.classList.add('hidden');
     }
     updateStatus();
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(centerBoard);
+    } else {
+      centerBoard();
+    }
   }
 
   function updateStatus() {

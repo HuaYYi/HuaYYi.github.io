@@ -40,6 +40,7 @@
   var over = false;
   var timer = null;
   var touchStart = null;
+  var swipeOrigin = null;
 
   /* ---------- 存取最高分 ---------- */
   function loadBest() {
@@ -297,6 +298,7 @@
     paused = false;
     over = false;
     touchStart = null;
+    swipeOrigin = null;
     placeFood();
     if (pauseBtn) {
       pauseBtn.disabled = false;
@@ -354,7 +356,40 @@
     setDirection(d.x, d.y);
   });
 
-  if (canvas) {
+  if (canvas && window.PointerEvent) {
+    var SWIPE_LIMIT = 16;
+
+    canvas.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      swipeOrigin = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch (err) {}
+    });
+
+    canvas.addEventListener('pointermove', function (e) {
+      if (!swipeOrigin || swipeOrigin.id !== e.pointerId) return;
+      var dx = e.clientX - swipeOrigin.x;
+      var dy = e.clientY - swipeOrigin.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_LIMIT) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        setDirection(dx > 0 ? 1 : -1, 0);
+      } else {
+        setDirection(0, dy > 0 ? 1 : -1);
+      }
+      swipeOrigin.x = e.clientX;
+      swipeOrigin.y = e.clientY;
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    var endSwipe = function (e) {
+      if (swipeOrigin && swipeOrigin.id === e.pointerId) swipeOrigin = null;
+    };
+
+    canvas.addEventListener('pointerup', endSwipe);
+    canvas.addEventListener('pointercancel', endSwipe);
+    document.addEventListener('pointerup', endSwipe);
+  } else if (canvas) {
     canvas.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) return;
       var t = e.touches[0];
@@ -362,25 +397,25 @@
     }, { passive: true });
 
     canvas.addEventListener('touchmove', function (e) {
-      if (touchStart) e.preventDefault();
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', function (e) {
-      if (!touchStart) return;
-      var t = e.changedTouches && e.changedTouches[0];
-      if (!t) {
-        touchStart = null;
-        return;
-      }
+      if (!touchStart || e.touches.length !== 1) return;
+      var t = e.touches[0];
       var dx = t.clientX - touchStart.x;
       var dy = t.clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) {
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
       if (Math.abs(dx) > Math.abs(dy)) {
         setDirection(dx > 0 ? 1 : -1, 0);
       } else {
         setDirection(0, dy > 0 ? 1 : -1);
       }
+      touchStart = { x: t.clientX, y: t.clientY };
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', function () {
+      touchStart = null;
     }, { passive: true });
 
     canvas.addEventListener('touchcancel', function () {
@@ -392,10 +427,17 @@
     if (document.hidden && running && !paused && !over) togglePause();
   });
 
-  window.addEventListener('resize', function () {
-    setupCanvas();
-    draw();
-  });
+  var resizeTimer = null;
+  function handleResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeTimer = null;
+      setupCanvas();
+      draw();
+    }, 120);
+  }
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', handleResize);
 
   if (pauseBtn) {
     pauseBtn.addEventListener('click', function () {

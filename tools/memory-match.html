@@ -56,6 +56,10 @@
       -webkit-appearance: none;
       appearance: none;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
     }
     .mm-card:disabled { cursor: default; }
 
@@ -152,7 +156,8 @@
       color: var(--text-3);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
+      .mm-toolbar .btn { flex: 1 1 auto; }
       .mm-stats { gap: 16px; }
       .mm-stat b { font-size: 17px; }
       .mm-board { gap: 8px; }

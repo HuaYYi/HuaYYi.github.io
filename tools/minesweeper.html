@@ -50,6 +50,8 @@
       margin-top: 16px;
       padding-bottom: 4px;
       overflow-x: auto;
+      overscroll-behavior-x: contain;
+      touch-action: manipulation;
       -webkit-overflow-scrolling: touch;
     }
     .ms-board {
@@ -86,6 +88,7 @@
       -webkit-appearance: none;
       appearance: none;
       touch-action: manipulation;
+      -webkit-touch-callout: none;
     }
     .ms-cell:hover:not(.is-open):not(.is-flag) {
       background: var(--primary-light);
@@ -181,15 +184,40 @@
       color: var(--text-3);
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
+      .ms-bar { gap: 10px; }
+      .ms-bar .field {
+        flex: 1 1 100%;
+        min-width: 0;
+      }
+      .ms-bar select { height: 44px; }
       .ms-bar .btn {
         margin-left: 0;
         width: 100%;
+        height: 44px;
+        touch-action: manipulation;
+      }
+      .ms-stats { gap: 8px; margin-top: 12px; }
+      .ms-stat {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 6px 4px;
+      }
+      .ms-stat span {
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+      .ms-stat strong { font-size: 16px; }
+      .ms-board { --ms-cell: clamp(24px, 7.2vw, 32px); }
+      .ms-status { font-size: 13px; }
+      .ms-hint {
+        font-size: 13px;
+        line-height: 1.75;
       }
     }
     @media (max-width: 360px) {
       .ms-board {
-        --ms-cell: 23px;
+        --ms-cell: 24px;
         gap: 2px;
         padding: 3px;
       }

@@ -292,6 +292,14 @@
     }
   });
 
+  /* 手机上聚焦后把文本区滚到可视区域中部，避免被软键盘遮挡 */
+  inputEl.addEventListener('focus', function () {
+    if (!window.matchMedia || !window.matchMedia('(max-width: 768px)').matches) return;
+    setTimeout(function () {
+      try { textEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
+    }, 120);
+  });
+
   /* ---------- 初始化 ---------- */
   renderBest();
   restart();

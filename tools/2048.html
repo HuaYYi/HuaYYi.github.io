@@ -40,7 +40,8 @@
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
-    .g2048-bar .btn { margin-left: auto; }
+    .g2048-bar .btn { margin-left: auto; touch-action: manipulation; }
+    .g2048-overlay .btn { touch-action: manipulation; }
 
     .g2048-stage {
       position: relative;
@@ -58,9 +59,13 @@
       border-radius: 12px;
       aspect-ratio: 1 / 1;
       touch-action: none;
+      overscroll-behavior: contain;
+      cursor: grab;
       -webkit-user-select: none;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
+    .g2048-board.dragging { cursor: grabbing; }
     .g2048-cell {
       display: flex;
       align-items: center;

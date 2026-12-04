@@ -51,7 +51,10 @@
       position: relative;
       flex: 0 1 300px;
       width: 100%;
+      min-width: 0;
       max-width: 300px;
+      max-width: min(300px, 40vh);
+      overscroll-behavior: contain;
     }
     .tt-canvas {
       display: block;
@@ -147,6 +150,9 @@
     .tt-pad .tt-wide {
       grid-column: 1 / -1;
     }
+    .tt-pad #tt-pad-pause {
+      display: none;
+    }
 
     .tt-toolbar {
       display: flex;
@@ -158,6 +164,11 @@
     }
     .tt-toolbar .btn {
       min-width: 116px;
+    }
+    .tt-pad .btn,
+    .tt-toolbar .btn,
+    .tt-overlay-card .btn {
+      touch-action: manipulation;
     }
 
     .tt-tips {
@@ -171,6 +182,7 @@
 
     @media (max-width: 560px) {
       .tt-stage { gap: 14px; }
+      .tt-board-wrap { max-width: min(300px, 34vh); }
       .tt-side {
         flex: 1 1 100%;
         max-width: 300px;
@@ -187,8 +199,16 @@
       .tt-next-canvas { width: 72px; height: 72px; }
       .tt-status { text-align: left; }
       .tt-pad { grid-template-columns: repeat(3, 1fr); }
+      .tt-pad .btn {
+        height: 46px;
+        padding: 0 6px;
+        font-size: 14px;
+        white-space: nowrap;
+      }
       .tt-pad .tt-wide { grid-column: auto; }
-      .tt-toolbar .btn { flex: 1 1 40%; }
+      .tt-pad #tt-pad-pause { display: inline-flex; }
+      .tt-toolbar { gap: 8px; }
+      .tt-toolbar .btn { flex: 1 1 40%; min-height: 46px; }
     }
   </style>
 </head>
@@ -218,7 +238,7 @@
     </nav>
     <div class="tool-head">
       <h1>俄罗斯方块</h1>
-      <p class="lead">经典俄罗斯方块，七种方块随机下落，旋转与消行得分。键盘和手机屏幕按键都能操作。</p>
+      <p class="lead">经典俄罗斯方块，七种方块随机下落，旋转与消行得分。支持键盘、屏幕按键和棋盘手势操作。</p>
       <span class="privacy-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
         全部在浏览器本地运行，不会上传任何数据
@@ -269,6 +289,7 @@
             <button type="button" class="btn" id="tt-rotate">旋转</button>
             <button type="button" class="btn" id="tt-down">下移</button>
             <button type="button" class="btn tt-wide" id="tt-drop">落底</button>
+            <button type="button" class="btn tt-wide" id="tt-pad-pause">暂停</button>
           </div>
         </div>
       </div>
@@ -278,7 +299,7 @@
         <button type="button" class="btn" id="tt-restart">重新开始</button>
       </div>
 
-      <p class="tt-tips">玩法：左右方向键移动，上方向键或 X 旋转，下方向键软降，空格直接落底，P 暂停或继续。消 1 / 2 / 3 / 4 行分别得 100 / 300 / 500 / 800 分并乘以当前等级，每消 10 行升一级，下落速度随之加快。</p>
+      <p class="tt-tips">玩法：键盘用左右方向键移动、上方向键或 X 旋转、下方向键软降、空格直接落底、P 暂停或继续。手机可在棋盘上左右滑动移动、点击旋转、下滑加速下落、长按直接落底。消 1 / 2 / 3 / 4 行分别得 100 / 300 / 500 / 800 分并乘以当前等级，每消 10 行升一级，下落速度随之加快。</p>
     </section>
   </main>
 

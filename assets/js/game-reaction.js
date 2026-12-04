@@ -93,7 +93,7 @@
     greenAt = now();
     setZoneState('ready');
     statusEl.textContent = '立即点击！';
-    subEl.textContent = '用鼠标点击区域，或按空格键';
+    subEl.textContent = '点击区域，或按空格键';
   }
 
   function trigger() {
