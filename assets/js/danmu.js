@@ -21,6 +21,7 @@
   var bar = $('dm-bar');
   var pauseBtn = $('dm-pause');
   var exitBtn = $('dm-exit');
+  var startBtn = $('dm-start');
   var errorBox = $('dm-error');
 
   var state = {
@@ -232,6 +233,8 @@
   /* ---------- 事件 ---------- */
   sizeInput.addEventListener('input', updateLabels);
   speedInput.addEventListener('input', updateLabels);
+
+  startBtn.addEventListener('click', start);
 
   pauseBtn.addEventListener('click', function (e) {
     e.stopPropagation();

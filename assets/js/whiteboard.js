@@ -325,19 +325,31 @@
     render();
   }
 
+  function exportBackgroundMode() {
+    var checked = panel.querySelector('input[name="wb-export-bg"]:checked');
+    return checked ? checked.value : 'canvas';
+  }
+
   function exportPng() {
     if (countStrokes() === 0) {
       UI.toast('画布还是空的，先画几笔吧');
       return;
     }
     var scale = 2;
+    var bgMode = exportBackgroundMode();
     var out = document.createElement('canvas');
     out.width = W * scale;
     out.height = H * scale;
     var octx = out.getContext('2d');
     octx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    paintBackground(octx);
+    if (bgMode === 'canvas') {
+      paintBackground(octx);
+    } else if (bgMode === 'white') {
+      octx.fillStyle = '#ffffff';
+      octx.fillRect(0, 0, W, H);
+    }
+    /* transparent: 不铺背景、不画网格，只保留笔迹 */
 
     var exportInk = document.createElement('canvas');
     var exportInkCtx = exportInk.getContext('2d');
