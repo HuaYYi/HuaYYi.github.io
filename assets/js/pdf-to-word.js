@@ -287,7 +287,11 @@
               children: [new docx.ImageRun({
                 type: 'jpg',
                 data: new Uint8Array(buffer),
-                transformation: { width: dispW, height: dispH }
+                transformation: { width: dispW, height: dispH },
+                floating: {
+                  horizontalPosition: { relative: 'page', align: 'center' },
+                  verticalPosition: { relative: 'page', align: 'center' }
+                }
               })]
             }));
             if (page.cleanup) page.cleanup();
