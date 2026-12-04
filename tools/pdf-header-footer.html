@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 页眉页脚 · HuaYYi 工具箱</title>
+  <meta name="description" content="给 PDF 添加自定义页眉和页脚，支持页码、总页数、日期变量，位置、字号、颜色、边距和页码范围设置，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .field-full { grid-column: 1 / -1; }
+    .phf-textarea { width: 100%; min-height: 76px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); color: var(--text); resize: vertical; line-height: 1.6; outline: none; }
+    .phf-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .phf-color { width: 100%; height: 40px; padding: 4px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); cursor: pointer; }
+    .phf-preview-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .phf-preview-toolbar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
+    .phf-preview-title { margin-right: auto; font-size: 14px; font-weight: 600; }
+    .phf-page-input { width: 64px; height: 32px; padding: 0 7px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text); text-align: center; }
+    .phf-page-total { color: var(--text-3); font-size: 12.5px; }
+    .phf-preview-wrap { min-height: 180px; padding: 14px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); text-align: center; }
+    .phf-preview-wrap canvas { display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; background: #fff; box-shadow: 0 2px 10px rgba(15, 23, 42, .13); }
+    .phf-preview-loading { padding: 65px 0; color: var(--text-3); font-size: 13px; }
+    .phf-preview-hint { margin: 9px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.6; }
+    @media (max-width: 560px) {
+      .phf-preview-title { width: 100%; }
+      .phf-preview-wrap { padding: 8px; }
+      .actions .btn { flex: 1 1 140px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 页眉页脚</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 页眉页脚</h1>
+      <p class="lead">在页面顶部和底部添加自定义文字，支持中文、多行内容以及页码、总页数和日期变量。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="phf-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 7h4"/><path d="M8 18h8"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>页眉页脚作为新内容叠加，原有文字和矢量内容保持不变</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="phf-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="phf-error" role="alert"></div>
+
+      <div class="hidden" id="phf-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="phf-name"></div>
+              <div class="fi-meta" id="phf-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="phf-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field field-full">
+              <span>页眉文字（留空则不添加）</span>
+              <textarea class="phf-textarea" id="phf-header" maxlength="300" placeholder="例如：内部资料 · {date}"></textarea>
+            </label>
+            <label class="field field-full">
+              <span>页脚文字（留空则不添加）</span>
+              <textarea class="phf-textarea" id="phf-footer" maxlength="300">第 {page} 页 / 共 {pages} 页</textarea>
+            </label>
+            <label class="field">
+              <span>水平位置</span>
+              <select id="phf-position">
+                <option value="left">左对齐</option>
+                <option value="center" selected>居中</option>
+                <option value="right">右对齐</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>字号（pt）</span>
+              <input id="phf-size" type="number" min="6" max="72" step="1" value="11">
+            </label>
+            <label class="field">
+              <span>文字颜色</span>
+              <input class="phf-color" id="phf-color" type="color" value="#333333">
+            </label>
+            <label class="field">
+              <span>水平边距（pt）</span>
+              <input id="phf-margin-x" type="number" min="0" max="200" step="1" value="36">
+            </label>
+            <label class="field">
+              <span>垂直边距（pt）</span>
+              <input id="phf-margin-y" type="number" min="0" max="200" step="1" value="24">
+            </label>
+            <label class="field">
+              <span>应用范围</span>
+              <select id="phf-scope">
+                <option value="all" selected>全部页面</option>
+                <option value="range">指定页码</option>
+              </select>
+            </label>
+            <label class="field hidden" id="phf-pages-field">
+              <span>页码</span>
+              <input id="phf-pages" type="text" placeholder="例如：1-3, 5, 8-10" autocomplete="off">
+            </label>
+          </div>
+          <p class="hint">可用变量：{page} 当前页码、{pages} 总页数、{date} 本地日期（YYYY-MM-DD）。支持换行；过长文字会等比缩小以适应当前页宽。</p>
+        </div>
+
+        <div class="phf-preview-section">
+          <div class="phf-preview-toolbar">
+            <span class="phf-preview-title">实时预览</span>
+            <button type="button" class="btn btn-sm" id="phf-prev">上一页</button>
+            <input class="phf-page-input" id="phf-preview-page" type="number" min="1" step="1" value="1" aria-label="预览页码">
+            <span class="phf-page-total" id="phf-page-total">/ 1</span>
+            <button type="button" class="btn btn-sm" id="phf-next">下一页</button>
+          </div>
+          <div class="phf-preview-wrap" id="phf-preview-wrap"><div class="phf-preview-loading">正在准备预览…</div></div>
+          <p class="phf-preview-hint">预览用于检查样式，页码变量按当前预览页计算；实际仅写入所选页面。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="phf-start">生成 PDF</button>
+        </div>
+
+        <div class="progress hidden" id="phf-progress">
+          <div class="bar"><i id="phf-bar"></i></div>
+          <span id="phf-pct">0%</span>
+        </div>
+        <div class="result hidden" id="phf-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="/assets/js/pdf-header-footer.js"></script>
+</body>
+</html>

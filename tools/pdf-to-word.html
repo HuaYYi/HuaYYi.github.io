@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 转 Word · HuaYYi 工具箱</title>
+  <meta name="description" content="在本地浏览器提取 PDF 文本并按行与段落生成可编辑的 DOCX 文档。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .check-row { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 13.5px; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+    .conversion-notes { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: var(--bg-soft); color: var(--text-2); font-size: 12.5px; line-height: 1.8; }
+    .conversion-notes strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 13px; }
+    .conversion-notes ul { margin: 0; padding-left: 18px; }
+    @media (max-width: 560px) { .file-item .fi-actions .btn { padding-left: 10px; padding-right: 10px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right"><nav class="site-nav" data-site-nav aria-label="主导航"></nav></div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-drawer"><nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav></div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑"><a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 转 Word</span></nav>
+    <div class="tool-head">
+      <h1>PDF 转 Word</h1>
+      <p class="lead">利用文字坐标重建行与段落，保留分页并生成可编辑的 DOCX 文档。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="p2w-drop">
+        <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg></div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>适用于包含可复制文本的 PDF，文件越大处理时间越长</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="p2w-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="p2w-error"></div>
+
+      <div class="hidden" id="p2w-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body"><div class="fi-name" id="p2w-name"></div><div class="fi-meta" id="p2w-meta"></div></div>
+            <div class="fi-actions"><button type="button" class="btn btn-sm" id="p2w-reset">重新选择</button></div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <label class="check-row"><input type="checkbox" id="p2w-headings" checked>根据字号与段落长度尝试识别标题</label>
+          <p class="hint">每个 PDF 页面后插入分页符；标题识别为启发式结果，可在 Word 中继续调整。</p>
+        </div>
+
+        <div class="actions"><button type="button" class="btn btn-primary" id="p2w-start">转换并下载 DOCX</button></div>
+        <div class="progress hidden" id="p2w-progress"><div class="bar"><i id="p2w-bar"></i></div><span id="p2w-pct">0%</span></div>
+        <div class="result hidden" id="p2w-result"></div>
+      </div>
+
+      <div class="conversion-notes">
+        <strong>转换说明</strong>
+        <ul>
+          <li>保留提取到的文字、近似行段落与分页，不保留精确版式、图片、表格结构或字体样式。</li>
+          <li>扫描件或纯图片 PDF 没有可提取文本，需要先通过 OCR 识别；多栏与复杂排版可能需要手动整理。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>© 2026 HuaYYi</span><span class="dot">·</span><a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="/assets/js/pdf-to-word.js"></script>
+</body>
+</html>

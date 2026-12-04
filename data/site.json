@@ -470,6 +470,96 @@
       "url": "/tools/ascii-art.html",
       "category": "趣味",
       "description": "把图片转换成字符画，可复制或下载。"
+    },
+    {
+      "name": "PDF 文本提取",
+      "url": "/tools/pdf-text-extract.html",
+      "category": "PDF",
+      "description": "按页提取 PDF 文字，复制或导出 TXT。"
+    },
+    {
+      "name": "PDF 签名盖章",
+      "url": "/tools/pdf-sign.html",
+      "category": "PDF",
+      "description": "添加签名或印章，拖拽定位并应用到指定页面。"
+    },
+    {
+      "name": "PDF 页面裁剪",
+      "url": "/tools/pdf-crop.html",
+      "category": "PDF",
+      "description": "裁掉白边或指定区域，批量应用到页面。"
+    },
+    {
+      "name": "PDF 拼版打印",
+      "url": "/tools/pdf-nup.html",
+      "category": "PDF",
+      "description": "将多页拼到一张纸，支持 2/4/6/9 拼版。"
+    },
+    {
+      "name": "PDF 元数据编辑",
+      "url": "/tools/pdf-metadata.html",
+      "category": "PDF",
+      "description": "查看和修改标题、作者、主题等元数据。"
+    },
+    {
+      "name": "PDF 附件管理",
+      "url": "/tools/pdf-attachments.html",
+      "category": "PDF",
+      "description": "提取、添加或删除 PDF 内嵌附件。"
+    },
+    {
+      "name": "PDF 表单填写",
+      "url": "/tools/pdf-form.html",
+      "category": "PDF",
+      "description": "填写 AcroForm 表单，导出可编辑或扁平化 PDF。"
+    },
+    {
+      "name": "PDF 转长图",
+      "url": "/tools/pdf-long-image.html",
+      "category": "PDF",
+      "description": "将多页 PDF 纵向拼接为长图。"
+    },
+    {
+      "name": "PDF 页眉页脚",
+      "url": "/tools/pdf-header-footer.html",
+      "category": "PDF",
+      "description": "添加自定义页眉页脚、日期和页码。"
+    },
+    {
+      "name": "PDF 页面对比",
+      "url": "/tools/pdf-compare.html",
+      "category": "PDF",
+      "description": "逐页对比两份 PDF 并高亮视觉差异。"
+    },
+    {
+      "name": "PDF 转 Word",
+      "url": "/tools/pdf-to-word.html",
+      "category": "PDF",
+      "description": "提取 PDF 文字并生成可编辑 DOCX。"
+    },
+    {
+      "name": "PDF 转 Excel",
+      "url": "/tools/pdf-to-excel.html",
+      "category": "PDF",
+      "description": "按文字位置重建表格并导出 XLSX。"
+    },
+    {
+      "name": "PDF 转 PPT",
+      "url": "/tools/pdf-to-ppt.html",
+      "category": "PDF",
+      "description": "每页 PDF 转换为一张 PPT 幻灯片。"
+    },
+    {
+      "name": "PDF 优化压缩",
+      "url": "/tools/pdf-compress.html",
+      "category": "PDF",
+      "description": "无损优化 PDF，或选择图片化压缩减小体积。"
+    },
+    {
+      "name": "PDF 加密解密",
+      "url": "/tools/pdf-protect.html",
+      "category": "PDF",
+      "description": "使用 AES 加密或通过密码解密 PDF。"
     }
   ],
   "navLinks": [

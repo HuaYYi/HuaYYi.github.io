@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 拼版打印 · HuaYYi 工具箱</title>
+  <meta name="description" content="将 PDF 页面按 2、4、6、9 合一样式拼到 A4、A3 或 Letter 纸面，支持边距、间距、顺序和边框。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .nu-unit { position: relative; }
+    .nu-unit input { padding-right: 38px; }
+    .nu-unit::after { content: "mm"; position: absolute; right: 12px; bottom: 11px; color: var(--text-3); font-size: 12px; pointer-events: none; }
+    .nu-check { display: flex; align-items: center; gap: 9px; min-height: 40px; margin-top: 24px; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
+    .nu-check input { width: 17px; height: 17px; margin: 0; accent-color: var(--primary); }
+    .field-full { grid-column: 1 / -1; }
+    .nu-plan { margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--bg-soft); color: var(--text-2); font-size: 13px; line-height: 1.7; }
+    .nu-preview-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .nu-preview-title { font-size: 14px; font-weight: 600; }
+    .nu-preview-meta { font-size: 12px; color: var(--text-3); }
+    .nu-preview { margin-top: 12px; padding: 16px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); }
+    .nu-stage { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 2px 12px rgba(15, 23, 42, .14); }
+    .nu-stage canvas { display: block; width: 100%; height: 100%; }
+    .nu-preview-note { margin-top: 10px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.7; }
+    @media (max-width: 560px) {
+      .nu-preview { padding: 9px; }
+      .nu-check { margin-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right"><nav class="site-nav" data-site-nav aria-label="主导航"></nav></div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-drawer"><nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav></div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑"><a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 拼版打印</span></nav>
+    <div class="tool-head">
+      <h1>PDF 拼版打印</h1>
+      <p class="lead">把多页 PDF 按比例排入同一张纸面，适合讲义、资料和小册子的省纸打印。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="nu-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，可选择需要拼版的页码</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="nu-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="hidden" id="nu-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body"><div class="fi-name" id="nu-name"></div><div class="fi-meta" id="nu-meta"></div></div>
+            <div class="fi-actions"><button type="button" class="btn btn-sm" id="nu-reset">重新选择</button></div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field"><span>每张纸面页数</span><select id="nu-count"><option value="2">2 合一</option><option value="4" selected>4 合一</option><option value="6">6 合一</option><option value="9">9 合一</option></select></label>
+            <label class="field"><span>纸张</span><select id="nu-paper"><option value="a4" selected>A4</option><option value="a3">A3</option><option value="letter">Letter</option></select></label>
+            <label class="field"><span>纸张方向</span><select id="nu-orientation"><option value="portrait" selected>纵向</option><option value="landscape">横向</option></select></label>
+            <label class="field"><span>排列顺序</span><select id="nu-order"><option value="across" selected>从左到右，再向下</option><option value="down">从上到下，再向右</option></select></label>
+            <label class="field nu-unit"><span>四周边距</span><input type="number" id="nu-margin" min="0" step="0.5" value="10"></label>
+            <label class="field nu-unit"><span>页面间距</span><input type="number" id="nu-gap" min="0" step="0.5" value="5"></label>
+            <label class="nu-check"><input type="checkbox" id="nu-border"><span>为每个源页面添加细边框</span></label>
+            <label class="field field-full"><span>页码范围（可选）</span><input id="nu-pages" type="text" placeholder="留空处理全部页面；例如：1-12, 15" autocomplete="off"></label>
+          </div>
+          <p class="hint">源页面保持原始宽高比并完整放入单元格，多余区域留白；最后一页纸面的空位也会留空。</p>
+          <div class="nu-plan" id="nu-plan">正在计算拼版布局…</div>
+        </div>
+
+        <div class="nu-preview-head">
+          <span class="nu-preview-title">第一张纸面预览</span>
+          <span class="nu-preview-meta" id="nu-preview-meta"></span>
+        </div>
+        <div class="nu-preview" id="nu-preview"><div class="nu-stage" id="nu-stage"><canvas id="nu-canvas"></canvas></div></div>
+        <div class="nu-preview-note" id="nu-preview-note">预览与导出使用相同的网格、边距和缩放规则</div>
+
+        <div class="actions"><button type="button" class="btn btn-primary" id="nu-start">生成拼版 PDF</button></div>
+        <div class="progress hidden" id="nu-progress"><div class="bar"><i id="nu-bar"></i></div><span id="nu-pct">0%</span></div>
+        <div class="result hidden" id="nu-result"></div>
+      </div>
+      <div class="alert hidden" id="nu-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>© 2026 HuaYYi</span><span class="dot">·</span><a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/pdf-nup.js"></script>
+</body>
+</html>

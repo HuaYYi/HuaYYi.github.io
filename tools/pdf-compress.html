@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 优化压缩 · HuaYYi 工具箱</title>
+  <meta name="description" content="在本地浏览器中使用 qpdf 无损优化 PDF，或按 DPI 和 JPEG 质量进行图片化压缩，全程不上传文件。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pc-lossless-info,
+    .pc-raster-info { margin-top: 14px; }
+    .pc-raster-info .settings-grid { margin-bottom: 4px; }
+    .pc-raster-info .alert { margin-top: 14px; }
+    .pc-info {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--bg-soft);
+      color: var(--text-2);
+      font-size: 12.5px;
+      line-height: 1.75;
+    }
+    .pc-status {
+      margin: 8px 0 0;
+      color: var(--text-3);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .progress.pc-indeterminate .bar i {
+      width: 35% !important;
+      animation: pc-loading 1.2s ease-in-out infinite;
+    }
+    .pc-result-title { font-weight: 600; }
+    .pc-result-stats { margin-top: 4px; }
+    .pc-result-note { margin-top: 4px; }
+    .pc-result-action { margin-top: 10px; }
+    .pc-result-action .btn { margin-left: 0; }
+    .pc-result.larger {
+      background: rgba(245, 158, 11, .09);
+      border-color: rgba(245, 158, 11, .32);
+      color: #92400e;
+    }
+    @keyframes pc-loading {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(300%); }
+    }
+    @media (max-width: 560px) {
+      .pc-result-action .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 优化压缩</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 优化压缩</h1>
+      <p class="lead">使用 qpdf 无损整理和重压缩 PDF，也可将页面图片化以尝试进一步减小体积。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pc-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/><path d="M8 15h8M8 18h5"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，处理组件将在开始时按需加载</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pc-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="pc-error" role="alert"></div>
+
+      <div class="hidden" id="pc-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pc-name"></div>
+              <div class="fi-meta" id="pc-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pc-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>处理模式</span>
+              <select id="pc-mode">
+                <option value="lossless" selected>无损优化（推荐）</option>
+                <option value="raster">图片化压缩</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>源文件密码（如已加密）</span>
+              <input type="password" id="pc-password" maxlength="256" autocomplete="off" spellcheck="false" placeholder="未加密或无需密码可留空">
+            </label>
+          </div>
+
+          <div class="pc-lossless-info" id="pc-lossless-info">
+            <div class="pc-info">
+              重压缩 Flate 流（9 级）、生成对象流，并在安全检测允许时移除未引用的页面资源。文字、链接和矢量内容保持不变；加密源文件保留原加密设置。无损优化不保证减小体积，结果也可能更大。
+            </div>
+          </div>
+
+          <div class="pc-raster-info hidden" id="pc-raster-info">
+            <div class="settings-grid">
+              <label class="field">
+                <span>渲染清晰度</span>
+                <select id="pc-dpi">
+                  <option value="96">96 DPI（体积优先）</option>
+                  <option value="150" selected>150 DPI（均衡）</option>
+                  <option value="200">200 DPI（较清晰）</option>
+                  <option value="300">300 DPI（高清）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>JPEG 质量</span>
+                <select id="pc-quality">
+                  <option value="0.55">55%（体积优先）</option>
+                  <option value="0.7">70%</option>
+                  <option value="0.82" selected>82%（均衡）</option>
+                  <option value="0.92">92%（质量优先）</option>
+                </select>
+              </label>
+            </div>
+            <div class="alert warn">
+              图片化会把每一页重建为 JPEG 图片：可选择文本、超链接、矢量内容和表单将丢失，页面清晰度也可能下降。输出不保证更小，高 DPI 或高质量设置可能明显增大文件。
+            </div>
+          </div>
+          <p class="hint">处理时间取决于页数和内容。大文件、多页文档及高 DPI 渲染会占用较多内存，请保持当前页面打开。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pc-start">开始无损优化</button>
+        </div>
+
+        <div class="progress hidden" id="pc-progress" role="status" aria-live="polite">
+          <div class="bar"><i id="pc-bar"></i></div>
+          <span id="pc-pct">0%</span>
+        </div>
+        <p class="pc-status hidden" id="pc-status"></p>
+        <div class="result hidden" id="pc-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/pdf-compress.js"></script>
+</body>
+</html>

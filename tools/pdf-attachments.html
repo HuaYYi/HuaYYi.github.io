@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 附件管理 · HuaYYi 工具箱</title>
+  <meta name="description" content="查看、下载、添加或移除 PDF 嵌入附件，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .attachment-summary { margin: 18px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+    .attachment-list { margin-top: 10px; }
+    .attachment-list .file-item { align-items: flex-start; }
+    .attachment-list .fi-icon { margin-top: 2px; }
+    .attachment-list .fi-actions { align-self: center; }
+    .attachment-check { width: 16px; height: 16px; margin: 12px 0 0; flex: none; accent-color: var(--primary); }
+    .attachment-desc { margin-top: 4px; color: var(--text-3); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+    .attachment-item.is-removed { opacity: .58; }
+    .attachment-item.is-removed .fi-name { text-decoration: line-through; }
+    .attachment-empty { margin-top: 12px; padding: 18px; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-3); font-size: 13px; text-align: center; }
+    .attachment-picker { margin-top: 20px; padding: 18px; border: 1px dashed var(--border-strong); border-radius: 10px; background: var(--bg-soft); cursor: pointer; }
+    .attachment-picker.dragging { border-color: var(--primary); background: var(--primary-light); }
+    .attachment-picker-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .attachment-picker-row .field { flex: 1 1 240px; margin: 0; }
+    .attachment-picker-row .btn { flex: none; }
+    .attachment-picker p { margin: 9px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.7; }
+    @media (max-width: 560px) {
+      .attachment-list .file-item { flex-wrap: wrap; }
+      .attachment-list .fi-body { flex-basis: calc(100% - 80px); }
+      .attachment-list .fi-actions { width: 100%; padding-left: 28px; justify-content: flex-end; }
+      .attachment-picker-row { align-items: stretch; }
+      .attachment-picker-row .field { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 附件管理</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 附件管理</h1>
+      <p class="lead">查看和下载 PDF 内已有的嵌入附件，也可添加新附件或移除所选附件后另存。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pa-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 5-5a2 2 0 0 1 3 3l-6 6a3 3 0 0 1-4-4l6-6"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p id="pa-dz-sub">单个 PDF 文件，支持文档级嵌入附件</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pa-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="pa-error"></div>
+
+      <div class="hidden" id="pa-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pa-name"></div>
+              <div class="fi-meta" id="pa-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pa-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="attachment-summary" id="pa-list-summary"></p>
+        <div class="file-list attachment-list" id="pa-list"></div>
+        <div class="attachment-empty hidden" id="pa-empty">此 PDF 没有可列出的嵌入附件，可在下方添加文件。</div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-sm" id="pa-remove">移除所选</button>
+          <button type="button" class="btn btn-sm" id="pa-undo">撤销全部移除</button>
+          <button type="button" class="btn btn-sm" id="pa-download-all">下载全部附件</button>
+        </div>
+
+        <div class="settings">
+          <h2>添加嵌入附件</h2>
+          <label class="field">
+            <span>附件说明（可选，添加时应用）</span>
+            <input id="pa-description" type="text" placeholder="本次添加的文件使用同一说明" autocomplete="off">
+          </label>
+          <div class="attachment-picker" id="pa-add-zone">
+            <div class="attachment-picker-row">
+              <button type="button" class="btn" data-pick id="pa-add-button">选择附件文件</button>
+              <input type="file" id="pa-add-file" multiple hidden>
+            </div>
+            <p>可一次选择多个文件，也可把文件拖到这里。同名附件不能重复添加；更改仅在保存后的新 PDF 中生效。</p>
+          </div>
+          <p class="hint">移除操作针对文档的 EmbeddedFiles 名称树。无法唯一定位附件时会中止保存，不会假装移除成功；此功能不是用于安全擦除文件内容。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pa-save">保存更新的 PDF</button>
+        </div>
+
+        <div class="progress hidden" id="pa-progress">
+          <div class="bar"><i id="pa-bar"></i></div>
+          <span id="pa-pct">0%</span>
+        </div>
+
+        <div class="result hidden" id="pa-result">
+          <span id="pa-result-text"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="pa-download">下载 PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/pdf-attachments.js"></script>
+</body>
+</html>

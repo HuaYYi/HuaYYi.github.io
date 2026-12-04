@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 页面对比 · HuaYYi 工具箱</title>
+  <meta name="description" content="在本地浏览器中逐页对比两个 PDF，支持并排、叠加和红色像素差异视图。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .compare-uploads { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .compare-uploads .dropzone { padding: 30px 16px; }
+    .compare-uploads .dropzone h2 { font-size: 15px; }
+    .compare-uploads .dz-icon { width: 44px; height: 44px; margin-bottom: 10px; }
+    .compare-nav { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; }
+    .compare-nav .field { min-width: 150px; }
+    .page-stepper { display: flex; align-items: center; gap: 8px; }
+    .page-stepper input { width: 76px; text-align: center; }
+    .page-total { color: var(--text-3); font-size: 13px; padding-bottom: 10px; }
+    .range-line { display: flex; align-items: center; gap: 10px; }
+    .range-line input { flex: 1; min-width: 100px; accent-color: var(--primary); }
+    .range-value { min-width: 34px; color: var(--text-2); font-size: 13px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .compare-page { min-width: 0; }
+    .compare-page h3, .single-view h3 { margin: 0 0 8px; color: var(--text-2); font-size: 13px; font-weight: 500; }
+    .canvas-box { position: relative; min-height: 120px; display: flex; align-items: flex-start; justify-content: center; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); }
+    .canvas-box canvas { display: block; width: 100%; height: auto; background: #fff; }
+    .missing-page { padding: 50px 12px; color: var(--text-3); font-size: 13px; text-align: center; }
+    .single-view { margin-top: 18px; }
+    .compare-note { margin-top: 12px; color: var(--text-3); font-size: 12.5px; line-height: 1.7; }
+    @media (max-width: 640px) {
+      .compare-uploads, .compare-grid { grid-template-columns: 1fr; }
+      .compare-uploads .dropzone { padding: 24px 14px; }
+      .compare-nav { align-items: stretch; }
+      .compare-nav .field { width: 100%; }
+      .page-total { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 页面对比</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 页面对比</h1>
+      <p class="lead">按相同页码渲染两个 PDF，以并排、叠加或红色差异图检查视觉变化。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="compare-uploads">
+        <div class="dropzone" id="pc-drop-a">
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <h2>文件 A（基准）</h2>
+          <p id="pc-sub-a">拖放或点击选择第一个 PDF</p>
+          <button type="button" class="btn btn-primary" data-pick>选择 PDF A</button>
+          <input type="file" id="pc-file-a" accept="application/pdf,.pdf" hidden>
+        </div>
+        <div class="dropzone" id="pc-drop-b">
+          <div class="dz-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <h2>文件 B（对比）</h2>
+          <p id="pc-sub-b">拖放或点击选择第二个 PDF</p>
+          <button type="button" class="btn btn-primary" data-pick>选择 PDF B</button>
+          <input type="file" id="pc-file-b" accept="application/pdf,.pdf" hidden>
+        </div>
+      </div>
+
+      <div class="alert hidden" id="pc-error"></div>
+
+      <div class="hidden" id="pc-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">A</span>
+            <div class="fi-body"><div class="fi-name" id="pc-name-a"></div><div class="fi-meta" id="pc-meta-a"></div></div>
+          </div>
+          <div class="file-item">
+            <span class="fi-icon">B</span>
+            <div class="fi-body"><div class="fi-name" id="pc-name-b"></div><div class="fi-meta" id="pc-meta-b"></div></div>
+          </div>
+        </div>
+
+        <div class="alert warn hidden" id="pc-mismatch"></div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>显示模式</span>
+              <select id="pc-mode">
+                <option value="side">并排对比</option>
+                <option value="overlay">叠加对比</option>
+                <option value="diff">像素差异</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>差异阈值（0–128）</span>
+              <span class="range-line"><input type="range" id="pc-threshold" min="0" max="128" step="1" value="32"><span class="range-value" id="pc-threshold-value">32</span></span>
+            </label>
+            <label class="field hidden" id="pc-opacity-field">
+              <span>文件 B 不透明度</span>
+              <span class="range-line"><input type="range" id="pc-opacity" min="0" max="100" step="1" value="50"><span class="range-value" id="pc-opacity-value">50%</span></span>
+            </label>
+          </div>
+          <div class="compare-nav">
+            <button type="button" class="btn" id="pc-prev">上一页</button>
+            <div class="page-stepper">
+              <input type="number" id="pc-page" min="1" value="1" aria-label="当前页码">
+              <span class="page-total" id="pc-total">/ 1</span>
+            </div>
+            <button type="button" class="btn" id="pc-next">下一页</button>
+          </div>
+          <p class="hint">两页始终按相同像素宽度渲染。阈值越低，轻微颜色变化越容易被标记；百分比按全部对比像素计算。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pc-export" disabled>导出当前差异 PNG</button>
+          <button type="button" class="btn" id="pc-reset">清空重选</button>
+        </div>
+        <div class="progress hidden" id="pc-progress"><div class="bar"><i id="pc-bar"></i></div><span id="pc-pct">正在渲染…</span></div>
+        <p class="result-head" id="pc-stats">选择两个 PDF 后开始对比</p>
+
+        <div id="pc-side-view">
+          <div class="compare-grid">
+            <section class="compare-page"><h3 id="pc-title-a">文件 A</h3><div class="canvas-box"><canvas id="pc-canvas-a"></canvas><div class="missing-page hidden" id="pc-missing-a"></div></div></section>
+            <section class="compare-page"><h3 id="pc-title-b">文件 B</h3><div class="canvas-box"><canvas id="pc-canvas-b"></canvas><div class="missing-page hidden" id="pc-missing-b"></div></div></section>
+          </div>
+        </div>
+        <section class="single-view hidden" id="pc-overlay-view"><h3>叠加视图（可调文件 B 不透明度）</h3><div class="canvas-box"><canvas id="pc-overlay"></canvas></div></section>
+        <section class="single-view hidden" id="pc-diff-view"><h3>差异视图（变化像素标红）</h3><div class="canvas-box"><canvas id="pc-diff"></canvas></div></section>
+
+        <p class="compare-note">这是基于页面渲染结果的视觉像素对比，不是语义文本差异。字体抗锯齿、渲染环境和页面位置变化都可能被标红；页码相同不代表内容语义对应。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="/assets/js/pdf-compare.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 转 PPT · HuaYYi 工具箱</title>
+  <meta name="description" content="把 PDF 每页渲染成高清图片并逐页放入 PPTX 幻灯片，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .conversion-notes { margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: var(--bg-soft); color: var(--text-2); font-size: 12.5px; line-height: 1.8; }
+    .conversion-notes strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 13px; }
+    .conversion-notes ul { margin: 0; padding-left: 18px; }
+    @media (max-width: 560px) { .file-item .fi-actions .btn { padding-left: 10px; padding-right: 10px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/"><span class="logo-mark">H</span><span class="logo-text">HuaYYi<small>TOOLBOX</small></span></a>
+      <div class="header-right"><nav class="site-nav" data-site-nav aria-label="主导航"></nav></div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-drawer"><nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav></div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑"><a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 转 PPT</span></nav>
+    <div class="tool-head">
+      <h1>PDF 转 PPT</h1>
+      <p class="lead">每个 PDF 页面生成一张幻灯片，以图片完整保留页面外观。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="p2p-drop">
+        <div class="dz-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 17v-5h3a2 2 0 0 1 0 4H8"/></svg></div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>页数与清晰度越高，转换时间和 PPTX 体积越大</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="p2p-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="p2p-error"></div>
+
+      <div class="hidden" id="p2p-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body"><div class="fi-name" id="p2p-name"></div><div class="fi-meta" id="p2p-meta"></div></div>
+            <div class="fi-actions"><button type="button" class="btn btn-sm" id="p2p-reset">重新选择</button></div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field"><span>幻灯片比例</span><select id="p2p-layout"><option value="source">匹配 PDF 首页页面比例</option><option value="wide">16:9 宽屏（居中适配）</option></select></label>
+            <label class="field"><span>渲染清晰度</span><select id="p2p-dpi"><option value="96">96 DPI（体积较小）</option><option value="144" selected>144 DPI（推荐）</option><option value="192">192 DPI（高清）</option><option value="240">240 DPI（超清）</option></select></label>
+            <label class="field"><span>图片格式</span><select id="p2p-format"><option value="jpeg" selected>JPG（体积较小）</option><option value="png">PNG（无损，体积较大）</option></select></label>
+            <label class="field" id="p2p-quality-field"><span>JPG 质量</span><select id="p2p-quality"><option value="0.8">标准</option><option value="0.92" selected>较高</option><option value="0.98">最高</option></select></label>
+          </div>
+          <p class="hint">匹配比例以 PDF 首页为准，其他页面会在同一幻灯片尺寸内等比缩放并居中，不裁剪内容。</p>
+        </div>
+
+        <div class="actions"><button type="button" class="btn btn-primary" id="p2p-start">转换并下载 PPTX</button></div>
+        <div class="progress hidden" id="p2p-progress"><div class="bar"><i id="p2p-bar"></i></div><span id="p2p-pct">0%</span></div>
+        <div class="result hidden" id="p2p-result"></div>
+      </div>
+
+      <div class="conversion-notes">
+        <strong>转换说明</strong>
+        <ul>
+          <li>幻灯片使用整页图片保留 PDF 外观，文字、表格与图片均不能在 PowerPoint 中单独编辑。</li>
+          <li>不同页面统一使用同一种幻灯片尺寸；16:9 模式下较窄或较高的页面会留有空白。超大文档可能占用较多浏览器内存。</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>© 2026 HuaYYi</span><span class="dot">·</span><a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="/assets/js/pdf-to-ppt.js"></script>
+</body>
+</html>

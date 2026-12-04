@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 加密/解密 · HuaYYi 工具箱</title>
+  <meta name="description" content="在本地浏览器中使用 qpdf 对 PDF 进行 AES 加密或密码解密，支持打开密码、所有者密码和权限设置。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pp-tabs { margin: 22px 0 0; }
+    .pp-tabs .nav-tab:disabled { opacity: .55; cursor: not-allowed; }
+    .pp-tab-panel { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .pp-tab-panel .settings { margin-top: 0; padding-top: 0; border-top: none; }
+    .pp-permissions { grid-column: 1 / -1; }
+    .pp-permissions > span { display: block; margin-bottom: 8px; font-size: 12.5px; color: var(--text-2); }
+    .pp-checks { display: flex; gap: 18px; flex-wrap: wrap; }
+    .pp-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-2);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pp-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
+    .pp-empty-note { color: var(--text-3); }
+    .pp-status {
+      margin: 8px 0 0;
+      color: var(--text-3);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .progress.pp-indeterminate .bar i {
+      width: 35% !important;
+      animation: pp-loading 1.2s ease-in-out infinite;
+    }
+    .pp-result-title { font-weight: 600; }
+    .pp-result-note { margin-top: 4px; }
+    .pp-result-action { margin-top: 10px; }
+    .pp-result-action .btn { margin-left: 0; }
+    @keyframes pp-loading {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(300%); }
+    }
+    @media (max-width: 560px) {
+      .pp-checks { flex-direction: column; gap: 10px; }
+      .pp-result-action .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 加密/解密</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 加密/解密</h1>
+      <p class="lead">通过 qpdf 设置 AES 加密与文档权限，或输入正确密码生成未加密副本。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件与密码只在本地浏览器内存中处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pp-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="16" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，qpdf 组件将在开始时按需加载</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pp-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="pp-error" role="alert"></div>
+
+      <div class="hidden" id="pp-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pp-name"></div>
+              <div class="fi-meta" id="pp-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pp-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-tabs pp-tabs" id="pp-tabs" role="tablist" aria-label="PDF 密码操作">
+          <button type="button" class="nav-tab active" id="pp-encrypt-tab" data-tab="encrypt" role="tab" aria-selected="true" aria-controls="pp-encrypt-panel">加密</button>
+          <button type="button" class="nav-tab" id="pp-decrypt-tab" data-tab="decrypt" role="tab" aria-selected="false" aria-controls="pp-decrypt-panel">解密</button>
+        </div>
+
+        <div class="pp-tab-panel" id="pp-encrypt-panel" role="tabpanel" aria-labelledby="pp-encrypt-tab">
+          <div class="settings">
+            <div class="settings-grid">
+              <label class="field">
+                <span>打开密码（用户密码，可留空）</span>
+                <input type="password" id="pp-user" maxlength="256" autocomplete="off" spellcheck="false" placeholder="留空则打开时无需密码">
+              </label>
+              <label class="field">
+                <span>所有者密码（必填）</span>
+                <input type="password" id="pp-owner" maxlength="256" autocomplete="off" spellcheck="false" placeholder="用于管理权限">
+              </label>
+              <label class="field">
+                <span>加密算法</span>
+                <select id="pp-bits">
+                  <option value="256" selected>AES-256（推荐）</option>
+                  <option value="128">AES-128（兼容旧阅读器）</option>
+                </select>
+              </label>
+              <div class="pp-permissions">
+                <span>文档权限</span>
+                <div class="pp-checks">
+                  <label class="pp-check"><input type="checkbox" id="pp-print" checked>允许打印</label>
+                  <label class="pp-check"><input type="checkbox" id="pp-copy" checked>允许复制文字和图片</label>
+                  <label class="pp-check"><input type="checkbox" id="pp-modify" checked>允许修改文档</label>
+                </div>
+              </div>
+            </div>
+            <p class="hint pp-empty-note">打开密码留空时，输出仍包含 AES 加密和权限设置，但阅读器通常无需输入密码即可打开。为避免不安全的权限配置，所有者密码不能留空。权限限制依赖 PDF 阅读器遵守，不能防止已获得内容的用户另行复制。</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="pp-encrypt-start">加密并生成 PDF</button>
+          </div>
+        </div>
+
+        <div class="pp-tab-panel hidden" id="pp-decrypt-panel" role="tabpanel" aria-labelledby="pp-decrypt-tab">
+          <div class="settings">
+            <div class="settings-grid">
+              <label class="field">
+                <span>当前打开密码或所有者密码</span>
+                <input type="password" id="pp-decrypt-password" maxlength="256" autocomplete="off" spellcheck="false" placeholder="输入 PDF 当前密码">
+              </label>
+            </div>
+            <p class="hint pp-empty-note">若加密 PDF 的打开密码本来为空，可以留空尝试；其他文件必须输入正确密码。解密会移除密码及权限限制，请确认你有权执行此操作。</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="pp-decrypt-start">解密并生成 PDF</button>
+          </div>
+        </div>
+
+        <div class="progress hidden" id="pp-progress" role="status" aria-live="polite">
+          <div class="bar"><i id="pp-bar"></i></div>
+          <span id="pp-pct">处理中</span>
+        </div>
+        <p class="pp-status hidden" id="pp-status"></p>
+        <div class="result hidden" id="pp-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="/assets/js/pdf-protect.js"></script>
+</body>
+</html>

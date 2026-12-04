@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 转长图 · HuaYYi 工具箱</title>
+  <meta name="description" content="把 PDF 指定页面纵向拼接成一张 PNG 或 JPG 长图，支持宽度、间距、背景和页码范围设置，全程本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .pli-color { width: 100%; height: 40px; padding: 4px; border: 1px solid var(--border-strong); border-radius: 9px; background: var(--surface); cursor: pointer; }
+    .pli-output { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .pli-preview { margin-top: 16px; padding: 12px; max-height: 620px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); text-align: center; }
+    .pli-preview img { display: block; width: auto; max-width: 100%; max-height: 560px; margin: 0 auto; object-fit: contain; box-shadow: 0 2px 10px rgba(15, 23, 42, .12); }
+    .pli-result-actions { justify-content: space-between; }
+    .pli-dimensions { color: var(--text-3); font-size: 12.5px; overflow-wrap: anywhere; }
+    @media (max-width: 560px) {
+      .pli-preview { padding: 8px; max-height: 500px; }
+      .pli-preview img { max-height: 450px; }
+      .pli-result-actions { align-items: stretch; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 转长图</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 转长图</h1>
+      <p class="lead">将所选页面按顺序渲染并纵向拼接为一张长图，可自定义尺寸、间距、背景和导出格式。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pli-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><rect x="7" y="10" width="10" height="7" rx="1"/><path d="m8 16 2-2 2 2 2-3 2 3"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>页数越多、输出宽度越大，所需时间和内存越多</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pli-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="pli-error" role="alert"></div>
+
+      <div class="hidden" id="pli-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pli-name"></div>
+              <div class="fi-meta" id="pli-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pli-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>输出格式</span>
+              <select id="pli-format">
+                <option value="jpeg" selected>JPG（体积较小）</option>
+                <option value="png">PNG（无损）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>图片宽度</span>
+              <select id="pli-width">
+                <option value="720">720 px</option>
+                <option value="1080" selected>1080 px</option>
+                <option value="1440">1440 px</option>
+                <option value="original">原始尺寸（72 DPI）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>页面范围</span>
+              <select id="pli-scope">
+                <option value="all" selected>全部页面</option>
+                <option value="range">指定页码</option>
+              </select>
+            </label>
+            <label class="field hidden" id="pli-pages-field">
+              <span>页码</span>
+              <input id="pli-pages" type="text" placeholder="例如：1-3, 5, 8-10" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>页面间距（px）</span>
+              <input id="pli-gap" type="number" min="0" max="200" step="1" value="16">
+            </label>
+            <label class="field">
+              <span>背景颜色</span>
+              <input class="pli-color" id="pli-background" type="color" value="#ffffff">
+            </label>
+            <label class="field" id="pli-quality-field">
+              <span>JPG 质量</span>
+              <select id="pli-quality">
+                <option value="0.8">标准</option>
+                <option value="0.92" selected>较高</option>
+                <option value="0.98">最高</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">固定宽度会将每页缩放到同一宽度；原始尺寸按 PDF 的 72 DPI 页面大小输出。若预计画布超出浏览器安全上限，会在生成前提示，不会截断内容。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pli-start">生成长图</button>
+        </div>
+
+        <div class="progress hidden" id="pli-progress">
+          <div class="bar"><i id="pli-bar"></i></div>
+          <span id="pli-pct">0%</span>
+        </div>
+
+        <div class="pli-output hidden" id="pli-output">
+          <div class="result" id="pli-result"></div>
+          <div class="pli-preview"><img id="pli-preview" alt="PDF 拼接长图预览"></div>
+          <div class="actions pli-result-actions">
+            <span class="pli-dimensions" id="pli-dimensions"></span>
+            <button type="button" class="btn btn-primary" id="pli-download">下载长图</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="/assets/js/pdf-long-image.js"></script>
+</body>
+</html>

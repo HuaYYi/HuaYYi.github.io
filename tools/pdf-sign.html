@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 签名盖章 · HuaYYi 工具箱</title>
+  <meta name="description" content="在 PDF 页面中拖动放置签名或印章，调整大小、角度和透明度，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .ps-section { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .ps-section-title { margin-bottom: 12px; font-size: 14px; font-weight: 600; }
+    .ps-image-drop {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 76px;
+      padding: 12px 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .ps-image-drop:hover, .ps-image-drop.dragging { border-color: var(--primary); background: var(--primary-light); }
+    .ps-image-thumb {
+      width: 74px;
+      height: 50px;
+      flex: none;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: repeating-conic-gradient(var(--bg-soft) 0 25%, var(--surface) 0 50%) 0 / 14px 14px;
+    }
+    .ps-image-copy { flex: 1; min-width: 0; font-size: 13px; color: var(--text-2); line-height: 1.7; }
+    .ps-image-name { color: var(--text); overflow-wrap: anywhere; }
+    .ps-image-drop .btn { flex: none; }
+    .ps-toolbar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ps-page-input { width: 64px; text-align: center; }
+    .ps-page-status { font-size: 13px; color: var(--text-2); }
+    .ps-preview {
+      padding: 16px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-soft);
+    }
+    .ps-stage { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 2px 12px rgba(15, 23, 42, .14); }
+    .ps-stage canvas { display: block; width: 100%; height: 100%; }
+    .ps-object {
+      position: absolute;
+      z-index: 2;
+      line-height: 0;
+      cursor: move;
+      touch-action: none;
+      user-select: none;
+      transform-origin: center;
+    }
+    .ps-object img { width: 100%; height: auto; pointer-events: none; user-select: none; }
+    .ps-object::after { content: ""; position: absolute; inset: 0; border: 1px dashed var(--primary); }
+    .ps-handle {
+      position: absolute;
+      z-index: 3;
+      right: -8px;
+      bottom: -8px;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .3);
+      cursor: nwse-resize;
+      touch-action: none;
+    }
+    .ps-preview-note { margin-top: 10px; text-align: center; font-size: 12px; color: var(--text-3); }
+    .ps-range { height: 24px; padding: 0; border: none; background: transparent; box-shadow: none; accent-color: var(--primary); }
+    .field em { font-style: normal; font-weight: 600; color: var(--primary); }
+    .field-full { grid-column: 1 / -1; }
+    @media (max-width: 560px) {
+      .ps-image-drop { align-items: flex-start; flex-wrap: wrap; }
+      .ps-image-drop .btn { width: 100%; justify-content: center; }
+      .ps-preview { padding: 9px; }
+      .ps-handle { right: -10px; bottom: -10px; width: 20px; height: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right"><nav class="site-nav" data-site-nav aria-label="主导航"></nav></div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+  <div class="mobile-drawer"><nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav></div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑"><a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 签名盖章</span></nav>
+    <div class="tool-head">
+      <h1>PDF 签名盖章</h1>
+      <p class="lead">上传签名或印章图片，在页面上拖动定位，再应用到当前页、全部页面或指定页码。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="ps-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
+            <path d="m7 16 3-3 2 2 4-5 2 3"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p>单个 PDF 文件，签名图片可在下一步添加</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="ps-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="hidden" id="ps-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body"><div class="fi-name" id="ps-name"></div><div class="fi-meta" id="ps-meta"></div></div>
+            <div class="fi-actions"><button type="button" class="btn btn-sm" id="ps-reset">重新选择</button></div>
+          </div>
+        </div>
+
+        <div class="ps-section">
+          <div class="ps-section-title">签名或印章图片</div>
+          <div class="ps-image-drop" id="ps-image-drop">
+            <img class="ps-image-thumb hidden" id="ps-image-thumb" alt="签名图片预览">
+            <div class="ps-image-copy">
+              <div class="ps-image-name" id="ps-image-name">选择一张 PNG 或 JPG 图片</div>
+              <div>透明背景请使用 PNG，每次使用一张图片</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-pick>选择图片</button>
+            <input type="file" id="ps-image-file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden>
+          </div>
+        </div>
+
+        <div class="ps-section">
+          <div class="ps-toolbar">
+            <button type="button" class="btn btn-sm" id="ps-prev">上一页</button>
+            <span class="ps-page-status">第 <input class="ps-page-input" type="number" id="ps-page" min="1" value="1"> / <span id="ps-page-count">1</span> 页</span>
+            <button type="button" class="btn btn-sm" id="ps-next">下一页</button>
+          </div>
+          <div class="ps-preview" id="ps-preview">
+            <div class="ps-stage" id="ps-stage">
+              <canvas id="ps-canvas"></canvas>
+              <div class="ps-object hidden" id="ps-object">
+                <img id="ps-overlay" alt="拖动调整签名位置" draggable="false">
+                <button type="button" class="ps-handle" id="ps-handle" aria-label="拖动调整签名大小"></button>
+              </div>
+            </div>
+          </div>
+          <div class="ps-preview-note" id="ps-preview-note">拖动图片调整位置，拖动右下角圆点调整大小</div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field">
+              <span>图片宽度 <em id="ps-size-label">占页宽 28%</em></span>
+              <input type="range" class="ps-range" id="ps-size" min="3" max="95" step="1" value="28">
+            </label>
+            <label class="field">
+              <span>旋转角度 <em id="ps-rotate-label">0°</em></span>
+              <input type="range" class="ps-range" id="ps-rotate" min="-180" max="180" step="1" value="0">
+            </label>
+            <label class="field">
+              <span>不透明度 <em id="ps-opacity-label">90%</em></span>
+              <input type="range" class="ps-range" id="ps-opacity" min="0.05" max="1" step="0.05" value="0.9">
+            </label>
+            <label class="field">
+              <span>应用范围</span>
+              <select id="ps-scope">
+                <option value="current" selected>当前页面</option>
+                <option value="all">全部页面</option>
+                <option value="range">指定页码</option>
+              </select>
+            </label>
+            <label class="field field-full hidden" id="ps-pages-field">
+              <span>页码</span>
+              <input id="ps-pages" type="text" placeholder="例如：1-3, 5, 8-10" autocomplete="off">
+            </label>
+          </div>
+          <p class="hint">相同的位置和相对宽度会应用到所有选中页面；带旋转的 PDF 也会按预览方向放置。</p>
+        </div>
+
+        <div class="actions"><button type="button" class="btn btn-primary" id="ps-start">添加签名并生成 PDF</button></div>
+        <div class="progress hidden" id="ps-progress"><div class="bar"><i id="ps-bar"></i></div><span id="ps-pct">0%</span></div>
+        <div class="result hidden" id="ps-result"></div>
+      </div>
+      <div class="alert hidden" id="ps-error"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><span>© 2026 HuaYYi</span><span class="dot">·</span><a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/pdf-sign.js"></script>
+</body>
+</html>

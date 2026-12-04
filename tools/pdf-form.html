@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 表单填写 · HuaYYi 工具箱</title>
+  <meta name="description" content="在浏览器中填写 PDF AcroForm 表单，支持文本、勾选框、下拉框、单选和列表，可保存可编辑或扁平化 PDF。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .field-full { grid-column: 1 / -1; }
+    .pff-font-input { padding: 8px 12px !important; }
+    .pff-font-info { margin-top: 8px; font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+    .pff-field-summary { margin: 20px 0 10px; font-size: 14px; font-weight: 600; }
+    .pff-fields { display: grid; gap: 12px; }
+    .pff-field { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); }
+    .pff-field-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .pff-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+    .pff-type { flex: none; padding: 2px 7px; border-radius: 6px; background: var(--primary-light); color: var(--primary); font-size: 11px; }
+    .pff-current { margin-bottom: 10px; color: var(--text-3); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .pff-editor input[type="text"], .pff-editor input[type="password"], .pff-editor select, .pff-editor textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+      background: var(--surface); color: var(--text); outline: none;
+    }
+    .pff-editor textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+    .pff-editor select[multiple] { min-height: 104px; }
+    .pff-check, .pff-radio { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; font-size: 13px; cursor: pointer; }
+    .pff-check input, .pff-radio input { accent-color: var(--primary); }
+    .pff-radio-group { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .pff-readonly, .pff-unsupported { color: var(--text-3); font-size: 12.5px; line-height: 1.7; }
+    .pff-list-hint { margin-top: 6px; color: var(--text-3); font-size: 11.5px; }
+    @media (max-width: 560px) {
+      .pff-field { padding: 12px; }
+      .pff-field-head { flex-wrap: wrap; }
+      .actions .btn { flex: 1 1 150px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 表单填写</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 表单填写</h1>
+      <p class="lead">读取并填写 AcroForm 字段，可导出保留表单的可编辑 PDF，或导出内容固定的扁平化 PDF。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="pff-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 表单到此处，或点击选择</h2>
+        <p>仅支持 AcroForm 表单，不支持 XFA 表单</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="pff-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="pff-error" role="alert"></div>
+
+      <div class="hidden" id="pff-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="pff-name"></div>
+              <div class="fi-meta" id="pff-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="pff-reset-file">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid">
+            <label class="field field-full">
+              <span>中文等字符字体（可选，TTF / OTF）</span>
+              <input class="pff-font-input" type="file" id="pff-font" accept=".ttf,.otf,font/ttf,font/otf">
+            </label>
+          </div>
+          <div class="pff-font-info" id="pff-font-info">若字段含中文等非 WinAnsi 字符，必须上传包含相应字形的字体，否则不会生成文件，以避免乱码。</div>
+          <p class="hint">文本、勾选框、下拉框、单选组和选项列表可编辑；只读字段保持原值，签名字段不支持编辑。</p>
+        </div>
+
+        <div class="pff-field-summary" id="pff-field-summary"></div>
+        <div class="alert warn hidden" id="pff-empty">未检测到 AcroForm 表单字段。此工具无法填写纯扫描件、XFA 表单或普通 PDF 页面上的文字框。</div>
+        <div class="pff-fields" id="pff-fields"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pff-save-edit">保存可编辑 PDF</button>
+          <button type="button" class="btn" id="pff-save-flat">保存扁平化 PDF</button>
+          <button type="button" class="btn btn-ghost" id="pff-reset-fields">重置填写</button>
+        </div>
+
+        <div class="progress hidden" id="pff-progress">
+          <div class="bar"><i id="pff-bar"></i></div>
+          <span id="pff-pct">0%</span>
+        </div>
+        <div class="result hidden" id="pff-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+  <script src="/assets/js/pdf-form.js"></script>
+</body>
+</html>

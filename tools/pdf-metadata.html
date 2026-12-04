@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF 元数据编辑 · HuaYYi 工具箱</title>
+  <meta name="description" content="查看和编辑 PDF 标题、作者、主题、关键词及日期等元数据，全程在浏览器本地处理。">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/common.css">
+  <link rel="stylesheet" href="/assets/css/tool.css">
+  <style>
+    .metadata-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .metadata-grid .field-wide { grid-column: 1 / -1; }
+    .metadata-grid input[readonly] { color: var(--text-3); background: var(--bg-soft); cursor: default; }
+    .metadata-note { margin: 12px 0 0; color: var(--text-3); font-size: 12.5px; line-height: 1.7; }
+    .metadata-secondary { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--border); }
+    @media (max-width: 560px) {
+      .metadata-grid { grid-template-columns: 1fr; }
+      .metadata-grid .field-wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-logo" href="/">
+        <span class="logo-mark">H</span>
+        <span class="logo-text">HuaYYi<small>TOOLBOX</small></span>
+      </a>
+      <div class="header-right">
+        <nav class="site-nav" data-site-nav aria-label="主导航"></nav>
+      </div>
+      <button class="hamburger" type="button" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+  <div class="mobile-drawer">
+    <nav class="mobile-nav" data-site-nav-mobile aria-label="移动端导航"></nav>
+  </div>
+  <div class="drawer-mask"></div>
+
+  <main class="tool-main">
+    <nav class="crumbs" aria-label="面包屑">
+      <a href="/tools/">工具箱</a><span class="sep">/</span><span>PDF 元数据编辑</span>
+    </nav>
+    <div class="tool-head">
+      <h1>PDF 元数据编辑</h1>
+      <p class="lead">查看并修改文档属性，保留页面内容，将更改保存为一个新的 PDF 文件。</p>
+      <span class="privacy-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3z"/></svg>
+        文件只在本地浏览器处理，不会上传
+      </span>
+    </div>
+
+    <section class="tool-panel">
+      <div class="dropzone" id="md-drop">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>
+          </svg>
+        </div>
+        <h2>拖放 PDF 到此处，或点击选择</h2>
+        <p id="md-dz-sub">单个 PDF 文件，打开密码加密的文件无法编辑</p>
+        <button type="button" class="btn btn-primary" data-pick>选择 PDF 文件</button>
+        <input type="file" id="md-file" accept="application/pdf,.pdf" hidden>
+      </div>
+
+      <div class="alert hidden" id="md-error"></div>
+
+      <div class="hidden" id="md-work">
+        <div class="file-list">
+          <div class="file-item">
+            <span class="fi-icon">PDF</span>
+            <div class="fi-body">
+              <div class="fi-name" id="md-name"></div>
+              <div class="fi-meta" id="md-meta"></div>
+            </div>
+            <div class="fi-actions">
+              <button type="button" class="btn btn-sm" id="md-reset">重新选择</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings">
+          <div class="settings-grid metadata-grid">
+            <label class="field">
+              <span>页数（只读）</span>
+              <input id="md-pages" type="text" readonly>
+            </label>
+            <label class="field">
+              <span>文件大小（只读）</span>
+              <input id="md-size" type="text" readonly>
+            </label>
+            <label class="field field-wide">
+              <span>标题（Title）</span>
+              <input id="md-title" type="text" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>作者（Author）</span>
+              <input id="md-author" type="text" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>主题（Subject）</span>
+              <input id="md-subject" type="text" autocomplete="off">
+            </label>
+            <label class="field field-wide">
+              <span>关键词（Keywords）</span>
+              <input id="md-keywords" type="text" placeholder="多个关键词可用空格或逗号分隔" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>创建工具（Creator）</span>
+              <input id="md-creator" type="text" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>生成工具（Producer）</span>
+              <input id="md-producer" type="text" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>创建时间（CreationDate）</span>
+              <input id="md-created" type="datetime-local" step="1">
+            </label>
+            <label class="field">
+              <span>修改时间（ModDate）</span>
+              <input id="md-modified" type="datetime-local" step="1">
+            </label>
+          </div>
+          <p class="metadata-note">时间按当前浏览器时区显示和编辑；任一字段留空都会在保存时移除。文本字段支持中文等 Unicode 字符。</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="md-save">保存为新 PDF</button>
+        </div>
+        <div class="actions metadata-secondary">
+          <button type="button" class="btn btn-sm" id="md-restore">恢复原文件元数据</button>
+          <button type="button" class="btn btn-sm" id="md-clear">清空以上元数据</button>
+        </div>
+
+        <div class="progress hidden" id="md-progress">
+          <div class="bar"><i id="md-bar"></i></div>
+          <span id="md-pct">正在准备…</span>
+        </div>
+
+        <div class="result hidden" id="md-result">
+          <span id="md-result-text"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="md-download">下载 PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 HuaYYi</span><span class="dot">·</span>
+    <a href="/tools/">工具箱</a><span class="dot">·</span><a href="/blog">博客</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/tool-utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="/assets/js/pdf-metadata.js"></script>
+</body>
+</html>
