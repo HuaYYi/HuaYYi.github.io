@@ -258,22 +258,18 @@
       if (firstPage.cleanup) firstPage.cleanup();
 
       var contentWpx = Math.max(160, (pageWpt - 72) * (96 / 72));
-      var contentHpx = Math.max(160, (pageHpt - 72) * (96 / 72));
-      var dispW = contentWpx;
-      var dispH = contentWpx * pageHpt / pageWpt;
-      if (dispH > contentHpx) {
-        dispH = contentHpx;
-        dispW = contentHpx * pageWpt / pageHpt;
-      }
-      dispW = Math.round(dispW);
-      dispH = Math.round(dispH);
-
+      /* 预留约一行的排版余量，避免图片段落顶满内容区后被 Word 挤到下一页 */
+      var contentHpx = Math.max(160, (pageHpt - 72) * (96 / 72) - 32);
       var children = [];
 
       function renderPage(pageNo) {
         if (pageNo > totalPages) return Promise.resolve();
         setProgress((pageNo - 1) / totalPages * 88, '渲染第 ' + pageNo + ' / ' + totalPages + ' 页…');
         return state.doc.getPage(pageNo).then(function (page) {
+          var base = page.getViewport({ scale: 1 });
+          var fit = Math.min(contentWpx / base.width, contentHpx / base.height);
+          var dispW = Math.max(1, Math.round(base.width * fit));
+          var dispH = Math.max(1, Math.round(base.height * fit));
           var viewport = page.getViewport({ scale: 1.6 });
           var canvas = document.createElement('canvas');
           canvas.width = Math.round(viewport.width);
@@ -286,6 +282,8 @@
           }).then(function (buffer) {
             children.push(new docx.Paragraph({
               alignment: docx.AlignmentType.CENTER,
+              pageBreakBefore: pageNo > 1,
+              spacing: { before: 0, after: 0 },
               children: [new docx.ImageRun({
                 type: 'jpg',
                 data: new Uint8Array(buffer),
@@ -293,7 +291,8 @@
               })]
             }));
             if (page.cleanup) page.cleanup();
-            if (pageNo < totalPages) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
+            canvas.width = 1;
+            canvas.height = 1;
             setProgress(pageNo / totalPages * 88, '已渲染第 ' + pageNo + ' / ' + totalPages + ' 页');
           });
         }).then(function () {

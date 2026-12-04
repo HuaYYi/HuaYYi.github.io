@@ -4,8 +4,8 @@
 
   var UI = window.ToolUI;
   var $ = UI.$;
-  var PDF_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-  var PDF_CMAPS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
+  var PDF_WORKER = 'https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  var PDF_CMAPS = 'https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/';
   var XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   var state = { doc: null, file: null, stem: '', busy: false, loadId: 0 };
 
@@ -270,6 +270,7 @@
     var workbook = window.XLSX.utils.book_new();
     var combined = [];
     var totalCharacters = 0;
+    var pagesWithoutText = [];
     var index = 0;
 
     function nextPage() {
@@ -280,6 +281,7 @@
         return page.getTextContent().then(function (content) {
           var table = tableFromText(content);
           totalCharacters += table.characters;
+          if (!table.characters) pagesWithoutText.push(pageNo);
           if (mode === 'separate') {
             var sheet = window.XLSX.utils.aoa_to_sheet(table.rows);
             fitColumns(sheet, table.rows);
@@ -303,7 +305,10 @@
     }
 
     nextPage().then(function () {
-      if (!totalCharacters) throw new Error('未提取到文字；扫描件或纯图片 PDF 需要先进行 OCR 识别');
+      if (totalCharacters < 5) {
+        throw new Error('这份 PDF 没有可提取的表格文字（共处理 ' + pages.length + ' 页，仅提取到 ' + totalCharacters +
+          ' 个字符），很可能是扫描件或纯图片 PDF。Excel 只能转换文字型表格；如需保留扫描件原样，请使用「PDF 转 Word」的图片模式或「PDF 转 PPT」。');
+      }
       if (mode === 'single') {
         var combinedSheet = window.XLSX.utils.aoa_to_sheet(combined);
         fitColumns(combinedSheet, combined);
@@ -316,8 +321,13 @@
       var filename = state.stem + '.xlsx';
       setProgress(100, '转换完成');
       UI.downloadBlob(blob, filename);
-      $('p2x-result').textContent = 'XLSX 已生成并开始下载：' + filename + ' · ' + UI.fmtSize(blob.size) +
-        '，共处理 ' + pages.length + ' 页，生成 ' + workbook.SheetNames.length + ' 个工作表。';
+      var message = 'XLSX 已生成并开始下载：' + filename + ' · ' + UI.fmtSize(blob.size) +
+        ' · 共处理 ' + pages.length + ' 页 · 提取 ' + totalCharacters + ' 字 · 生成 ' +
+        workbook.SheetNames.length + ' 个工作表。';
+      if (pagesWithoutText.length) {
+        message += '第 ' + pagesWithoutText.join('、') + ' 页未提取到文字（可能为扫描或图片页），对应内容为空。';
+      }
+      $('p2x-result').textContent = message;
       $('p2x-result').classList.remove('hidden');
       UI.toast('Excel 工作簿已生成');
       finish();

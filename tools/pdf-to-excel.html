@@ -75,7 +75,8 @@
         <strong>转换说明</strong>
         <ul>
           <li>这是基于文本坐标的启发式表格提取，不等同于精确的复杂表格识别；合并单元格、无边框多栏和错位文字可能需要手动调整。</li>
-          <li>扫描件或纯图片 PDF 需要先 OCR。文字会写入真实工作表单元格，不会把整页当作图片粘贴。</li>
+          <li>扫描件或纯图片 PDF 没有可提取的单元格文字，工具会明确提示并停止，不再生成空白工作簿。</li>
+          <li>如需保留扫描件原样，请使用「PDF 转 Word」的图片模式或「PDF 转 PPT」；如需可编辑表格文字，请先进行 OCR 识别。</li>
         </ul>
       </div>
     </section>
@@ -86,8 +87,8 @@
 
   <script src="/assets/js/site.js"></script>
   <script src="/assets/js/tool-utils.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://fastly.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="/assets/js/pdf-to-excel.js"></script>
 </body>
 </html>
